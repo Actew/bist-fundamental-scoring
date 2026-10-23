@@ -1,0 +1,178 @@
+from datetime import date, datetime
+from decimal import Decimal
+
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from src.database import Base
+
+
+class Company(Base):
+    __tablename__ = "companies"
+    __table_args__ = {"schema": "finance"}
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        primary_key=True,
+        autoincrement=True,
+    )
+    ticker: Mapped[str] = mapped_column(
+        String(10),
+        unique=True,
+        nullable=False,
+    )
+    company_name: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+    sector: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+    kap_member_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    financial_reports: Mapped[list["FinancialReport"]] = relationship(
+        back_populates="company",
+        cascade="all, delete-orphan",
+    )
+
+
+class FinancialReport(Base):
+    __tablename__ = "financial_reports"
+    __table_args__ = (
+        CheckConstraint(
+            "period IN ('Q1', 'H1', 'Q3', 'FY')",
+            name="ck_financial_reports_period",
+        ),
+        UniqueConstraint(
+            "company_id",
+            "year",
+            "period",
+            "is_consolidated",
+            name="uq_financial_reports_company_period",
+        ),
+        {"schema": "finance"},
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        primary_key=True,
+        autoincrement=True,
+    )
+    company_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "finance.companies.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+    year: Mapped[int] = mapped_column(
+        SmallInteger,
+        nullable=False,
+    )
+    period: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+    )
+    period_end: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+    )
+    is_consolidated: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    currency: Mapped[str] = mapped_column(
+        String(3),
+        nullable=False,
+        default="TRY",
+    )
+    unit_multiplier: Mapped[int] = mapped_column(
+        BigInteger,
+        nullable=False,
+        default=1,
+    )
+    source_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+    fetched_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    company: Mapped["Company"] = relationship(
+        back_populates="financial_reports",
+    )
+    items: Mapped[list["FinancialItem"]] = relationship(
+        back_populates="report",
+        cascade="all, delete-orphan",
+    )
+
+
+class FinancialItem(Base):
+    __tablename__ = "financial_items"
+    __table_args__ = (
+        UniqueConstraint(
+            "report_id",
+            "item_code",
+            name="uq_financial_items_report_code",
+        ),
+        {"schema": "finance"},
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        primary_key=True,
+        autoincrement=True,
+    )
+    report_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "finance.financial_reports.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+    statement_type: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+    item_code: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+    item_name: Mapped[str] = mapped_column(
+        String(500),
+        nullable=False,
+    )
+    value: Mapped[Decimal | None] = mapped_column(
+        Numeric(30, 4),
+        nullable=True,
+    )
+
+    report: Mapped["FinancialReport"] = relationship(
+        back_populates="items",
+    )
