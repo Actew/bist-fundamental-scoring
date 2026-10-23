@@ -8,6 +8,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Numeric,
     SmallInteger,
     String,
@@ -69,7 +70,27 @@ class FinancialReport(Base):
             "year",
             "period",
             "is_consolidated",
+            "version",
             name="uq_financial_reports_company_period",
+        ),
+        UniqueConstraint(
+            "source_name",
+            "source_report_id",
+            name="uq_financial_reports_source_reference",
+        ),
+        CheckConstraint(
+            "version > 0",
+            name="ck_financial_reports_positive_version",
+        ),
+        CheckConstraint(
+            "available_at >= published_at",
+            name="ck_financial_reports_availability",
+        ),
+        Index(
+            "ix_financial_reports_point_in_time",
+            "company_id",
+            "period_end",
+            "available_at",
         ),
         {"schema": "finance"},
     )
@@ -99,6 +120,19 @@ class FinancialReport(Base):
         Date,
         nullable=False,
     )
+    version: Mapped[int] = mapped_column(
+        SmallInteger,
+        nullable=False,
+        default=1,
+    )
+    published_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    available_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
     is_consolidated: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
@@ -112,6 +146,14 @@ class FinancialReport(Base):
         BigInteger,
         nullable=False,
         default=1,
+    )
+    source_name: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+    source_report_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
     )
     source_url: Mapped[str | None] = mapped_column(
         String(500),
