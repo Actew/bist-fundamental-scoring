@@ -1,0 +1,178 @@
+from __future__ import annotations
+
+import csv
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+from sqlalchemy import delete, insert, select
+from sqlalchemy.dialects.postgresql import insert as postgresql_insert
+from sqlalchemy.orm import Session, sessionmaker
+
+from src.database import SessionLocal
+from src.models import Company, FinancialItem, FinancialReport
+from src.providers.data import FinancialReportData
+from src.providers.kap_dataset import load_financial_reports
+
+
+REQUIRED_COMPANY_COLUMNS = {
+    "company_code",
+    "company_name",
+    "kap_company_code",
+}
+
+
+@dataclass(frozen=True)
+class ImportSummary:
+    companies_upserted: int
+    reports_upserted: int
+    items_replaced: int
+
+
+def load_company_rows(dataset_root: str | Path) -> list[dict[str, object]]:
+    """Veri setindeki resmî şirket evrenini veritabanı satırlarına dönüştür."""
+    companies_path = Path(dataset_root) / "companies.csv"
+    if not companies_path.is_file():
+        raise FileNotFoundError(f"Şirket dosyası bulunamadı: {companies_path}")
+
+    rows: list[dict[str, object]] = []
+    with companies_path.open("r", encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        missing = REQUIRED_COMPANY_COLUMNS - set(reader.fieldnames or ())
+        if missing:
+            raise ValueError(
+                "companies.csv eksik kolonlar içeriyor: " + ", ".join(sorted(missing))
+            )
+        for row_number, row in enumerate(reader, start=2):
+            ticker = row["company_code"].strip().upper()
+            company_name = row["company_name"].strip()
+            if not ticker or not company_name:
+                raise ValueError(f"companies.csv içinde boş şirket alanı var; satır {row_number}")
+            rows.append(
+                {
+                    "ticker": ticker,
+                    "company_name": company_name,
+                    "sector": None,
+                    "kap_member_id": row["kap_company_code"].strip() or None,
+                }
+            )
+
+    if len({row["ticker"] for row in rows}) != len(rows):
+        raise ValueError("companies.csv mükerrer şirket kodu içeriyor")
+    return rows
+
+
+def _chunks(values: list[dict[str, object]], size: int) -> Iterable[list[dict[str, object]]]:
+    for start in range(0, len(values), size):
+        yield values[start : start + size]
+
+
+def import_kap_dataset(
+    dataset_root: str | Path,
+    *,
+    session_factory: sessionmaker[Session] = SessionLocal,
+) -> ImportSummary:
+    """KAP veri setini tek transaction içinde idempotent olarak PostgreSQL'e aktar."""
+    company_rows = load_company_rows(dataset_root)
+    reports = load_financial_reports(dataset_root)
+    tickers = [str(row["ticker"]) for row in company_rows]
+    report_source_ids = [report.source_report_id for report in reports]
+
+    company_statement = postgresql_insert(Company).values(company_rows)
+    company_statement = company_statement.on_conflict_do_update(
+        index_elements=[Company.ticker],
+        set_={
+            "company_name": company_statement.excluded.company_name,
+            "kap_member_id": company_statement.excluded.kap_member_id,
+        },
+    )
+
+    with session_factory.begin() as session:
+        session.execute(company_statement)
+        company_ids = dict(
+            session.execute(
+                select(Company.ticker, Company.id).where(Company.ticker.in_(tickers))
+            ).all()
+        )
+        missing_companies = sorted(set(tickers) - set(company_ids))
+        if missing_companies:
+            raise RuntimeError(
+                "Veritabanında şirket kimliği oluşturulamadı: " + ", ".join(missing_companies)
+            )
+
+        report_rows = [
+            {
+                "company_id": company_ids[report.company_ticker],
+                "year": report.year,
+                "period": report.period,
+                "period_end": report.period_end,
+                "version": report.version,
+                "published_at": report.published_at,
+                "available_at": report.available_at,
+                "is_consolidated": report.is_consolidated,
+                "currency": report.currency,
+                "unit_multiplier": report.unit_multiplier,
+                "source_name": report.source_name,
+                "source_report_id": report.source_report_id,
+                "source_url": report.source_url,
+                "correction_status": report.correction_status,
+            }
+            for report in reports
+        ]
+        report_statement = postgresql_insert(FinancialReport).values(report_rows)
+        report_statement = report_statement.on_conflict_do_update(
+            constraint="uq_financial_reports_source_reference",
+            set_={
+                "company_id": report_statement.excluded.company_id,
+                "year": report_statement.excluded.year,
+                "period": report_statement.excluded.period,
+                "period_end": report_statement.excluded.period_end,
+                "version": report_statement.excluded.version,
+                "published_at": report_statement.excluded.published_at,
+                "available_at": report_statement.excluded.available_at,
+                "is_consolidated": report_statement.excluded.is_consolidated,
+                "currency": report_statement.excluded.currency,
+                "unit_multiplier": report_statement.excluded.unit_multiplier,
+                "source_url": report_statement.excluded.source_url,
+                "correction_status": report_statement.excluded.correction_status,
+            },
+        )
+        session.execute(report_statement)
+
+        report_ids = dict(
+            session.execute(
+                select(FinancialReport.source_report_id, FinancialReport.id).where(
+                    FinancialReport.source_name == "KAP",
+                    FinancialReport.source_report_id.in_(report_source_ids),
+                )
+            ).all()
+        )
+        missing_reports = sorted(set(report_source_ids) - set(report_ids))
+        if missing_reports:
+            raise RuntimeError(
+                "Veritabanında rapor kimliği oluşturulamadı: " + ", ".join(missing_reports)
+            )
+
+        database_report_ids = list(report_ids.values())
+        session.execute(
+            delete(FinancialItem).where(FinancialItem.report_id.in_(database_report_ids))
+        )
+        item_rows = [
+            {
+                "report_id": report_ids[report.source_report_id],
+                "statement_type": item.statement_type,
+                "item_code": item.item_code,
+                "item_name": item.item_name,
+                "value": item.value,
+            }
+            for report in reports
+            for item in report.items
+        ]
+        for chunk in _chunks(item_rows, 5_000):
+            session.execute(insert(FinancialItem), chunk)
+
+    return ImportSummary(
+        companies_upserted=len(company_rows),
+        reports_upserted=len(reports),
+        items_replaced=len(item_rows),
+    )

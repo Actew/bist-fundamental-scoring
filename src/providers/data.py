@@ -1,6 +1,7 @@
+from datetime import date, datetime
 from dataclasses import dataclass
 from decimal import Decimal
-from datetime import date, datetime
+
 
 @dataclass(frozen=True)
 class FinancialItemData:
@@ -26,3 +27,4 @@ class FinancialReportData:
     source_report_id: str
     source_url: str | None
     items: tuple[FinancialItemData, ...]
+    correction_status: str = ""

@@ -1,0 +1,27 @@
+statement_type,item_name,standard_code
+balance_sheet,Nakit ve Nakit Benzerleri,CASH_AND_CASH_EQUIVALENTS
+balance_sheet,Ticari Alacaklar,TRADE_RECEIVABLES
+balance_sheet,Stoklar,INVENTORIES
+balance_sheet,DÖNEN VARLIKLAR,TOTAL_CURRENT_ASSETS
+balance_sheet,DURAN VARLIKLAR,TOTAL_NON_CURRENT_ASSETS
+balance_sheet,TOPLAM VARLIKLAR,TOTAL_ASSETS
+balance_sheet,Ticari Borçlar,TRADE_PAYABLES
+balance_sheet,KISA VADELİ YÜKÜMLÜLÜKLER,TOTAL_CURRENT_LIABILITIES
+balance_sheet,UZUN VADELİ YÜKÜMLÜLÜKLER,TOTAL_NON_CURRENT_LIABILITIES
+balance_sheet,TOPLAM YÜKÜMLÜLÜKLER,TOTAL_LIABILITIES
+balance_sheet,ÖZKAYNAKLAR,TOTAL_EQUITY
+balance_sheet,ANA ORTAKLIĞA AİT ÖZKAYNAKLAR,EQUITY_ATTRIBUTABLE_TO_OWNERS
+income_statement,Hasılat,REVENUE
+income_statement,Satışların Maliyeti,COST_OF_SALES
+income_statement,TİCARİ FAALİYETLERDEN BRÜT KAR (ZARAR),GROSS_PROFIT
+income_statement,BRÜT KAR (ZARAR),GROSS_PROFIT
+income_statement,ESAS FAALİYET KARI (ZARARI),OPERATING_PROFIT
+income_statement,FAALİYET KARI (ZARARI),OPERATING_PROFIT
+income_statement,Finansman Giderleri,FINANCE_COSTS
+income_statement,Dönem Karı (Zararı),NET_INCOME
+income_statement,ANA ORTAKLIK PAYLARI,NET_INCOME_ATTRIBUTABLE_TO_OWNERS
+cash_flow,İŞLETME FAALİYETLERİNDEN NAKİT AKIŞLARI,CASH_FLOW_FROM_OPERATING_ACTIVITIES
+cash_flow,YATIRIM FAALİYETLERİNDEN KAYNAKLANAN NAKİT AKIŞLARI,CASH_FLOW_FROM_INVESTING_ACTIVITIES
+cash_flow,FİNANSMAN FAALİYETLERİNDEN NAKİT AKIŞLARI,CASH_FLOW_FROM_FINANCING_ACTIVITIES
+cash_flow,Dönem Sonu Nakit ve Nakit Benzerleri,ENDING_CASH_AND_CASH_EQUIVALENTS
+cash_flow,Maddi ve Maddi Olmayan Duran Varlıkların Alımından Kaynaklanan Nakit Çıkışları,CAPEX_CASH_OUTFLOW

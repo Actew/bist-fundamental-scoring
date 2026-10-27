@@ -38,9 +38,9 @@ class Company(Base):
         String(255),
         nullable=False,
     )
-    sector: Mapped[str] = mapped_column(
+    sector: Mapped[str | None] = mapped_column(
         String(100),
-        nullable=False,
+        nullable=True,
     )
     kap_member_id: Mapped[str | None] = mapped_column(
         String(100),
@@ -158,6 +158,11 @@ class FinancialReport(Base):
     source_url: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True,
+    )
+    correction_status: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        default="",
     )
     fetched_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
