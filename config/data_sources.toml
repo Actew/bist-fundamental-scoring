@@ -1,0 +1,132 @@
+schema_version = 1
+
+[policy]
+point_in_time_required = true
+future_data_forbidden = true
+preferred_scope = "consolidated"
+fallback_scope = "solo"
+currency_policy = "Aynı formüldeki parasal girdiler aynı para birimi ve birim çarpanında olmalıdır."
+
+[[sources]]
+id = "kap_financials"
+name_tr = "KAP finansal tabloları"
+status = "active"
+authority = "Kamuyu Aydınlatma Platformu"
+point_in_time_field = "available_at"
+fields = [
+  "balance_sheet",
+  "income_statement",
+  "cash_flow",
+  "published_at",
+  "available_at",
+  "is_consolidated",
+  "version",
+  "correction_status",
+]
+notes = [
+  "Raporun sadece as_of anında yayımlanmış sürümü kullanılmalıdır.",
+  "Düzeltilmiş rapor önceki sürümü geriye dönük olarak ezmemelidir.",
+]
+official_references = ["https://www.kap.org.tr/"]
+
+[[sources]]
+id = "kap_comparatives"
+name_tr = "KAP aynı rapor içindeki karşılaştırmalı dönem sütunları"
+status = "schema_extension_required"
+authority = "Kamuyu Aydınlatma Platformu"
+point_in_time_field = "available_at"
+fields = ["comparative_period", "comparative_value", "is_restated"]
+notes = [
+  "Özellikle enflasyon muhasebesinde büyüme hesabı için aynı raporda sunulan düzeltilmiş karşılaştırmalı değer tercih edilmelidir.",
+  "Mevcut financial_items şeması yalnızca cari değeri sakladığından bu kaynak henüz kullanılamaz.",
+]
+official_references = ["https://www.kap.org.tr/"]
+
+[[sources]]
+id = "market_data"
+name_tr = "Tarihsel BIST piyasa verisi"
+status = "prototype_active_secondary_source"
+authority = "Borsa İstanbul veya lisanslı veri sağlayıcı"
+point_in_time_field = "observed_at"
+fields = [
+  "session_date",
+  "raw_open",
+  "raw_high",
+  "raw_low",
+  "raw_close_price",
+  "raw_volume",
+  "split_adjusted_close",
+  "split_adjusted_volume",
+  "total_return_adjusted_close",
+  "shares_outstanding",
+  "market_cap",
+  "source_timestamp",
+  "retrieved_at",
+]
+notes = [
+  "Birincil kaynak Borsa İstanbul Datastore veya kullanım hakkı doğrulanmış lisanslı veri sağlayıcı olmalıdır.",
+  "Prototip veri seti borsapy 0.11.x ile üretilir; kaynak adı ve indirme zamanı her satırda saklanır.",
+  "Eksik işlem günleri ForInvest ile yalnızca hedefli biçimde çapraz kontrol edilir.",
+  "Yahoo Finance yalnızca ikincil kalite kontrolü ve prototip karşılaştırması için kullanılmalıdır.",
+  "İşlem günündeki nominal kapanış ile bölünme/temettü düzeltilmiş seri ayrı alanlarda saklanmalıdır.",
+  "Günlük veri sağlayıcısının bar zaman damgası kapanış saati kabul edilmemeli; session_date ve resmî işlem takvimi kullanılmalıdır.",
+  "Değerleme oranlarında yeniden dengeleme anında bilinen fiyat ve pay adedi kullanılmalıdır.",
+  "Fiyat ve pay adedi bedelli, bedelsiz, bölünme ve birleşme gibi şirket işlemleriyle tutarlı olmalıdır.",
+  "Gün sonu stratejisinde aynı gün kapanış fiyatıyla işlem varsayımı yapılacaksa sinyal bir sonraki işlem gününde uygulanmalıdır.",
+]
+official_references = ["https://www.borsaistanbul.com/"]
+
+[[sources]]
+id = "corporate_actions"
+name_tr = "Şirket işlemleri ve temettü verisi"
+status = "prototype_active_with_kap_fallback"
+authority = "KAP, Borsa İstanbul veya MKK"
+point_in_time_field = "announced_at"
+fields = ["cash_dividend", "stock_dividend", "rights_issue", "split_factor"]
+notes = [
+  "Prototip pay adedi geçmişi borsapy sermaye işlemlerinden gelir; veri yoksa KAP finansal raporundaki Ödenmiş Sermaye point-in-time yedek kaynaktır.",
+  "Toplam getiri ve düzeltilmiş fiyat serisi için gereklidir.",
+  "Rasyo paydasındaki piyasa değeriyle aynı pay adedi tarihçesi kullanılmalıdır.",
+]
+official_references = ["https://www.kap.org.tr/", "https://www.borsaistanbul.com/"]
+
+[[sources]]
+id = "sector_classification"
+name_tr = "Tarihsel sektör sınıflandırması"
+status = "active"
+authority = "KAP şirket bilgileri ve BIST Scoring rasyo profili metodolojisi"
+point_in_time_field = "valid_from"
+fields = [
+  "company_code",
+  "sector_group",
+  "subsector",
+  "valid_from",
+  "valid_to",
+  "classification_method",
+  "source_url",
+]
+notes = [
+  "Sektör karşılaştırması, o tarihte geçerli sınıflandırmayla yapılmalıdır.",
+  "company_sector_history.csv sabit BIST 30 evreninin özel rasyo profillerini tarihçeli olarak saklar.",
+  "Company.sector güncel grubu kolay erişim için taşır; point-in-time kararlarında company_sector_history tablosu kullanılır.",
+]
+official_references = ["https://www.borsaistanbul.com/", "https://www.kap.org.tr/"]
+
+[[sources]]
+id = "regulatory_financials"
+name_tr = "Banka ve sigorta düzenleyici göstergeleri"
+status = "future_sector_extension"
+authority = "BDDK ve ilgili sigorta düzenleyici kaynakları"
+point_in_time_field = "published_at"
+fields = [
+  "capital_adequacy_ratio",
+  "non_performing_loan_ratio",
+  "net_interest_margin",
+  "loan_to_deposit_ratio",
+  "solvency_ratio",
+  "combined_ratio",
+]
+notes = [
+  "Bankalar ve sigortacılar için genel sanayi borç ve likidite oranlarının yerine sektör göstergeleri kullanılmalıdır.",
+]
+official_references = ["https://www.bddk.org.tr/"]

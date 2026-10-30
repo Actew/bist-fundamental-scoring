@@ -56,6 +56,89 @@ class Company(Base):
         back_populates="company",
         cascade="all, delete-orphan",
     )
+    sector_history: Mapped[list["CompanySectorHistory"]] = relationship(
+        back_populates="company",
+        cascade="all, delete-orphan",
+        order_by="CompanySectorHistory.valid_from",
+    )
+
+
+class CompanySectorHistory(Base):
+    __tablename__ = "company_sector_history"
+    __table_args__ = (
+        CheckConstraint(
+            "valid_to IS NULL OR valid_to > valid_from",
+            name="ck_company_sector_history_valid_range",
+        ),
+        UniqueConstraint(
+            "company_id",
+            "valid_from",
+            name="uq_company_sector_history_company_valid_from",
+        ),
+        Index(
+            "ix_company_sector_history_point_in_time",
+            "company_id",
+            "valid_from",
+            "valid_to",
+        ),
+        {"schema": "finance"},
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        primary_key=True,
+        autoincrement=True,
+    )
+    company_id: Mapped[int] = mapped_column(
+        ForeignKey(
+            "finance.companies.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+    sector_group: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+    subsector: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+    valid_from: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+    )
+    valid_to: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+    classification_method: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+    source_name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+    source_url: Mapped[str] = mapped_column(
+        String(500),
+        nullable=False,
+    )
+    notes: Mapped[str] = mapped_column(
+        String(1000),
+        nullable=False,
+        default="",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    company: Mapped["Company"] = relationship(
+        back_populates="sector_history",
+    )
 
 
 class FinancialReport(Base):

@@ -1,0 +1,247 @@
+schema_version = 1
+
+[catalog]
+name = "BIST Scoring metrik sözlüğü"
+version = "1.0.0"
+description = "Rasyo formüllerinin kullandığı raporlanmış ve türetilmiş metriklerin tekil tanımları."
+
+[[metrics]]
+code = "CURRENT_ASSETS"
+name_tr = "Dönen varlıklar"
+kind = "reported"
+source = "kap_financials"
+period_basis = "point_in_time"
+unit = "currency"
+standard_item_codes = ["TOTAL_CURRENT_ASSETS"]
+formula = "TOTAL_CURRENT_ASSETS"
+availability = "ready"
+notes = []
+
+[[metrics]]
+code = "CURRENT_LIABILITIES"
+name_tr = "Kısa vadeli yükümlülükler"
+kind = "reported"
+source = "kap_financials"
+period_basis = "point_in_time"
+unit = "currency"
+standard_item_codes = ["TOTAL_CURRENT_LIABILITIES"]
+formula = "TOTAL_CURRENT_LIABILITIES"
+availability = "ready"
+notes = []
+
+[[metrics]]
+code = "TOTAL_ASSETS"
+name_tr = "Toplam varlıklar"
+kind = "reported"
+source = "kap_financials"
+period_basis = "point_in_time"
+unit = "currency"
+standard_item_codes = ["TOTAL_ASSETS"]
+formula = "TOTAL_ASSETS"
+availability = "ready"
+notes = []
+
+[[metrics]]
+code = "OWNER_EQUITY"
+name_tr = "Ana ortaklığa ait özkaynak"
+kind = "derived"
+source = "kap_financials"
+period_basis = "point_in_time"
+unit = "currency"
+standard_item_codes = ["EQUITY_ATTRIBUTABLE_TO_OWNERS", "TOTAL_EQUITY"]
+formula = "coalesce(EQUITY_ATTRIBUTABLE_TO_OWNERS, TOTAL_EQUITY)"
+availability = "ready"
+notes = ["Konsolide tabloda ana ortaklık payı, solo tabloda toplam özkaynak yedek olarak kullanılır."]
+
+[[metrics]]
+code = "AVERAGE_TOTAL_ASSETS"
+name_tr = "Ortalama toplam varlıklar"
+kind = "derived"
+source = "kap_financials"
+period_basis = "average_current_and_lag_1y"
+unit = "currency"
+standard_item_codes = ["TOTAL_ASSETS"]
+formula = "mean(TOTAL_ASSETS_CURRENT, TOTAL_ASSETS_LAG_1Y)"
+availability = "ready"
+notes = ["On iki ay önceki aynı tarihli bakiye yoksa NULL üretilir."]
+
+[[metrics]]
+code = "AVERAGE_OWNER_EQUITY"
+name_tr = "Ortalama ana ortaklık özkaynağı"
+kind = "derived"
+source = "kap_financials"
+period_basis = "average_current_and_lag_1y"
+unit = "currency"
+standard_item_codes = ["EQUITY_ATTRIBUTABLE_TO_OWNERS", "TOTAL_EQUITY"]
+formula = "mean(OWNER_EQUITY_CURRENT, OWNER_EQUITY_LAG_1Y)"
+availability = "ready"
+notes = ["On iki ay önceki aynı tarihli bakiye yoksa NULL üretilir."]
+
+[[metrics]]
+code = "REVENUE_TTM"
+name_tr = "Son on iki aylık hasılat"
+kind = "derived"
+source = "kap_financials"
+period_basis = "ttm"
+unit = "currency"
+standard_item_codes = ["REVENUE"]
+formula = "YTD_CURRENT + FY_PREVIOUS - YTD_PREVIOUS"
+availability = "ready"
+notes = ["Ara dönem tablolarının kümülatif olduğu kabul edilir; FY raporunda doğrudan yıllık değer kullanılır."]
+
+[[metrics]]
+code = "OPERATING_PROFIT_TTM"
+name_tr = "Son on iki aylık esas faaliyet kârı"
+kind = "derived"
+source = "kap_financials"
+period_basis = "ttm"
+unit = "currency"
+standard_item_codes = ["OPERATING_PROFIT"]
+formula = "YTD_CURRENT + FY_PREVIOUS - YTD_PREVIOUS"
+availability = "ready"
+notes = []
+
+[[metrics]]
+code = "NET_INCOME_TTM"
+name_tr = "Son on iki aylık ana ortaklık net kârı"
+kind = "derived"
+source = "kap_financials"
+period_basis = "ttm"
+unit = "currency"
+standard_item_codes = ["NET_INCOME_ATTRIBUTABLE_TO_OWNERS", "NET_INCOME"]
+formula = "ttm(coalesce(NET_INCOME_ATTRIBUTABLE_TO_OWNERS, NET_INCOME))"
+availability = "ready"
+notes = ["Konsolide tabloda ana ortaklık payı tercih edilir."]
+
+[[metrics]]
+code = "CFO_TTM"
+name_tr = "Son on iki aylık işletme faaliyetlerinden nakit akışı"
+kind = "derived"
+source = "kap_financials"
+period_basis = "ttm"
+unit = "currency"
+standard_item_codes = ["CASH_FLOW_FROM_OPERATING_ACTIVITIES"]
+formula = "YTD_CURRENT + FY_PREVIOUS - YTD_PREVIOUS"
+availability = "ready"
+notes = ["IAS 7 sınıflandırma tercihlerinin şirketler arasında farklılık yaratabileceği kontrol edilmelidir."]
+
+[[metrics]]
+code = "D_AND_A_TTM"
+name_tr = "Son on iki aylık amortisman ve itfa"
+kind = "derived"
+source = "kap_financials"
+period_basis = "ttm"
+unit = "currency"
+standard_item_codes = ["DEPRECIATION_AND_AMORTIZATION"]
+formula = "YTD_CURRENT + FY_PREVIOUS - YTD_PREVIOUS"
+availability = "ready"
+notes = ["Nakit akış tablosundaki düzeltme kalemi kullanılır."]
+
+[[metrics]]
+code = "GROSS_FINANCIAL_DEBT"
+name_tr = "Brüt finansal borç"
+kind = "derived"
+source = "kap_financials"
+period_basis = "point_in_time"
+unit = "currency"
+standard_item_codes = [
+  "SHORT_TERM_BORROWINGS",
+  "CURRENT_PORTION_OF_LONG_TERM_BORROWINGS",
+  "LONG_TERM_BORROWINGS",
+]
+formula = "SHORT_TERM_BORROWINGS + CURRENT_PORTION_OF_LONG_TERM_BORROWINGS + LONG_TERM_BORROWINGS"
+availability = "ready"
+notes = ["Ticari borçlar ve tahakkuklar finansal borca dahil edilmez."]
+
+[[metrics]]
+code = "CASH_AND_EQUIVALENTS"
+name_tr = "Nakit ve nakit benzerleri"
+kind = "reported"
+source = "kap_financials"
+period_basis = "point_in_time"
+unit = "currency"
+standard_item_codes = ["CASH_AND_CASH_EQUIVALENTS"]
+formula = "CASH_AND_CASH_EQUIVALENTS"
+availability = "ready"
+notes = ["Kısıtlı nakit ve kısa vadeli finansal yatırımlar bu ilk sürümde ayrıca düşülmez veya eklenmez."]
+
+[[metrics]]
+code = "NET_DEBT"
+name_tr = "Net finansal borç"
+kind = "derived"
+source = "kap_financials"
+period_basis = "point_in_time"
+unit = "currency"
+standard_item_codes = []
+formula = "GROSS_FINANCIAL_DEBT - CASH_AND_EQUIVALENTS"
+availability = "ready"
+notes = ["Negatif sonuç net nakit pozisyonunu gösterir."]
+
+[[metrics]]
+code = "EBITDA_TTM"
+name_tr = "Son on iki aylık FAVÖK yaklaşımı"
+kind = "derived"
+source = "kap_financials"
+period_basis = "ttm"
+unit = "currency"
+standard_item_codes = []
+formula = "OPERATING_PROFIT_TTM + D_AND_A_TTM"
+availability = "ready_with_caveat"
+notes = [
+  "Bu değer standartlaştırılmış bir yaklaşımdır; şirketin alternatif performans ölçüsü olarak açıkladığı FAVÖK ile aynı olmayabilir.",
+  "Şirketler arasında aynı tanım tutarlı biçimde uygulanmalıdır.",
+]
+
+[[metrics]]
+code = "REVENUE_TTM_LAG_1Y"
+name_tr = "Bir yıl önceki karşılaştırılabilir TTM hasılat"
+kind = "derived"
+source = "kap_comparatives"
+period_basis = "ttm_lag_1y"
+unit = "currency"
+standard_item_codes = ["REVENUE"]
+formula = "comparable_ttm(REVENUE, lag_1y)"
+availability = "schema_extension_required"
+notes = ["Enflasyon düzeltmesi varsa aynı rapordaki düzeltilmiş karşılaştırmalı sütun kullanılmalıdır."]
+
+[[metrics]]
+code = "NET_INCOME_TTM_LAG_1Y"
+name_tr = "Bir yıl önceki karşılaştırılabilir TTM net kâr"
+kind = "derived"
+source = "kap_comparatives"
+period_basis = "ttm_lag_1y"
+unit = "currency"
+standard_item_codes = ["NET_INCOME_ATTRIBUTABLE_TO_OWNERS", "NET_INCOME"]
+formula = "comparable_ttm(coalesce(NET_INCOME_ATTRIBUTABLE_TO_OWNERS, NET_INCOME), lag_1y)"
+availability = "schema_extension_required"
+notes = ["Enflasyon düzeltmesi varsa aynı rapordaki düzeltilmiş karşılaştırmalı sütun kullanılmalıdır."]
+
+[[metrics]]
+code = "MARKET_CAP"
+name_tr = "Piyasa değeri"
+kind = "market"
+source = "market_data"
+period_basis = "as_of"
+unit = "currency"
+standard_item_codes = []
+formula = "RAW_CLOSE_PRICE * SHARES_OUTSTANDING"
+availability = "provider_required"
+notes = [
+  "İşlem günündeki nominal kapanış ve pay adedi aynı as_of anına ait olmalıdır.",
+  "Geriye dönük bölünme düzeltilmiş fiyat piyasa değeri hesabında tarihsel pay adediyle karıştırılmamalıdır.",
+]
+
+[[metrics]]
+code = "ENTERPRISE_VALUE"
+name_tr = "Firma değeri"
+kind = "derived"
+source = "market_data"
+period_basis = "as_of"
+unit = "currency"
+standard_item_codes = []
+formula = "MARKET_CAP + NET_DEBT"
+availability = "provider_required"
+notes = [
+  "İlk sürüm azınlık payı ve imtiyazlı pay düzeltmelerini içermez.",
+  "Firma değeri ve FAVÖK aynı para biriminde olmalıdır.",
+]

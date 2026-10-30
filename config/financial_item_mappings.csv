@@ -1,5 +1,8 @@
 statement_type,item_name,standard_code
 balance_sheet,Nakit ve Nakit Benzerleri,CASH_AND_CASH_EQUIVALENTS
+balance_sheet,Kısa Vadeli Borçlanmalar,SHORT_TERM_BORROWINGS
+balance_sheet,Uzun Vadeli Borçlanmaların Kısa Vadeli Kısımları,CURRENT_PORTION_OF_LONG_TERM_BORROWINGS
+balance_sheet,Uzun Vadeli Borçlanmalar,LONG_TERM_BORROWINGS
 balance_sheet,Ticari Alacaklar,TRADE_RECEIVABLES
 balance_sheet,Stoklar,INVENTORIES
 balance_sheet,DÖNEN VARLIKLAR,TOTAL_CURRENT_ASSETS
@@ -11,6 +14,7 @@ balance_sheet,UZUN VADELİ YÜKÜMLÜLÜKLER,TOTAL_NON_CURRENT_LIABILITIES
 balance_sheet,TOPLAM YÜKÜMLÜLÜKLER,TOTAL_LIABILITIES
 balance_sheet,ÖZKAYNAKLAR,TOTAL_EQUITY
 balance_sheet,ANA ORTAKLIĞA AİT ÖZKAYNAKLAR,EQUITY_ATTRIBUTABLE_TO_OWNERS
+balance_sheet,Ödenmiş Sermaye,PAID_IN_CAPITAL
 income_statement,Hasılat,REVENUE
 income_statement,Satışların Maliyeti,COST_OF_SALES
 income_statement,TİCARİ FAALİYETLERDEN BRÜT KAR (ZARAR),GROSS_PROFIT
@@ -21,6 +25,7 @@ income_statement,Finansman Giderleri,FINANCE_COSTS
 income_statement,Dönem Karı (Zararı),NET_INCOME
 income_statement,ANA ORTAKLIK PAYLARI,NET_INCOME_ATTRIBUTABLE_TO_OWNERS
 cash_flow,İŞLETME FAALİYETLERİNDEN NAKİT AKIŞLARI,CASH_FLOW_FROM_OPERATING_ACTIVITIES
+cash_flow,Amortisman ve İtfa Gideri İle İlgili Düzeltmeler,DEPRECIATION_AND_AMORTIZATION
 cash_flow,YATIRIM FAALİYETLERİNDEN KAYNAKLANAN NAKİT AKIŞLARI,CASH_FLOW_FROM_INVESTING_ACTIVITIES
 cash_flow,FİNANSMAN FAALİYETLERİNDEN NAKİT AKIŞLARI,CASH_FLOW_FROM_FINANCING_ACTIVITIES
 cash_flow,Dönem Sonu Nakit ve Nakit Benzerleri,ENDING_CASH_AND_CASH_EQUIVALENTS

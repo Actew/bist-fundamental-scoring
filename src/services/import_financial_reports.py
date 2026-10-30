@@ -10,9 +10,10 @@ from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from src.database import SessionLocal
-from src.models import Company, FinancialItem, FinancialReport
+from src.models import Company, CompanySectorHistory, FinancialItem, FinancialReport
 from src.providers.data import FinancialReportData
 from src.providers.kap_dataset import load_financial_reports
+from src.sectors import SectorCatalog, load_sector_catalog
 
 
 REQUIRED_COMPANY_COLUMNS = {
@@ -25,6 +26,7 @@ REQUIRED_COMPANY_COLUMNS = {
 @dataclass(frozen=True)
 class ImportSummary:
     companies_upserted: int
+    sector_history_upserted: int
     reports_upserted: int
     items_replaced: int
 
@@ -67,22 +69,45 @@ def _chunks(values: list[dict[str, object]], size: int) -> Iterable[list[dict[st
         yield values[start : start + size]
 
 
+def apply_latest_sector_classifications(
+    company_rows: list[dict[str, object]],
+    sector_catalog: SectorCatalog,
+) -> None:
+    """Şirket satırlarına güncel grubu ekle; eksik sınıflandırmayı sessizce geçme."""
+    tickers = [str(row["ticker"]) for row in company_rows]
+    missing_sector_history = sorted(set(tickers) - set(sector_catalog.company_codes))
+    if missing_sector_history:
+        raise ValueError(
+            "Şirketler için sektör tarihçesi bulunamadı: "
+            + ", ".join(missing_sector_history)
+        )
+    for company_row in company_rows:
+        ticker = str(company_row["ticker"])
+        company_row["sector"] = sector_catalog.latest_classification(
+            ticker
+        ).sector_group
+
+
 def import_kap_dataset(
     dataset_root: str | Path,
     *,
     session_factory: sessionmaker[Session] = SessionLocal,
+    sector_catalog: SectorCatalog | None = None,
 ) -> ImportSummary:
     """KAP veri setini tek transaction içinde idempotent olarak PostgreSQL'e aktar."""
     company_rows = load_company_rows(dataset_root)
+    sectors = sector_catalog or load_sector_catalog()
     reports = load_financial_reports(dataset_root)
     tickers = [str(row["ticker"]) for row in company_rows]
     report_source_ids = [report.source_report_id for report in reports]
+    apply_latest_sector_classifications(company_rows, sectors)
 
     company_statement = postgresql_insert(Company).values(company_rows)
     company_statement = company_statement.on_conflict_do_update(
         index_elements=[Company.ticker],
         set_={
             "company_name": company_statement.excluded.company_name,
+            "sector": company_statement.excluded.sector,
             "kap_member_id": company_statement.excluded.kap_member_id,
         },
     )
@@ -99,6 +124,38 @@ def import_kap_dataset(
             raise RuntimeError(
                 "Veritabanında şirket kimliği oluşturulamadı: " + ", ".join(missing_companies)
             )
+
+        sector_history_rows = [
+            {
+                "company_id": company_ids[ticker],
+                "sector_group": record.sector_group,
+                "subsector": record.subsector,
+                "valid_from": record.valid_from,
+                "valid_to": record.valid_to,
+                "classification_method": record.classification_method,
+                "source_name": record.source_name,
+                "source_url": record.source_url,
+                "notes": record.notes,
+            }
+            for ticker in tickers
+            for record in sectors.history_by_ticker[ticker]
+        ]
+        sector_statement = postgresql_insert(CompanySectorHistory).values(
+            sector_history_rows
+        )
+        sector_statement = sector_statement.on_conflict_do_update(
+            constraint="uq_company_sector_history_company_valid_from",
+            set_={
+                "sector_group": sector_statement.excluded.sector_group,
+                "subsector": sector_statement.excluded.subsector,
+                "valid_to": sector_statement.excluded.valid_to,
+                "classification_method": sector_statement.excluded.classification_method,
+                "source_name": sector_statement.excluded.source_name,
+                "source_url": sector_statement.excluded.source_url,
+                "notes": sector_statement.excluded.notes,
+            },
+        )
+        session.execute(sector_statement)
 
         report_rows = [
             {
@@ -173,6 +230,7 @@ def import_kap_dataset(
 
     return ImportSummary(
         companies_upserted=len(company_rows),
+        sector_history_upserted=len(sector_history_rows),
         reports_upserted=len(reports),
         items_replaced=len(item_rows),
     )

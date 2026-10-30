@@ -13,6 +13,7 @@ def main() -> None:
 
     summary = import_kap_dataset(arguments.dataset_root)
     print(f"Şirket: {summary.companies_upserted}")
+    print(f"Sektör tarihçesi: {summary.sector_history_upserted}")
     print(f"Finansal rapor: {summary.reports_upserted}")
     print(f"Finansal kalem: {summary.items_replaced}")
 

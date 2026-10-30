@@ -1,0 +1,252 @@
+schema_version = 1
+
+[catalog]
+name = "BIST Scoring sektör rasyo profilleri"
+version = "1.0.0"
+default_profile = "non_financial"
+expected_company_count = 30
+expected_profile_count = 7
+selection_universe = "BIST 30 2025-10-23 sabit evreni"
+minimum_coverage = 0.70
+not_applicable_policy = "NOT_APPLICABLE olan rasyo sıfır değildir ve skor ağırlığına girmez."
+missing_input_policy = "MISSING_INPUT olan rasyo için değer uydurulmaz; kapsama oranı düşürülür."
+peer_policy = "Aday evren BIST 30 olarak kalır; normalizasyon mümkün olduğunda aynı sektördeki daha geniş BIST emsal evreninde yapılır."
+
+[[profiles]]
+code = "non_financial"
+name_tr = "Sanayi ve hizmet şirketi"
+sector_groups = ["non_financial"]
+status = "active"
+statement_scope_policy = "consolidated_preferred"
+peer_universe = "all_bist_same_subsector"
+enabled_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "NET_PROFIT_MARGIN",
+  "REVENUE_GROWTH_YOY",
+  "NET_INCOME_GROWTH_YOY",
+  "CURRENT_RATIO",
+  "DEBT_TO_EQUITY",
+  "NET_DEBT_TO_EBITDA",
+  "CFO_TO_NET_INCOME",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+  "EV_TO_EBITDA",
+]
+disabled_ratios = []
+caution_ratios = []
+replacement_ratios = []
+notes = [
+  "Çekirdek 12 rasyo ekonomik geçerlilik ve veri kontrollerinden sonra uygulanır.",
+]
+
+[[profiles]]
+code = "bank"
+name_tr = "Banka"
+sector_groups = ["bank"]
+status = "active_core"
+statement_scope_policy = "consolidated_preferred"
+peer_universe = "all_bist_banks"
+enabled_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "NET_INCOME_GROWTH_YOY",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+disabled_ratios = [
+  "NET_PROFIT_MARGIN",
+  "REVENUE_GROWTH_YOY",
+  "CURRENT_RATIO",
+  "DEBT_TO_EQUITY",
+  "NET_DEBT_TO_EBITDA",
+  "CFO_TO_NET_INCOME",
+  "EV_TO_EBITDA",
+]
+caution_ratios = ["PRICE_TO_EARNINGS", "PRICE_TO_BOOK"]
+replacement_ratios = [
+  "CAPITAL_ADEQUACY_RATIO",
+  "NPL_RATIO",
+  "NET_INTEREST_MARGIN",
+  "LOAN_TO_DEPOSIT_RATIO",
+  "NET_INTEREST_INCOME_GROWTH",
+]
+notes = [
+  "PD/DD düşük diye tek başına olumlu puanlanmaz; ROE ile birlikte değerlendirilir.",
+  "Sanayi tipi borç ve likidite oranları bankalarda NOT_APPLICABLE olur.",
+]
+
+[[profiles]]
+code = "insurance"
+name_tr = "Sigorta ve emeklilik"
+sector_groups = ["insurance"]
+status = "active_without_current_constituent"
+statement_scope_policy = "consolidated_preferred"
+peer_universe = "all_bist_insurers"
+enabled_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "NET_INCOME_GROWTH_YOY",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+disabled_ratios = [
+  "NET_PROFIT_MARGIN",
+  "REVENUE_GROWTH_YOY",
+  "CURRENT_RATIO",
+  "DEBT_TO_EQUITY",
+  "NET_DEBT_TO_EBITDA",
+  "CFO_TO_NET_INCOME",
+  "EV_TO_EBITDA",
+]
+caution_ratios = ["PRICE_TO_EARNINGS", "PRICE_TO_BOOK"]
+replacement_ratios = [
+  "SOLVENCY_RATIO",
+  "COMBINED_RATIO",
+  "PREMIUM_GROWTH",
+  "INVESTMENT_RETURN",
+]
+notes = [
+  "Mevcut sabit BIST 30 evreninde sigorta şirketi yoktur; profil gelecekteki evrenler için korunur.",
+]
+
+[[profiles]]
+code = "financial_services"
+name_tr = "Banka dışı finansal hizmetler"
+sector_groups = ["financial_services"]
+status = "active_core"
+statement_scope_policy = "consolidated_preferred"
+peer_universe = "all_bist_same_subsector"
+enabled_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "NET_INCOME_GROWTH_YOY",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+disabled_ratios = [
+  "NET_PROFIT_MARGIN",
+  "REVENUE_GROWTH_YOY",
+  "CURRENT_RATIO",
+  "DEBT_TO_EQUITY",
+  "NET_DEBT_TO_EBITDA",
+  "CFO_TO_NET_INCOME",
+  "EV_TO_EBITDA",
+]
+caution_ratios = ["PRICE_TO_EARNINGS", "PRICE_TO_BOOK"]
+replacement_ratios = [
+  "EQUITY_TO_ASSETS",
+  "NPL_RATIO",
+  "NET_INTEREST_MARGIN",
+  "FUNDING_COST",
+]
+notes = [
+  "DSTKF faktoring şirketidir; fonlama borcu işletme girdisi olduğu için sanayi tipi borç oranları kullanılmaz.",
+]
+
+[[profiles]]
+code = "reit"
+name_tr = "Gayrimenkul yatırım ortaklığı"
+sector_groups = ["reit"]
+status = "active_core_sector_extension_required"
+statement_scope_policy = "consolidated_preferred"
+peer_universe = "all_bist_reits"
+enabled_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "NET_PROFIT_MARGIN",
+  "REVENUE_GROWTH_YOY",
+  "NET_INCOME_GROWTH_YOY",
+  "CURRENT_RATIO",
+  "DEBT_TO_EQUITY",
+  "NET_DEBT_TO_EBITDA",
+  "CFO_TO_NET_INCOME",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+disabled_ratios = ["EV_TO_EBITDA"]
+caution_ratios = [
+  "NET_PROFIT_MARGIN",
+  "NET_INCOME_GROWTH_YOY",
+  "NET_DEBT_TO_EBITDA",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+replacement_ratios = [
+  "NAV_DISCOUNT",
+  "PRICE_TO_FFO",
+  "FFO_YIELD",
+  "LOAN_TO_VALUE",
+]
+notes = [
+  "Gerçeğe uygun değer değişimleri klasik kâr ve marj ölçülerini oynatabilir.",
+  "NAD ve FFO uzantısı tamamlanana kadar profil sonucu geçici olarak işaretlenir.",
+]
+
+[[profiles]]
+code = "holding"
+name_tr = "Yatırım holdingi"
+sector_groups = ["holding"]
+status = "active_core_sector_extension_required"
+statement_scope_policy = "consolidated_profitability_parent_solo_valuation"
+peer_universe = "all_bist_investment_holdings"
+enabled_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "NET_INCOME_GROWTH_YOY",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+disabled_ratios = [
+  "NET_PROFIT_MARGIN",
+  "REVENUE_GROWTH_YOY",
+  "CURRENT_RATIO",
+  "DEBT_TO_EQUITY",
+  "NET_DEBT_TO_EBITDA",
+  "CFO_TO_NET_INCOME",
+  "EV_TO_EBITDA",
+]
+caution_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+replacement_ratios = [
+  "HOLDING_NAV_DISCOUNT",
+  "PARENT_NET_CASH_TO_MARKET_CAP",
+]
+notes = [
+  "KCHOL ve SAHOL için mevcut veri setinde yalnızca konsolide rapor vardır.",
+  "Solo net nakit kaynağı gelmeden konsolide net borç ve firma değeri çarpanları çalıştırılmaz.",
+]
+
+[[profiles]]
+code = "airline"
+name_tr = "Havayolu"
+sector_groups = ["airline"]
+status = "active_core_sector_extension_required"
+statement_scope_policy = "consolidated_required"
+peer_universe = "all_bist_air_transport"
+enabled_ratios = [
+  "RETURN_ON_EQUITY",
+  "RETURN_ON_ASSETS",
+  "NET_PROFIT_MARGIN",
+  "REVENUE_GROWTH_YOY",
+  "NET_INCOME_GROWTH_YOY",
+  "CURRENT_RATIO",
+  "DEBT_TO_EQUITY",
+  "CFO_TO_NET_INCOME",
+  "PRICE_TO_EARNINGS",
+  "PRICE_TO_BOOK",
+]
+disabled_ratios = ["NET_DEBT_TO_EBITDA", "EV_TO_EBITDA"]
+caution_ratios = ["DEBT_TO_EQUITY", "PRICE_TO_EARNINGS", "PRICE_TO_BOOK"]
+replacement_ratios = [
+  "LEASE_ADJUSTED_NET_DEBT_TO_EBITDAR",
+  "LEASE_ADJUSTED_EV_TO_EBITDAR",
+]
+notes = [
+  "Toplam borçlanma satırları kira yükümlülüklerini içerebildiği için kira borcu ikinci kez eklenmez.",
+  "Kira borcu ve EBITDAR aynı muhasebe temelinde üretilemezse yerine geçen oranlar MISSING_INPUT olur.",
+]
