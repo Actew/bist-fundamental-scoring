@@ -104,7 +104,7 @@ class KapComparativeTests(unittest.TestCase):
         snapshot, result = self.calculate(report, as_of=datetime(2026, 3, 2, tzinfo=timezone.utc))
         self.assertEqual(result.value, Decimal("0.25"))
         self.assertEqual(RawRatioEngine().calculate(snapshot, "NET_INCOME_GROWTH_YOY").value, Decimal("1"))
-        self.assertEqual(result.catalog_version, "1.1.0")
+        self.assertEqual(result.catalog_version, "1.2.0")
         self.assertEqual(result.period_basis, "same_filing_cumulative_year_over_year")
 
 

@@ -13,6 +13,7 @@ from typing import Iterable, Mapping
 from src.providers.data import FinancialReportData
 from src.ratios.financial_ratios import RawRatioEngine
 from src.ratios.metrics import MarketDataPoint, build_metric_snapshot
+from src.ratios.issuer_market import IssuerMarketDataPoint
 from src.ratios.results import RatioResult
 from src.sectors import SectorCatalog, load_sector_catalog
 
@@ -72,7 +73,7 @@ def calculate_raw_ratio_universe(
     *,
     as_of: datetime,
     company_codes: Iterable[str] | None = None,
-    market_data_by_company: Mapping[str, MarketDataPoint] | None = None,
+    market_data_by_company: Mapping[str, MarketDataPoint | IssuerMarketDataPoint] | None = None,
     comparable_lag_metrics_by_company: Mapping[
         str,
         Mapping[str, Decimal | int | str],

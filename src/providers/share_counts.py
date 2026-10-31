@@ -47,6 +47,11 @@ class ShareCountRecord:
     share_class_verified: bool = False
     nominal_value_verified: bool = False
     verified_through: date | None = None
+    # nominal_value is the nominal amount represented by ONE quoted price unit,
+    # not necessarily the legal nominal value of one share (often 0.01 TRY).
+    legal_share_nominal_value: Decimal | None = None
+    quantity_basis: str = "UNSPECIFIED"
+    valuation_scope: str = "UNSPECIFIED"
 
     def __post_init__(self) -> None:
         ticker = self.company_code.strip().upper()
@@ -87,8 +92,16 @@ class ShareCountRecord:
             and self.nominal_value_verified
             and self.verified_through is not None
             and self.verified_through >= self.effective_date
+            and self.legal_share_nominal_value is not None
+            and self.legal_share_nominal_value > 0
+            and self.quantity_basis == "QUOTED_NOMINAL_UNITS"
+            and self.valuation_scope == "SINGLE_PRICE_ISSUER"
         ):
-            raise ShareCountValidationError("VERIFIED kaydı tarih aralığı ve kaynak kanıtı gerektirir")
+            raise ShareCountValidationError("VERIFIED kaydı tarih, kaynak, nominal fiyat birimi ve tek fiyatlı şirket kapsamı kanıtı gerektirir")
+        if self.legal_share_nominal_value is not None and (
+            not self.legal_share_nominal_value.is_finite() or self.legal_share_nominal_value <= 0
+        ):
+            raise ShareCountValidationError("Hukuki nominal değer sonlu ve pozitif olmalı")
         object.__setattr__(self, "company_code", ticker)
         object.__setattr__(self, "currency", self.currency.strip().upper())
 
@@ -225,6 +238,9 @@ SHARE_CSV_COLUMNS = (
     "share_class_verified",
     "nominal_value_verified",
     "verified_through",
+    "legal_share_nominal_value",
+    "quantity_basis",
+    "valuation_scope",
 )
 
 
@@ -260,6 +276,9 @@ def write_share_counts(
                     "share_class_verified": str(record.share_class_verified).lower(),
                     "nominal_value_verified": str(record.nominal_value_verified).lower(),
                     "verified_through": record.verified_through.isoformat() if record.verified_through else "",
+                    "legal_share_nominal_value": format(record.legal_share_nominal_value, "f") if record.legal_share_nominal_value is not None else "",
+                    "quantity_basis": record.quantity_basis,
+                    "valuation_scope": record.valuation_scope,
                 }
             )
     return target
@@ -272,7 +291,7 @@ def load_share_counts(input_path: str | Path) -> tuple[ShareCountRecord, ...]:
     records: list[ShareCountRecord] = []
     with source.open("r", encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
-        missing = (set(SHARE_CSV_COLUMNS) - {"verification_source", "share_class_verified", "nominal_value_verified", "verified_through"}) - set(reader.fieldnames or ())
+        missing = (set(SHARE_CSV_COLUMNS) - {"verification_source", "share_class_verified", "nominal_value_verified", "verified_through", "legal_share_nominal_value", "quantity_basis", "valuation_scope"}) - set(reader.fieldnames or ())
         if missing:
             raise ShareCountValidationError(
                 "Pay adedi CSV dosyasında eksik kolonlar: "
@@ -306,6 +325,9 @@ def load_share_counts(input_path: str | Path) -> tuple[ShareCountRecord, ...]:
                     share_class_verified=row.get("share_class_verified", "false").lower() == "true",
                     nominal_value_verified=row.get("nominal_value_verified", "false").lower() == "true",
                     verified_through=date.fromisoformat(row["verified_through"]) if row.get("verified_through") else None,
+                    legal_share_nominal_value=_decimal(row["legal_share_nominal_value"], field="legal_share_nominal_value") if row.get("legal_share_nominal_value") else None,
+                    quantity_basis=row.get("quantity_basis", "UNSPECIFIED"),
+                    valuation_scope=row.get("valuation_scope", "UNSPECIFIED"),
                 )
             )
     return tuple(records)

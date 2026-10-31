@@ -9,6 +9,7 @@ from typing import Iterable, Mapping
 
 from src.providers.data import FinancialReportData
 from src.ratios.results import RatioStatus
+from src.ratios.issuer_market import IssuerMarketDataPoint, issuer_valuation_profiles
 from src.sectors import SectorCatalog, load_sector_catalog
 
 
@@ -236,7 +237,7 @@ def _add_market_cap(
     *,
     ticker: str,
     as_of: datetime,
-    market_data: MarketDataPoint | None,
+    market_data: MarketDataPoint | IssuerMarketDataPoint | None,
     max_market_age_days: int,
 ) -> None:
     if market_data is None:
@@ -272,6 +273,20 @@ def _add_market_cap(
         )
         return
 
+    if isinstance(market_data, IssuerMarketDataPoint):
+        if market_data.status != RatioStatus.OK:
+            _add_issue(issues, 'MARKET_CAP', market_data.status, market_data.validation_reason)
+            return
+        metrics['MARKET_CAP'] = MetricValue(
+            code='MARKET_CAP', value=market_data.market_cap, currency=market_data.currency,
+            period_end=market_data.session_date, available_at=market_data.available_at,
+            source_ids=market_data.source_ids, basis='sum_of_capital_class_market_values',
+        )
+        return
+    if ticker in issuer_valuation_profiles():
+        _add_issue(issues, 'MARKET_CAP', RatioStatus.SCOPE_MISMATCH,
+                   'Issuer-wide valuation requires separate prices and quantities for every capital class')
+        return
     if not (market_data.price_verified and market_data.shares_verified
             and market_data.verification_sources):
         _add_issue(issues, "MARKET_CAP", RatioStatus.UNVERIFIED_INPUT,
@@ -460,7 +475,7 @@ def build_metric_snapshot(
     *,
     company_code: str,
     as_of: datetime,
-    market_data: MarketDataPoint | None = None,
+    market_data: MarketDataPoint | IssuerMarketDataPoint | None = None,
     comparable_lag_metrics: Mapping[str, Decimal | int | str] | None = None,
     sector_catalog: SectorCatalog | None = None,
     max_report_age_days: int | None = 200,

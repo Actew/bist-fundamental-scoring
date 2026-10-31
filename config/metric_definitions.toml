@@ -2,7 +2,7 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring metrik sözlüğü"
-version = "1.1.0"
+version = "1.2.0"
 description = "Rasyo formüllerinin kullandığı raporlanmış ve türetilmiş metriklerin tekil tanımları."
 
 [[metrics]]
@@ -272,11 +272,12 @@ source = "market_data"
 period_basis = "as_of"
 unit = "currency"
 standard_item_codes = []
-formula = "RAW_CLOSE_PRICE * SHARES_OUTSTANDING"
+formula = "Single class: RAW_CLOSE_PRICE * SHARES_OUTSTANDING; multiple capital classes: SUM(CLASS_RAW_CLOSE * CLASS_NOMINAL_CAPITAL / CLASS_QUOTED_NOMINAL_UNIT)"
 availability = "provider_required"
 notes = [
   "İşlem günündeki nominal kapanış ve pay adedi aynı as_of anına ait olmalıdır.",
   "Geriye dönük bölünme düzeltilmiş fiyat piyasa değeri hesabında tarihsel pay adediyle karıştırılmamalıdır.",
+  "ISCTR için A/B/C sermaye grupları ayrı fiyatlanır; banka düzeyindeki F/K ve PD/DD bu toplamı kullanır. Aynı güne ait doğrulanmış sınıf fiyatı eksikse hesaplanmaz.",
 ]
 
 [[metrics]]

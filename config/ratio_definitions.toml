@@ -2,7 +2,7 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring çekirdek rasyo kataloğu"
-version = "1.1.0"
+version = "1.2.0"
 expected_ratio_count = 12
 sector_groups = [
   "non_financial",

@@ -1,0 +1,11 @@
+{
+  "ISCTR": {
+    "basis": "sum_of_capital_class_market_values",
+    "capital_securities": ["ISATR", "ISBTR", "ISCTR"],
+    "excluded_instruments": {"ISKUR": "Not included in the issuer's published A/B/C capital-market-value aggregate; do not treat as paid-in-capital shares."},
+    "price_policy": "same_session_verified_raw_close",
+    "quantity_policy": "class_nominal_capital_divided_by_verified_quotation_unit",
+    "ratio_scope": "issuer_wide_PE_and_PB_assigned_to_ISCTR_strategy_row",
+    "reference_url": "https://www.isbank.com.tr/en/about-us/shareholder-information"
+  }
+}

@@ -7,6 +7,7 @@ from pathlib import Path
 from src.providers.kap_dataset import load_financial_reports
 from src.providers.market_prices import load_daily_prices
 from src.providers.share_counts import load_share_counts
+from src.ratios.issuer_market import build_issuer_market_data_point, load_issuer_class_inputs
 from src.services.calculate_raw_ratios import calculate_raw_ratio_universe
 from src.services.market_data_pipeline import build_market_data_point
 from src.sectors import load_sector_catalog
@@ -66,14 +67,22 @@ def main() -> None:
         type=Path,
         help="download_market_data çıktısı share_count_history.csv",
     )
+    parser.add_argument('--additional-prices', type=Path, action='append', default=[],
+                        help='Additional raw class-price CSV, e.g. ISATR/ISBTR')
+    parser.add_argument('--issuer-class-inputs', type=Path,
+                        help='Evidence-tagged issuer class sets and capital JSON')
     arguments = parser.parse_args()
     if (arguments.prices is None) != (arguments.share_counts is None):
         parser.error("--prices ve --share-counts birlikte verilmelidir")
+    if (arguments.additional_prices or arguments.issuer_class_inputs) and arguments.prices is None:
+        parser.error('Class inputs require --prices and --share-counts')
 
     reports = load_financial_reports(arguments.dataset_root)
     market_data_by_company = {}
     if arguments.prices is not None and arguments.share_counts is not None:
         prices = load_daily_prices(arguments.prices)
+        for path in arguments.additional_prices:
+            prices += load_daily_prices(path)
         share_counts = load_share_counts(arguments.share_counts)
         sector_catalog = load_sector_catalog()
         market_data_by_company = {
@@ -89,6 +98,16 @@ def main() -> None:
             )
             is not None
         }
+        if arguments.issuer_class_inputs:
+            class_sets, capital_records = load_issuer_class_inputs(arguments.issuer_class_inputs)
+            for ticker in {c.issuer_code for c in class_sets}:
+                eligible = [c for c in class_sets if c.issuer_code == ticker
+                            and c.available_at <= arguments.as_of and c.effective_date <= arguments.as_of.date()]
+                if not eligible:
+                    continue
+                membership = max(eligible, key=lambda c: (c.effective_date, c.available_at))
+                market_data_by_company[ticker] = build_issuer_market_data_point(
+                    prices, capital_records, membership, as_of=arguments.as_of)
     batch = calculate_raw_ratio_universe(
         reports,
         as_of=arguments.as_of,

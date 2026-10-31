@@ -19,7 +19,7 @@ Bu hat sabit BIST 30 evreninin günlük fiyatlarını ve tarihsel pay adedini po
 
 Pay adedi iki kademeli üretilir:
 
-1. `borsapy` sermaye işlemleri geçmişindeki `Capital` değeri, 1 TL nominal değer varsayımıyla pay adedine çevrilir.
+1. `borsapy` sermaye işlemleri geçmişindeki `Capital` değeri ilk prototipte 1 TL nominal fiyat birimi varsayımıyla fiyatla çarpılacak miktara çevrilmiştir. Bu miktar, hukuki pay adedi olarak doğrulanmış değildir.
 2. Sermaye işlemi geçmişi yoksa KAP finansal raporundaki `Ödenmiş Sermaye` satırı kullanılır. Rapor yayımlanmadan önce değer görünür sayılmaz.
 
 KAP yedeği gelecekte yayımlanan raporu geçmişe taşımaz. Sermaye artırımının kesin işlem tarihi KAP şirket işlemlerinden ayrıca bağlandığında bu kaynak daha hassas hale getirilecektir.
@@ -74,6 +74,7 @@ Eski CSV dosyaları geriye uyumlu okunur; doğrulama alanları eksikse kayıt va
 - Kanıtlanmamış veya geçerlilik süresi dolmuş piyasa girdisi MARKET_CAP ve ENTERPRISE_VALUE üretmez. Bağlı rasyolar UNVERIFIED_INPUT alır.
 - Ham kaynak dosyaları düzeltilmez veya yuvarlanmaz. SASA gibi kaynak hassasiyeti sorunları denetime bırakılır.
 - ISCTR ve KRDMD için toplam şirket sermayesi tek pay grubunun fiyatıyla doğrulanmış piyasa değeri sayılmaz.
+- Hukuki payın nominal değeri ile bir kotasyonun temsil ettiği nominal tutar ayrı tutulur. VERIFIED kaydı quantity_basis=QUOTED_NOMINAL_UNITS, valuation_scope=SINGLE_PRICE_ISSUER ve legal_share_nominal_value kanıtı gerektirir. Çok pay gruplu şirket için tek grubun miktarı bu kapsama yükseltilmez.
 
 Denetimi yeniden çalıştırmak için proje kökünde:
 

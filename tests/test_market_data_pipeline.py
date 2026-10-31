@@ -338,11 +338,20 @@ class MarketDatasetTests(unittest.TestCase):
             shares[0], validation_status="VERIFIED", share_class_verified=True,
             nominal_value_verified=True, verification_source="official-share-evidence",
             verified_through=date(2025, 10, 20),
+            legal_share_nominal_value=Decimal("0.01"),
+            quantity_basis="QUOTED_NOMINAL_UNITS",
+            valuation_scope="SINGLE_PRICE_ISSUER",
         )
         accepted = build_market_data_point(
             [verified_price], [verified_shares], company_code="ASELS", as_of=as_of,
         )
         self.assertTrue(accepted.shares_verified)
+        # A 0.01 TRY legal share does not change a 1 TRY quoted-unit count.
+        self.assertEqual(accepted.shares_outstanding, Decimal("100"))
+        with self.assertRaisesRegex(ValueError, "tek fiyatlı"):
+            replace(verified_shares, valuation_scope="ONE_SHARE_CLASS_ONLY")
+        with self.assertRaisesRegex(ValueError, "tek fiyatlı"):
+            replace(verified_shares, quantity_basis="LEGAL_SHARES")
         expired = replace(verified_shares, verified_through=date(2025, 10, 19))
         rejected = build_market_data_point(
             [verified_price], [expired], company_code="ASELS", as_of=as_of,

@@ -1,6 +1,6 @@
 # BIST Scoring Rasyo Metodolojisi
 
-Sürüm: 1.1.0
+Sürüm: 1.2.0
 Tarih: 31 Ekim 2026
 
 Bu doküman ilk skorlama sürümünde kullanılacak 12 rasyonun kapsamını, veri ihtiyaçlarını ve sektör istisnalarını açıklar. Katalog tanımları `config/` altındaki TOML dosyalarında, yapısal doğrulama kodu ise `src/ratios/catalog.py` içindedir.
@@ -47,6 +47,8 @@ Karşılaştırmalı sütunlar financial_items modeline bağlandı. Başlıklard
 Katalog 1.1.0 ile iki büyüme rasyosunun tanımı açıkça değişmiştir: Q1/Q1, H1/H1, Q3/Q3 ve FY/FY karşılaştırması kullanılır. Bunlar TTM büyümesi değildir. Aynı rapordaki iki YTD sütunu önceki yıl TTM'sini kanıtlamadığı için eski raporlarla TTM büyümesi oluşturulmaz. Her sonuç period_basis, catalog_version ve SAME_FILING_YTD_YOY bayrağını taşır. Diğer rasyoların TTM tanımı korunur; bunların farklı yayımlardaki enflasyon bazlarını uyumlaştırma işi ayrıca devam eder.
 
 ### Tarihsel piyasa verisi
+
+ISCTR için banka düzeyindeki piyasa değeri, A/B/C sermaye gruplarının ayrı ham kapanışları ile kendi nominal sermaye/fiyat birimlerinden hesaplanan değerlerin toplamıdır. Tek C fiyatı banka toplam sermayesiyle çarpılmaz. F/K ve PD/DD, bankanın ana ortaklık kârı ve özkaynağıyla bu toplamı karşılaştırır; C grubuna özgü kâr dağıtımı oranı uydurulmaz. Bütün grupların kapanışı aynı seanstan olmalıdır. Eksik, eski veya doğrulanmamış bir sınıf girdisi toplamı bloke eder. Politika `config/issuer_valuation_profiles.json`, motor `src/ratios/issuer_market.py` içindedir. Güncel veri eksikleri ve tarihçe ayrıntıları `docs/capital_timeline_and_multiclass.md` dosyasındadır.
 
 F/K, PD/DD ve FD/FAVÖK için hesaplama anındaki fiyat ve pay adedi gerekir. Veri sağlayıcı şu kuralları sağlamalıdır:
 
