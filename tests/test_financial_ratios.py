@@ -12,6 +12,10 @@ ISTANBUL = timezone(timedelta(hours=3))
 AS_OF = datetime(2026, 10, 23, 18, 10, tzinfo=ISTANBUL)
 
 BASE_VALUES = {
+    "REVENUE_YTD": Decimal("1000"),
+    "REVENUE_YTD_PRIOR": Decimal("800"),
+    "NET_INCOME_YTD": Decimal("100"),
+    "NET_INCOME_YTD_PRIOR": Decimal("80"),
     "CURRENT_ASSETS": Decimal("200"),
     "CURRENT_LIABILITIES": Decimal("100"),
     "TOTAL_ASSETS": Decimal("1100"),
@@ -187,7 +191,7 @@ class RawFinancialRatioEngineTests(unittest.TestCase):
 
     def test_loss_to_profit_transition_is_flagged_without_fake_growth_rate(self) -> None:
         values = dict(BASE_VALUES)
-        values["NET_INCOME_TTM_LAG_1Y"] = Decimal("-25")
+        values["NET_INCOME_YTD_PRIOR"] = Decimal("-25")
 
         result = self.engine.calculate(
             self.snapshot(values=values),

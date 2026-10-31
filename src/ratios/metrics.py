@@ -197,6 +197,10 @@ _ALL_FINANCIAL_METRICS = frozenset(
         "EBITDA_TTM",
         "REVENUE_TTM_LAG_1Y",
         "NET_INCOME_TTM_LAG_1Y",
+        "REVENUE_YTD",
+        "REVENUE_YTD_PRIOR",
+        "NET_INCOME_YTD",
+        "NET_INCOME_YTD_PRIOR",
     }
 )
 
@@ -756,6 +760,36 @@ def build_metric_snapshot(
                 RatioStatus.MISSING_INPUT,
                 "FAVÖK yaklaşımı için faaliyet kârı ve amortisman birlikte gerekli",
             )
+
+        for prefix, item_codes in (
+            ("REVENUE", ("REVENUE",)),
+            ("NET_INCOME", ("NET_INCOME_ATTRIBUTABLE_TO_OWNERS",)
+             if current.is_consolidated else ("NET_INCOME_ATTRIBUTABLE_TO_OWNERS", "NET_INCOME")),
+        ):
+            matching = next((item for item_code in item_codes for item in current.items
+                             if item.item_code == item_code
+                             and item.statement_type == "income_statement"), None)
+            valid = (matching is not None and matching.value is not None
+                     and matching.comparative_value is not None
+                     and matching.period_start == date(current.year, 1, 1)
+                     and matching.period_end == current.period_end
+                     and matching.comparative_period_start == date(current.year - 1, 1, 1)
+                     and matching.comparative_period_end == lag_period_end
+                     and matching.comparative_basis == "same_filing_reported_comparative")
+            for code, is_prior in ((prefix + "_YTD", False), (prefix + "_YTD_PRIOR", True)):
+                if not valid:
+                    _add_issue(issues, code, RatioStatus.MISSING_INPUT,
+                               "Aynı gelir tablosunda doğrulanmış kümülatif cari/önceki yıl dönem çifti yok")
+                    continue
+                value = matching.comparative_value if is_prior else matching.value
+                metrics[code] = MetricValue(
+                    code=code, value=value * Decimal(current.unit_multiplier),
+                    currency=current.currency,
+                    period_end=lag_period_end if is_prior else current.period_end,
+                    available_at=current.available_at,
+                    source_ids=(current.source_report_id,),
+                    basis="same_filing_ytd_yoy",
+                )
 
         comparable_values = comparable_lag_metrics or {}
         for code in ("REVENUE_TTM_LAG_1Y", "NET_INCOME_TTM_LAG_1Y"):

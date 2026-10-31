@@ -2,7 +2,7 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring çekirdek rasyo kataloğu"
-version = "1.0.0"
+version = "1.1.0"
 expected_ratio_count = 12
 sector_groups = [
   "non_financial",
@@ -93,15 +93,15 @@ code = "REVENUE_GROWTH_YOY"
 name_tr = "Hasılat büyümesi"
 short_name = "Revenue Growth"
 category = "growth"
-formula = "(REVENUE_TTM / REVENUE_TTM_LAG_1Y) - 1"
-inputs = ["REVENUE_TTM", "REVENUE_TTM_LAG_1Y"]
-period_basis = "ttm_year_over_year"
+formula = "(REVENUE_YTD / REVENUE_YTD_PRIOR) - 1"
+inputs = ["REVENUE_YTD", "REVENUE_YTD_PRIOR"]
+period_basis = "same_filing_cumulative_year_over_year"
 unit = "percent"
 score_direction = "higher_is_better"
-availability = "schema_extension_required"
+availability = "ready_same_filing_comparatives"
 applicable_sector_groups = ["non_financial", "reit", "airline"]
 excluded_sector_groups = ["bank", "insurance", "financial_services", "holding"]
-invalid_when = ["REVENUE_TTM_LAG_1Y <= 0"]
+invalid_when = ["REVENUE_YTD_PRIOR <= 0"]
 sector_notes = [
   "Bankalarda ve faktoringde faiz geliri büyümesi, sigortada kazanılmış prim büyümesi ayrı sektör metriği olmalıdır.",
   "Yatırım holdinglerinde iştirak karması nedeniyle konsolide hasılat büyümesi kullanılmaz.",
@@ -113,15 +113,15 @@ code = "NET_INCOME_GROWTH_YOY"
 name_tr = "Net kâr büyümesi"
 short_name = "Net Income Growth"
 category = "growth"
-formula = "(NET_INCOME_TTM / NET_INCOME_TTM_LAG_1Y) - 1"
-inputs = ["NET_INCOME_TTM", "NET_INCOME_TTM_LAG_1Y"]
-period_basis = "ttm_year_over_year"
+formula = "(NET_INCOME_YTD / NET_INCOME_YTD_PRIOR) - 1"
+inputs = ["NET_INCOME_YTD", "NET_INCOME_YTD_PRIOR"]
+period_basis = "same_filing_cumulative_year_over_year"
 unit = "percent"
 score_direction = "higher_is_better"
-availability = "schema_extension_required"
+availability = "ready_same_filing_comparatives"
 applicable_sector_groups = ["non_financial", "bank", "insurance", "financial_services", "reit", "holding", "airline"]
 excluded_sector_groups = []
-invalid_when = ["NET_INCOME_TTM_LAG_1Y <= 0"]
+invalid_when = ["NET_INCOME_YTD_PRIOR <= 0"]
 sector_notes = [
   "Önceki dönem zararsa büyüme yüzdesi üretme; kâra dönüşü ayrı TURNAROUND bayrağıyla işle.",
   "Tek seferlik kazançlar ve gerçeğe uygun değer etkileri sektör içinde ayrıca incelenmelidir.",

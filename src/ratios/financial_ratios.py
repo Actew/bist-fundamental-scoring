@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Callable, Mapping
 
@@ -45,19 +45,19 @@ def _net_profit_margin(values: Mapping[str, Decimal]) -> _FormulaOutcome:
 
 
 def _revenue_growth(values: Mapping[str, Decimal]) -> _FormulaOutcome:
-    denominator = values["REVENUE_TTM_LAG_1Y"]
+    denominator = values["REVENUE_YTD_PRIOR"]
     if denominator <= 0:
-        return _invalid("Önceki karşılaştırılabilir TTM hasılat sıfır veya negatif")
-    return _FormulaOutcome(values["REVENUE_TTM"] / denominator - Decimal(1), "Hesaplandı")
+        return _invalid("Önceki aynı dönem hasılat sıfır veya negatif")
+    return _FormulaOutcome(values["REVENUE_YTD"] / denominator - Decimal(1), "Aynı rapordaki kümülatif dönemler karşılaştırıldı")
 
 
 def _net_income_growth(values: Mapping[str, Decimal]) -> _FormulaOutcome:
-    current = values["NET_INCOME_TTM"]
-    denominator = values["NET_INCOME_TTM_LAG_1Y"]
+    current = values["NET_INCOME_YTD"]
+    denominator = values["NET_INCOME_YTD_PRIOR"]
     if denominator <= 0:
         flags = ("TURNAROUND",) if denominator < 0 < current else ()
         return _invalid(
-            "Önceki karşılaştırılabilir TTM net kâr sıfır veya negatif",
+            "Önceki aynı dönem net kâr sıfır veya negatif",
             *flags,
         )
     return _FormulaOutcome(current / denominator - Decimal(1), "Hesaplandı")
@@ -162,6 +162,12 @@ class RawRatioEngine:
             )
 
     def calculate(self, snapshot: MetricSnapshot, ratio_code: str) -> RatioResult:
+        result = self._calculate(snapshot, ratio_code)
+        definition = self.sector_catalog.ratio_catalog.ratios[result.ratio_code]
+        return replace(result, period_basis=definition.period_basis,
+                       catalog_version=self.sector_catalog.ratio_catalog.version)
+
+    def _calculate(self, snapshot: MetricSnapshot, ratio_code: str) -> RatioResult:
         code = ratio_code.strip().upper()
         try:
             definition = self.sector_catalog.ratio_catalog.ratios[code]
@@ -448,6 +454,8 @@ def _result_flags(
         flags.append("SECTOR_EXTENSION_PENDING")
 
     bases = {metric.basis for metric in metrics.values()}
+    if "same_filing_ytd_yoy" in bases:
+        flags.append("SAME_FILING_YTD_YOY")
     if "ttm_ytd_plus_previous_fy_minus_previous_ytd" in bases:
         flags.append("CROSS_RELEASE_TTM")
     if "average_current_and_lag_1y" in bases:

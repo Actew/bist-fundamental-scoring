@@ -2,8 +2,56 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring metrik sözlüğü"
-version = "1.0.0"
+version = "1.1.0"
 description = "Rasyo formüllerinin kullandığı raporlanmış ve türetilmiş metriklerin tekil tanımları."
+
+[[metrics]]
+code = "REVENUE_YTD"
+name_tr = "Cari kümülatif hasılat"
+kind = "reported"
+source = "kap_comparatives"
+period_basis = "same_filing_cumulative_year_over_year"
+unit = "currency"
+standard_item_codes = ["REVENUE"]
+formula = "reported_current_ytd(REVENUE)"
+availability = "ready_same_filing_comparatives"
+notes = ["Cari ve önceki aynı dönem aynı rapordan alınır. TTM değildir."]
+
+[[metrics]]
+code = "REVENUE_YTD_PRIOR"
+name_tr = "Aynı rapordaki önceki yıl kümülatif hasılat"
+kind = "reported"
+source = "kap_comparatives"
+period_basis = "same_filing_cumulative_year_over_year"
+unit = "currency"
+standard_item_codes = ["REVENUE"]
+formula = "reported_comparative_ytd(REVENUE)"
+availability = "ready_same_filing_comparatives"
+notes = ["Eski raporun cari değeriyle doldurulmaz."]
+
+[[metrics]]
+code = "NET_INCOME_YTD"
+name_tr = "Cari kümülatif ana ortaklık net kârı"
+kind = "reported"
+source = "kap_comparatives"
+period_basis = "same_filing_cumulative_year_over_year"
+unit = "currency"
+standard_item_codes = ["NET_INCOME_ATTRIBUTABLE_TO_OWNERS", "NET_INCOME"]
+formula = "reported_current_ytd(owner_net_income)"
+availability = "ready_same_filing_comparatives"
+notes = ["Konsolide tabloda toplam kâra otomatik geçiş yapılmaz."]
+
+[[metrics]]
+code = "NET_INCOME_YTD_PRIOR"
+name_tr = "Aynı rapordaki önceki yıl kümülatif ana ortaklık net kârı"
+kind = "reported"
+source = "kap_comparatives"
+period_basis = "same_filing_cumulative_year_over_year"
+unit = "currency"
+standard_item_codes = ["NET_INCOME_ATTRIBUTABLE_TO_OWNERS", "NET_INCOME"]
+formula = "reported_comparative_ytd(owner_net_income)"
+availability = "ready_same_filing_comparatives"
+notes = ["Aynı satırdaki önceki yıl değeri kullanılır; önceki zarar için büyüme üretilmez."]
 
 [[metrics]]
 code = "CURRENT_ASSETS"

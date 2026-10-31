@@ -9,6 +9,13 @@ class FinancialItemData:
     item_code: str
     item_name: str
     value: Decimal | None
+    period_start: date | None = None
+    period_end: date | None = None
+    comparative_value: Decimal | None = None
+    comparative_period_start: date | None = None
+    comparative_period_end: date | None = None
+    comparative_basis: str = ""
+    comparative_source_column: int | None = None
 
 
 @dataclass(frozen=True)

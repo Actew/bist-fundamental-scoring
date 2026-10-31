@@ -1,7 +1,7 @@
 # BIST Scoring Rasyo Metodolojisi
 
-Sürüm: 1.0.0  
-Tarih: 30 Ekim 2026
+Sürüm: 1.1.0
+Tarih: 31 Ekim 2026
 
 Bu doküman ilk skorlama sürümünde kullanılacak 12 rasyonun kapsamını, veri ihtiyaçlarını ve sektör istisnalarını açıklar. Katalog tanımları `config/` altındaki TOML dosyalarında, yapısal doğrulama kodu ise `src/ratios/catalog.py` içindedir.
 
@@ -24,8 +24,8 @@ Bu doküman ilk skorlama sürümünde kullanılacak 12 rasyonun kapsamını, ver
 | `RETURN_ON_EQUITY` | ROE | TTM net kâr / ortalama özkaynak | Yüksek | Hazır |
 | `RETURN_ON_ASSETS` | ROA | TTM net kâr / ortalama varlık | Yüksek | Hazır |
 | `NET_PROFIT_MARGIN` | Net kâr marjı | TTM net kâr / TTM hasılat | Yüksek | Hazır |
-| `REVENUE_GROWTH_YOY` | Hasılat büyümesi | TTM / karşılaştırılabilir önceki TTM - 1 | Yüksek | Karşılaştırmalı sütun şeması gerekli |
-| `NET_INCOME_GROWTH_YOY` | Net kâr büyümesi | TTM / karşılaştırılabilir önceki TTM - 1 | Yüksek | Karşılaştırmalı sütun şeması gerekli |
+| `REVENUE_GROWTH_YOY` | Hasılat büyümesi | Aynı raporda cari YTD / önceki yıl aynı YTD - 1 | Yüksek | Bağlandı |
+| `NET_INCOME_GROWTH_YOY` | Net kâr büyümesi | Aynı raporda cari YTD / önceki yıl aynı YTD - 1 | Yüksek | Bağlandı |
 | `CURRENT_RATIO` | Cari oran | Dönen varlıklar / kısa vadeli yükümlülükler | Kontrollü yüksek | Hazır |
 | `DEBT_TO_EQUITY` | Finansal borç/özkaynak | Faiz taşıyan borç / özkaynak | Düşük | Hazır |
 | `NET_DEBT_TO_EBITDA` | Net borç/FAVÖK | Net borç / TTM FAVÖK yaklaşımı | Düşük | Tanım notuyla hazır |
@@ -42,7 +42,9 @@ Kârlılık, bilanço, finansal borç ve nakit akışı metriklerinin resmî kay
 
 ### KAP karşılaştırmalı dönem sütunları
 
-Türkiye'deki enflasyon muhasebesi nedeniyle büyüme hesaplarında eski rapordaki tarihsel değer yerine mümkünse yeni raporla birlikte sunulan düzeltilmiş karşılaştırmalı değer kullanılmalıdır. Mevcut `financial_items` modeli yalnızca cari değeri sakladığından büyüme rasyoları hesaplanmadan önce karşılaştırmalı değer şeması eklenmelidir.
+Karşılaştırmalı sütunlar financial_items modeline bağlandı. Başlıklarda cari ve önceki yılın kümülatif başlangıç/bitiş tarihleri doğrulanır. Cari ve karşılaştırmalı değer aynı satırdan alınır; ara dönemin üç aylık sütunları kümülatif sütunların yerine kullanılmaz. Kaynak, birim, dönem, sürüm ve rapor yayımlanma zamanı korunur. Karşılaştırmalı değerin düzeltilmiş olduğu ayrıca kanıtlanmadıkça is_restated benzeri bir kesinlik üretilmez.
+
+Katalog 1.1.0 ile iki büyüme rasyosunun tanımı açıkça değişmiştir: Q1/Q1, H1/H1, Q3/Q3 ve FY/FY karşılaştırması kullanılır. Bunlar TTM büyümesi değildir. Aynı rapordaki iki YTD sütunu önceki yıl TTM'sini kanıtlamadığı için eski raporlarla TTM büyümesi oluşturulmaz. Her sonuç period_basis, catalog_version ve SAME_FILING_YTD_YOY bayrağını taşır. Diğer rasyoların TTM tanımı korunur; bunların farklı yayımlardaki enflasyon bazlarını uyumlaştırma işi ayrıca devam eder.
 
 ### Tarihsel piyasa verisi
 
@@ -88,7 +90,7 @@ Kira yükümlülükleri net borcu önemli ölçüde etkiler. Standart Net Debt/E
 - Negatif veya sıfır net kâr için F/K ve nakit dönüşüm oranı `NULL` olur.
 - Negatif veya sıfır özkaynak için ROE, borç/özkaynak ve PD/DD `NULL` olur.
 - Negatif veya sıfır FAVÖK için Net Borç/FAVÖK ve FD/FAVÖK `NULL` olur.
-- Önceki TTM hasılat veya net kâr sıfır/negatifse büyüme yüzdesi üretilmez. Zarardan kâra dönüş ayrı bir `TURNAROUND` bayrağıdır.
+- Önceki aynı kümülatif dönem hasılatı veya net kârı sıfır/negatifse büyüme yüzdesi üretilmez. Zarardan kâra dönüş ayrı bir `TURNAROUND` bayrağıdır.
 - Cari oran ve nakit dönüşümündeki aşırı yüksek değerler doğrudan üstünlük kabul edilmez; skor katmanında üst kuyruk sınırlandırılır.
 
 ## Ham rasyo motoru
@@ -129,6 +131,7 @@ Her sonuç şu denetim izini taşır:
 | `CROSS_RELEASE_AVERAGE` | Ortalama bakiye cari ve bir yıl önceki ayrı raporlardan türetildi. |
 | `APPROXIMATE_EBITDA` | FAVÖK, faaliyet kârı + amortisman yaklaşımıyla hesaplandı. |
 | `REPORTED_COMPARATIVE` | Büyüme girdisi aynı raporla verilen karşılaştırmalı değerden geldi. |
+| `SAME_FILING_YTD_YOY` | Cari ve önceki aynı kümülatif dönem aynı gelir tablosundan karşılaştırıldı. |
 | `TURNAROUND` | Önceki zarar cari kâra döndü; yanıltıcı büyüme yüzdesi üretilmedi. |
 
 `CROSS_RELEASE_TTM` ve `CROSS_RELEASE_AVERAGE`, özellikle TMS 29 uygulanan dönemlerde satın alma gücü karşılaştırmasının ayrıca gözden geçirilmesi gerektiğini belirtir. Karşılaştırmalı KAP sütunları modele eklendiğinde aynı rapor içindeki düzeltilmiş değerler tercih edilmelidir.
@@ -155,4 +158,4 @@ Piyasa verisi ve karşılaştırmalı KAP sütunları verilmediyse bunlara bağl
 
 ## Sonraki geliştirme
 
-Ham rasyo motoru ve sayısal testleri tamamlandı. Sıradaki iki veri uzantısı, tarihsel fiyat/pay adedi sağlayıcısını bağlamak ve KAP karşılaştırmalı dönem sütunlarını veri modeline eklemektir. Bu iki kaynak tamamlanmadan değerleme ve büyüme rasyoları için değer uydurulmaz.
+Karşılaştırmalı dönemler ve aynı dönem büyüme hesabı bağlandı. Tarihsel ham fiyat/pay adedi doğrulaması bekliyor; doğrulanmamış piyasa girdileri UNVERIFIED_INPUT ile bloke edilmeye devam eder. Sonraki veri işi diğer rasyoların TTM bileşenlerini karşılaştırılabilir enflasyon temeline taşımaktır.

@@ -221,6 +221,13 @@ def import_kap_dataset(
                 "item_code": item.item_code,
                 "item_name": item.item_name,
                 "value": item.value,
+                "period_start": item.period_start,
+                "period_end": item.period_end,
+                "comparative_value": item.comparative_value,
+                "comparative_period_start": item.comparative_period_start,
+                "comparative_period_end": item.comparative_period_end,
+                "comparative_basis": item.comparative_basis,
+                "comparative_source_column": item.comparative_source_column,
             }
             for report in reports
             for item in report.items

@@ -38,6 +38,8 @@ class RatioResult:
     report_period_end: date | None = None
     report_available_at: datetime | None = None
     is_consolidated: bool | None = None
+    period_basis: str = ""
+    catalog_version: str = ""
 
     def __post_init__(self) -> None:
         if self.as_of.tzinfo is None:
@@ -110,4 +112,6 @@ class RatioResult:
             "report_period_end": self.report_period_end,
             "report_available_at": self.report_available_at,
             "is_consolidated": self.is_consolidated,
+            "period_basis": self.period_basis,
+            "catalog_version": self.catalog_version,
         }

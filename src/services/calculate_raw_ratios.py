@@ -35,6 +35,8 @@ CSV_COLUMNS = (
     "input_currencies_json",
     "source_ids_json",
     "flags_json",
+    "period_basis",
+    "catalog_version",
 )
 
 
@@ -165,6 +167,8 @@ def _csv_record(result: RatioResult) -> dict[str, str]:
         "sector_group": result.sector_group,
         "profile_code": result.profile_code,
         "reason": result.reason,
+        "period_basis": result.period_basis,
+        "catalog_version": result.catalog_version,
         "report_period_end": (
             result.report_period_end.isoformat()
             if result.report_period_end is not None

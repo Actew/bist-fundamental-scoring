@@ -306,3 +306,10 @@ class FinancialItem(Base):
     report: Mapped["FinancialReport"] = relationship(
         back_populates="items",
     )
+    period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
+    period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
+    comparative_value: Mapped[Decimal | None] = mapped_column(Numeric(30, 4), nullable=True)
+    comparative_period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
+    comparative_period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
+    comparative_basis: Mapped[str] = mapped_column(String(100), nullable=False, default="", server_default="")
+    comparative_source_column: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)

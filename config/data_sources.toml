@@ -32,13 +32,15 @@ official_references = ["https://www.kap.org.tr/"]
 [[sources]]
 id = "kap_comparatives"
 name_tr = "KAP aynı rapor içindeki karşılaştırmalı dönem sütunları"
-status = "schema_extension_required"
+status = "active_same_filing_comparatives"
 authority = "Kamuyu Aydınlatma Platformu"
 point_in_time_field = "available_at"
 fields = ["comparative_period", "comparative_value", "is_restated"]
 notes = [
   "Özellikle enflasyon muhasebesinde büyüme hesabı için aynı raporda sunulan düzeltilmiş karşılaştırmalı değer tercih edilmelidir.",
-  "Mevcut financial_items şeması yalnızca cari değeri sakladığından bu kaynak henüz kullanılamaz.",
+  "Cari/önceki kümülatif dönem aralıkları başlıklardan doğrulanır; tek çeyreklik sütunlar kümülatif büyümede kullanılmaz.",
+  "Büyüme aynı rapordaki cari ve önceki yıl YTD değerlerini karşılaştırır; FY raporunda yıllık büyümedir. Önceki yıl TTM ile karıştırılmaz.",
+  "Karşılaştırmalı değerin yeniden düzenlenmiş olduğu varsayılmaz; same_filing_reported_comparative olarak kaynakta sunulduğu şekliyle saklanır.",
 ]
 official_references = ["https://www.kap.org.tr/"]
 

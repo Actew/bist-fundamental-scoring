@@ -53,7 +53,7 @@ class RatioCatalogTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     self.catalog.ratios[ratio_code].availability,
-                    "schema_extension_required",
+                    "ready_same_filing_comparatives",
                 )
 
     def test_bank_exclusions_are_explicit_for_industrial_ratios(self) -> None:
@@ -103,6 +103,8 @@ class RatioCatalogTests(unittest.TestCase):
 
     def test_required_debt_and_depreciation_items_are_mapped(self) -> None:
         mapper = FinancialItemMapper.from_csv()
+        self.assertEqual(mapper.standard_code("income_statement", "Grubun Karı (Zararı)"),
+                         "NET_INCOME_ATTRIBUTABLE_TO_OWNERS")
 
         self.assertEqual(
             mapper.standard_code("balance_sheet", "Kısa Vadeli Borçlanmalar"),
