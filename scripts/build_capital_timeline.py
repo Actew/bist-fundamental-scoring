@@ -15,9 +15,9 @@ from decimal import Decimal
 from src.ratios.issuer_market import build_issuer_market_data_point, load_issuer_class_inputs
 
 
-def write_csv(path, rows):
+def write_csv(path, rows, fieldnames=None):
     with path.open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=fieldnames or list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 
@@ -64,7 +64,8 @@ def main():
         {'company_code': e.company_code, 'effective_date': e.effective_date,
          'first_reviewed_source_published_at': e.available_at.isoformat(), 'disclosure_id': e.disclosure_id,
          'purpose': 'OFFLINE_COMPLETENESS_AUDIT_ONLY_NOT_TRADABLE_FUTURE_INFORMATION'}
-        for e in events if e.kind == 'COMPLETED_ISSUE' and e.available_at.date() > e.effective_date])
+         for e in events if e.kind == 'COMPLETED_ISSUE' and e.available_at.date() > e.effective_date],
+         fieldnames=['company_code', 'effective_date', 'first_reviewed_source_published_at', 'disclosure_id', 'purpose'])
     # Current group capital after the 2024 increase. No legal-share-count or
     # free-float substitution; issuer and class amounts reconcile exactly.
     folder = root / 'notices/ISCTR/1267845'

@@ -8,6 +8,8 @@ from types import MappingProxyType
 from typing import Iterable, Mapping
 
 from src.providers.data import FinancialReportData
+from src.providers.borrowing_notes import resolve_reviewed_borrowings
+from src.providers.equity_comparatives import resolve_equity_comparative, resolve_prior_fy_profit
 from src.ratios.results import RatioStatus
 from src.ratios.issuer_market import IssuerMarketDataPoint, issuer_valuation_profiles
 from src.sectors import SectorCatalog, load_sector_catalog
@@ -380,6 +382,30 @@ def _item_value(
     return None
 
 
+def _comparative_item_value(
+    report: FinancialReportData, item_codes: tuple[str, ...],
+    *, period_end: date, balance: bool = False,
+) -> Decimal | None:
+    basis = "same_filing_reported_balance" if balance else "same_filing_reported_comparative"
+    for code in item_codes:
+        matches = [i for i in report.items if i.item_code == code or i.item_code.startswith(code + "__")]
+        if len(matches) != 1:
+            continue
+        item = matches[0]
+        if (item.comparative_value is None or item.comparative_basis != basis
+                or item.period_end != report.period_end or item.comparative_period_end != period_end):
+            continue
+        if balance:
+            if item.statement_type != "balance_sheet" or item.period_start is not None or item.comparative_period_start is not None:
+                continue
+        elif (item.statement_type not in {"income_statement", "cash_flow"}
+              or item.period_start != date(report.year, 1, 1)
+              or item.comparative_period_start != date(report.year - 1, 1, 1)):
+            continue
+        return item.comparative_value * Decimal(report.unit_multiplier)
+    return None
+
+
 def _same_day_previous_year(value: date) -> date:
     try:
         return value.replace(year=value.year - 1)
@@ -552,6 +578,7 @@ def build_metric_snapshot(
             issues=issues,
         )
 
+    debt_review = None
     if max_report_age_days is not None and as_of - current.available_at > timedelta(
         days=max_report_age_days
     ):
@@ -604,6 +631,21 @@ def build_metric_snapshot(
         ):
             current_metric = metrics.get(point_code)
             lag_value = _item_value(lag_report, item_codes) if lag_report else None
+            if current_metric is not None and lag_value is None:
+                comparative = _comparative_item_value(current, item_codes, period_end=lag_period_end, balance=True)
+                comparative_sources = (current.source_report_id,)
+                if comparative is None and point_code == "OWNER_EQUITY":
+                    review = resolve_equity_comparative(current, period_end=lag_period_end)
+                    if review is not None and review.value is not None:
+                        comparative, comparative_sources = review.value, review.source_ids
+                if comparative is not None:
+                    metrics[average_code] = MetricValue(
+                        code=average_code, value=(current_metric.value + comparative) / Decimal(2),
+                        currency=current.currency, period_end=current.period_end,
+                        available_at=current.available_at, source_ids=comparative_sources,
+                        basis="average_current_and_same_filing_lag_1y",
+                    )
+                    continue
             if current_metric is None or lag_report is None or lag_value is None:
                 _add_issue(
                     issues,
@@ -656,6 +698,38 @@ def build_metric_snapshot(
 
             previous_fy = reports_by_period.get(date(current.year - 1, 12, 31))
             previous_ytd = reports_by_period.get(lag_period_end)
+            if metric_code == "NET_INCOME_TTM" and (
+                previous_fy is None or previous_ytd is None or _item_value(previous_ytd, item_codes) is None
+            ):
+                reviewed_profit = resolve_prior_fy_profit(current)
+                prior_ytd = _comparative_item_value(current, item_codes, period_end=lag_period_end)
+                current_value = _item_value(current, item_codes)
+                if (reviewed_profit is not None and reviewed_profit.value is not None
+                        and prior_ytd is not None and current_value is not None):
+                    metrics[metric_code] = MetricValue(
+                        code=metric_code, value=current_value + reviewed_profit.value - prior_ytd,
+                        currency=current.currency, period_end=current.period_end,
+                        available_at=current.available_at, source_ids=reviewed_profit.source_ids,
+                        basis="ttm_same_filing_prior_fy_profit_from_equity",
+                    )
+                    continue
+            if previous_fy is not None and (previous_ytd is None or _item_value(previous_ytd, item_codes) is None):
+                comparative = _comparative_item_value(current, item_codes, period_end=lag_period_end)
+                current_value = _item_value(current, item_codes)
+                fy_value = _item_value(previous_fy, item_codes)
+                if comparative is not None and current_value is not None and fy_value is not None:
+                    if previous_fy.currency != current.currency:
+                        _add_issue(issues, metric_code, RatioStatus.CURRENCY_MISMATCH,
+                                   "TTM bileşenlerinin para birimleri farklı")
+                        continue
+                    metrics[metric_code] = MetricValue(
+                        code=metric_code, value=current_value + fy_value - comparative,
+                        currency=current.currency, period_end=current.period_end,
+                        available_at=max(current.available_at, previous_fy.available_at),
+                        source_ids=_unique((current.source_report_id, previous_fy.source_report_id)),
+                        basis="ttm_ytd_plus_previous_fy_minus_same_filing_comparative",
+                    )
+                    continue
             required_reports = (current, previous_fy, previous_ytd)
             if any(report is None for report in required_reports):
                 _add_issue(
@@ -706,12 +780,21 @@ def build_metric_snapshot(
             "LONG_TERM_BORROWINGS",
         )
         debt_values = tuple(_item_value(current, (code,)) for code in debt_components)
-        if any(value is None for value in debt_values):
+        debt_review = resolve_reviewed_borrowings(current)
+        if debt_review is not None and debt_review.value is not None:
+            metrics["GROSS_FINANCIAL_DEBT"] = MetricValue(
+                code="GROSS_FINANCIAL_DEBT", value=debt_review.value,
+                currency=current.currency, period_end=current.period_end,
+                available_at=current.available_at, source_ids=debt_review.source_ids,
+                basis="note_reconciled_current_total_plus_noncurrent_total",
+            )
+        elif debt_review is not None or any(value is None for value in debt_values):
             _add_issue(
                 issues,
                 "GROSS_FINANCIAL_DEBT",
                 RatioStatus.MISSING_INPUT,
-                "Brüt finansal borcun üç zorunlu bileşeninden en az biri eksik",
+                (f"Borç dipnotu doğrulanamadı: {debt_review.error}" if debt_review is not None else
+                 "Brüt finansal borcun üç zorunlu bileşeninden en az biri eksik"),
             )
         else:
             metrics["GROSS_FINANCIAL_DEBT"] = MetricValue(
@@ -855,4 +938,5 @@ def build_metric_snapshot(
         is_consolidated=current.is_consolidated,
         metrics=metrics,
         issues=issues,
+        flags=debt_review.flags if debt_review is not None and debt_review.value is not None else (),
     )

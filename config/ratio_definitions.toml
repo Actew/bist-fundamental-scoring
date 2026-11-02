@@ -2,7 +2,7 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring çekirdek rasyo kataloğu"
-version = "1.2.0"
+version = "1.2.2"
 expected_ratio_count = 12
 sector_groups = [
   "non_financial",
@@ -28,6 +28,7 @@ missing_value_policy = "Eksik girdi veya geçersiz payda için NULL üret; sıf�
 outlier_policy = "Skorlama aşamasında sektör ve tarih kesitinde winsorization uygulanabilir; ham rasyo değiştirilmez."
 comparison_policy = "Önce aynı sektör grubu içinde, yeterli örnek yoksa uygun üst grup içinde karşılaştır."
 scope_policy = "Konsolide rapor varsa konsolideyi, yoksa solo raporu kullan; kapsamlar arasında büyüme hesaplama."
+comparative_fallback_policy = "Eksik aynı kapsamlı eski rapor yerine yalnız tarihi doğrulanmış aynı dosya karşılaştırması kullanılır. Yıllık net kâr, ayrıca incelenmiş özkaynak değişim tablosunun yıl başı net dönem kârı sütunundan alınabilir; dağıtılmamış kâr değişiminden türetilmez."
 restatement_policy = "As_of anında bilinen son sürümü kullan; düzeltmeyi önceki tarihlere geriye yürütme."
 
 [[ratios]]

@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import time
+import math
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -15,10 +17,26 @@ from src.providers.kap_capital import ISTANBUL
 COMPANIES = ('ISCTR', 'SAHOL', 'SASA', 'ULKER')
 
 
+def retry_not_before(value: str, now: datetime) -> datetime:
+    if value.isdigit():
+        return now + timedelta(seconds=max(60, int(value)))
+    try:
+        parsed = parsedate_to_datetime(value)
+        if parsed.tzinfo is not None:
+            return max(parsed, now + timedelta(seconds=60))
+    except (TypeError, ValueError):
+        pass
+    return now + timedelta(minutes=30)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--offline', action='store_true')
+    parser.add_argument('--request-delay', type=float, default=6,
+                        help='Seconds between new requests; default 6')
     args = parser.parse_args()
+    if not math.isfinite(args.request_delay) or args.request_delay < 2:
+        parser.error('--request-delay must be finite and at least 2 seconds')
     root = Path('outputs/kap_capital_scope')
     root.mkdir(parents=True, exist_ok=True)
     access_log = root / 'access_status.json'
@@ -55,7 +73,7 @@ def main():
                             'fetched_at': datetime.now(ISTANBUL).isoformat(),
                             'sha256': hashlib.sha256(response.content).hexdigest(),
                             'count': len(payload)}, ensure_ascii=False, indent=2), encoding='utf-8')
-            time.sleep(2)
+            time.sleep(args.request_delay)
         metadata = json.loads(meta.read_text(encoding='utf-8'))
         if metadata['request'] != body or hashlib.sha256(path.read_bytes()).hexdigest() != metadata['sha256']:
             raise ValueError('Query provenance mismatch')
@@ -92,15 +110,15 @@ def main():
                     print(f'HTTP {response.status_code}; stopped without retry', flush=True)
                     network_allowed = False
                     retry_after = response.headers.get('Retry-After', '')
-                    seconds = max(60, int(retry_after)) if retry_after.isdigit() else 1800
+                    now = datetime.now(ISTANBUL)
                     access_log.write_text(json.dumps({'status_code': response.status_code,
-                        'observed_at': datetime.now(ISTANBUL).isoformat(),
-                        'retry_not_before': (datetime.now(ISTANBUL) + timedelta(seconds=seconds)).isoformat()}, indent=2), encoding='utf-8')
+                        'observed_at': now.isoformat(), 'retry_after_header': response.headers.get('Retry-After'),
+                        'retry_not_before': retry_not_before(retry_after, now).isoformat()}, indent=2), encoding='utf-8')
                     content = None
                 else:
                     response.raise_for_status()
                     content = response.content
-                    time.sleep(2)
+                    time.sleep(args.request_delay)
             else:
                 content = None
             if content is not None:

@@ -1,0 +1,67 @@
+schema_version = 1
+
+[[reviews]]
+company_code = "ASTOR"
+report_id = "1480094"
+period_end = "2025-06-30"
+scope = "consolidated"
+published_at = "2025-08-18T18:55:33+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c98455aea0198bcf20b0c507d"
+sha256 = "bd4b62b34041d31f94b2483a4614b81e5d96ea335b6008d9e3267f149bd10e4a"
+parent_sha256 = "31244c5b2f7d505470fe0cfc15d77fb8f4dee546f51f9fe84212da31009a5e55"
+currency = "TRY"
+unit_multiplier = 1
+lag_period_end = "2024-06-30"
+current_equity = "26157955886"
+lag_equity = "22320349008"
+prior_fy_profit = "5862725095"
+prior_fy_profit_period_end = "2024-12-31"
+prior_fy_opening_equity = "24296574633"
+prior_fy_opening_components = ["998000000", "2451373985", "2738743310", "976685982", "928681011", "-51368954", "3287884", "10388446320", "5862725095"]
+lag_components = ["998000000","2451373985","2738743310","533507000","928681011","-42181438","-17509244","12998930156","1730804228"]
+physical_pdf_page = 8
+notes = "Aynı konsolide raporun özkaynak değişim tablosundaki önceki yıl aynı dönem kapanış bakiyesi; bileşenler toplamı ve cari bilanço ile uzlaştırıldı."
+
+[[reviews]]
+company_code = "ASTOR"
+report_id = "1515146"
+period_end = "2025-09-30"
+scope = "consolidated"
+published_at = "2025-11-10T23:42:26+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c998ee9d7019a6f5fd2900f28"
+sha256 = "687f7b585d627f9dc088eb3b617a8a36da669c6bdbc2cc405c79437fe61a4222"
+parent_sha256 = "0e43c4a853791feee16d277a9da23cc9d7738b7c565ed04248022ee4b10f79e9"
+currency = "TRY"
+unit_multiplier = 1
+lag_period_end = "2024-09-30"
+current_equity = "29305773835"
+lag_equity = "24432264358"
+prior_fy_profit = "6302686378"
+prior_fy_profit_period_end = "2024-12-31"
+prior_fy_opening_equity = "26119882393"
+prior_fy_opening_components = ["998000000", "2710228184", "2944269068", "1049980229", "998372782", "-55223877", "3534618", "11168035011", "6302686378"]
+lag_components = ["998000000","2710228184","2944269068","1049980229","998372782","-61597562","4313362","11168035010","4620663285"]
+physical_pdf_page = 6
+notes = "Aynı konsolide raporun özkaynak değişim tablosundaki önceki yıl aynı dönem kapanış bakiyesi; bileşenler toplamı ve cari bilanço ile uzlaştırıldı."
+
+[[reviews]]
+company_code = "ASTOR"
+report_id = "1605802"
+period_end = "2026-03-31"
+scope = "consolidated"
+published_at = "2026-05-11T22:38:31+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c9d7b22d3019e1763c74a1312"
+sha256 = "ed4f98cf2eb240f74d5414c3914bf01ebcef72d4ed5f1d35002d46f0fb122b8a"
+parent_sha256 = "17f42892393fac8cf9a33bf25f7c20c5b6cab65c1c06c1695f708bf34f4c789a"
+currency = "TRY"
+unit_multiplier = 1
+lag_period_end = "2025-03-31"
+current_equity = "38403565895"
+lag_equity = "31186808924"
+prior_fy_profit = "8438880744"
+prior_fy_profit_period_end = "2025-12-31"
+prior_fy_opening_equity = "36621514861"
+prior_fy_opening_components = ["998000000", "3260257254", "3380982640", "1205720280", "1146458073", "-89609817", "7175618", "18273650069", "8438880744"]
+lag_components = ["998000000","3260257254","3380982640","1205720280","1146458073","-61999722","7858009","20062094992","1187437398"]
+physical_pdf_page = 6
+notes = "Aynı konsolide raporun özkaynak değişim tablosundaki önceki yıl aynı dönem kapanış bakiyesi; bileşenler toplamı ve cari bilanço ile uzlaştırıldı."

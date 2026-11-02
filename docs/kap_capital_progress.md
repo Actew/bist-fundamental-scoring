@@ -1,5 +1,7 @@
 # KAP sermaye ve pay adedi incelemesi
 
+**2 Kasım 2026 devamı:** [güncel indirme ve sermaye tarihçesi raporu](kap_capital_progress_2026-11-02.md). 100 yeni aday HTML indirildi; geniş listede 191/263 mevcut, 72 eski belge eksik. Yeni HTTP 429'da istekler durdu. Backtest penceresindeki 60 aday HTML mevcut. SASA'nın MKK kaydi ihraç, şirket işlemi, tescil ve endeks tarihleri ayrı uzlaştırıldı. Üç artırımın daha erken MKK bilgileri tarihçeye bağlandı. 127 test ve 112 alt test geçti; tam pay adedi doğrulaması açık.
+
 31 Ekim 2026. Fiyat paketi ücreti araştırması beklemede; bu çalışma bağımsız KAP sermaye kanıtlarını toplar.
 
 En güncel devam: [sermaye zaman çizelgesi ve çok sınıflı değerleme](capital_timeline_and_multiclass.md). Katalog 1.2.0; 122 test ve 112 alt test. Dört yeni sorgu yanıtı arşivlendi; genişletilmiş şirket/Borsa/MKK aday listesinde 91 belge mevcut, 172 belge eksik. Yeni HTTP 429 nedeniyle indirme durdu. ISCTR motoru A/B/C toplamına bağlandı; ISATR fiyat kapsamı yetersiz olduğu için gerçek sonuçlar açılmadı. Aşağıdaki 183/183 sayısı önceki dar indeksin tamamlanmış indirmeleridir; yeni aday listesiyle karıştırılmamalıdır.

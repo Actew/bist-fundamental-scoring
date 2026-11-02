@@ -1,11 +1,15 @@
 import csv
 import tempfile
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 from src.normalization.financial_items import FinancialItemMapper
+from src.providers.kap_capital import ISTANBUL
+from src.ratios.metrics import build_metric_snapshot
+from src.ratios.financial_ratios import RawRatioEngine
+from src.ratios.results import RatioStatus
 from src.providers.kap_dataset import (
     REQUIRED_MANIFEST_COLUMNS,
     load_financial_reports,
@@ -50,6 +54,36 @@ def write_manifest(
 
 
 class LoadManifestTests(unittest.TestCase):
+    def test_raw_reported_totals_reach_current_ratio_without_inventing_blank_debt(self):
+        with tempfile.TemporaryDirectory(dir=TEST_DIRECTORY) as directory:
+            root = Path(directory)
+            path = root / VALID_ROW['csv_file']
+            path.parent.mkdir(parents=True)
+            with path.open('w', encoding='utf-8-sig', newline='') as stream:
+                csv.writer(stream).writerows([
+                    ['', 'Cari Dönem', 'Önceki Dönem', '', ''],
+                    ['', 'TOPLAM DÖNEN VARLIKLAR', '', '200', '150'],
+                    ['', 'TOPLAM DURAN VARLIKLAR', '', '800', '700'],
+                    ['', 'TOPLAM VARLIKLAR', '', '1.000', '850'],
+                    ['', 'TOPLAM KISA VADELİ YÜKÜMLÜLÜKLER', '', '100', '80'],
+                    ['', 'Kısa Vadeli Borçlanmalar', '', '10', '8'],
+                    ['', 'Uzun Vadeli Borçlanmalar', '', '20', '18'],
+                    ['', 'Uzun Vadeli Borçlanmaların Kısa Vadeli Kısımları', '', '', ''],
+                ])
+            before = path.read_bytes()
+            write_manifest(root)
+            reports = load_financial_reports(root)
+            snapshot = build_metric_snapshot(reports, company_code='THYAO',
+                                            as_of=datetime(2025, 11, 23, tzinfo=ISTANBUL))
+            result = RawRatioEngine().calculate(snapshot, 'CURRENT_RATIO')
+            self.assertEqual(result.status, RatioStatus.OK)
+            self.assertEqual(result.value, Decimal(2))
+            self.assertEqual(snapshot.metric('CURRENT_ASSETS').value, Decimal('200000'))
+            self.assertEqual(snapshot.metric('CURRENT_LIABILITIES').value, Decimal('100000'))
+            self.assertIsNone(snapshot.metric('GROSS_FINANCIAL_DEBT'))
+            self.assertEqual(snapshot.issue('GROSS_FINANCIAL_DEBT').status, RatioStatus.MISSING_INPUT)
+            self.assertEqual(path.read_bytes(), before)
+
     def test_load_manifest_reads_text_and_preserves_empty_cells(self) -> None:
         with tempfile.TemporaryDirectory(dir=TEST_DIRECTORY) as temporary_directory:
             dataset_root = Path(temporary_directory)

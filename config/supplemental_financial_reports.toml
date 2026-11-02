@@ -1,0 +1,26 @@
+schema_version = 1
+
+[[reports]]
+company_code = "DSTKF"
+source_id = "DSTKF-IPO-2024Q3-BALANCE"
+anchor_report_id = "1514791"
+period = "Q3"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_date = "2025-01-22"
+publication_precision = "date"
+archive_folder = "outputs/financial_notes/DSTKF/IPO_2024Q3"
+source_url = "https://www.destekfaktoring.com.tr/pdf/ek-5-finansal-tablolar-ve-bdr.pdf"
+publication_source_url = "https://www.terayatirim.com/duyurular/destek-finans-faktoring-a-s-onayli-izahname-ve-ekleri/173"
+notes = "Taranmış özel bağımsız denetim raporu, şirket resmî halka arz sayfası Ek 5. Rapor imzası 15.11.2024 yayım tarihi değildir. İzahname eki yayımı 22.01.2025; kesin saat yok, available_at 23.01.2025 00:00 +03. Yalnız iki gerekli bilanço bakiyesi görsel olarak okunmuştur; tam rapor ayrıştırması değildir."
+sources = [
+  {file="financial_report.pdf", sha256="3ec0825883eb6f4a47a5ee7d0e465270fb449a1ea64b2c9ce13d8daf899862d8"},
+  {file="issuer_index.html", sha256="96fcb67b1190bc26cbcc68b10b424b4f7a12bdc30fa7a1c9ff0888befae70861"},
+  {file="publication_index.html", sha256="66a4b428e34751aaba6e63905a801d3c514b8fbe214713b91defe67cad868f4e"},
+]
+items = [
+  {code="TOTAL_ASSETS", name="VARLIKLAR TOPLAMI", value="18983655", physical_pdf_page=7},
+  {code="TOTAL_EQUITY", name="ÖZKAYNAKLAR", value="3997227", physical_pdf_page=8},
+]

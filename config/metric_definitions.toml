@@ -2,7 +2,7 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring metrik sözlüğü"
-version = "1.2.0"
+version = "1.2.2"
 description = "Rasyo formüllerinin kullandığı raporlanmış ve türetilmiş metriklerin tekil tanımları."
 
 [[metrics]]
@@ -197,9 +197,13 @@ standard_item_codes = [
   "CURRENT_PORTION_OF_LONG_TERM_BORROWINGS",
   "LONG_TERM_BORROWINGS",
 ]
-formula = "SHORT_TERM_BORROWINGS + CURRENT_PORTION_OF_LONG_TERM_BORROWINGS + LONG_TERM_BORROWINGS"
+formula = "SHORT_TERM_BORROWINGS + CURRENT_PORTION_OF_LONG_TERM_BORROWINGS + LONG_TERM_BORROWINGS; reviewed inclusive-current presentation: SHORT_TERM_BORROWINGS + LONG_TERM_BORROWINGS"
 availability = "ready"
-notes = ["Ticari borçlar ve tahakkuklar finansal borca dahil edilmez."]
+notes = [
+  "Ticari borçlar ve tahakkuklar finansal borca dahil edilmez.",
+  "Kapsam bilançodaki borçlanma kalemleri ve içerdikleri kiralama yükümlülükleridir. Diğer borçlardaki vadeli varlık alım bedelleri bu standart tanıma dahil değildir; şirketin kendi net borç ölçüsü farklı olabilir.",
+  "Cari kısım kısa vadeli toplam içinde sunuluyorsa yalnız ilgili raporun kaynak özeti, kapsamı, tarihi ve dipnot alt toplamları doğrulandıktan sonra iki toplam kullanılır; boş hücreler sıfıra çevrilmez.",
+]
 
 [[metrics]]
 code = "CASH_AND_EQUIVALENTS"

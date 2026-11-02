@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from sqlalchemy import delete, insert, select
+from sqlalchemy import delete, insert, select, tuple_
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -99,7 +99,7 @@ def import_kap_dataset(
     sectors = sector_catalog or load_sector_catalog()
     reports = load_financial_reports(dataset_root)
     tickers = [str(row["ticker"]) for row in company_rows]
-    report_source_ids = [report.source_report_id for report in reports]
+    report_references = [(report.source_name, report.source_report_id) for report in reports]
     apply_latest_sector_classifications(company_rows, sectors)
 
     company_statement = postgresql_insert(Company).values(company_rows)
@@ -196,18 +196,18 @@ def import_kap_dataset(
         )
         session.execute(report_statement)
 
-        report_ids = dict(
-            session.execute(
-                select(FinancialReport.source_report_id, FinancialReport.id).where(
-                    FinancialReport.source_name == "KAP",
-                    FinancialReport.source_report_id.in_(report_source_ids),
+        report_ids = {
+            (source_name, source_id): database_id
+            for source_name, source_id, database_id in session.execute(
+                select(FinancialReport.source_name, FinancialReport.source_report_id, FinancialReport.id).where(
+                    tuple_(FinancialReport.source_name, FinancialReport.source_report_id).in_(report_references),
                 )
             ).all()
-        )
-        missing_reports = sorted(set(report_source_ids) - set(report_ids))
+        }
+        missing_reports = sorted(set(report_references) - set(report_ids))
         if missing_reports:
             raise RuntimeError(
-                "Veritabanında rapor kimliği oluşturulamadı: " + ", ".join(missing_reports)
+                "Veritabanında rapor kimliği oluşturulamadı: " + ", ".join(f"{name}:{ref}" for name, ref in missing_reports)
             )
 
         database_report_ids = list(report_ids.values())
@@ -216,7 +216,7 @@ def import_kap_dataset(
         )
         item_rows = [
             {
-                "report_id": report_ids[report.source_report_id],
+                "report_id": report_ids[(report.source_name, report.source_report_id)],
                 "statement_type": item.statement_type,
                 "item_code": item.item_code,
                 "item_name": item.item_name,

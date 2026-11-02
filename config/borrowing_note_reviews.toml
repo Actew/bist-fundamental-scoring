@@ -1,0 +1,234 @@
+schema_version = 1
+
+[[reviews]]
+company_code = "TOASO"
+report_id = "1555140"
+period_end = "2025-12-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-02-09T23:32:34+03:00"
+presentation = "all_current_borrowings_in_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9b827483019c43fd2470706d"
+sha256 = "dd8e8f9925442d5a212c6863501a338cd4c9212daf2494ac4c46838e8fbb1515"
+parent_sha256 = "f8a72eba7226ff0d959a313b7170e7c7f883626de4af2f8d4d9a68e789fd0a71"
+pdf_pages = [9, 66]
+short_total = "16253582"
+long_total = "37415420"
+short_components = [{label="Current TL loans", amount="13846748"}, {label="Current EUR loans", amount="1007500"}, {label="Current bonds", amount="1367750"}, {label="Current leases", amount="31584"}]
+long_components = [{label="Noncurrent TL loans", amount="22509012"}, {label="Noncurrent EUR loans", amount="11163785"}, {label="Noncurrent bonds", amount="3739192"}, {label="Noncurrent leases", amount="3431"}]
+notes = "Dipnot 24 kısa vadeli finansal borçların tamamını uzun vadeli borçların cari kısmında sunar. Ayrı kısa vadeli satır yoktur; sıfır kalem eklenmez. KSF'nin tüketici finansmanına ilişkin borçları konsolide tutardadır."
+
+[[reviews]]
+company_code = "BIMAS"
+report_id = "1651656"
+period_end = "2026-06-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-08-17T22:35:30+03:00"
+presentation = "current_total_includes_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c9f52dc4001a010eec8f10efb"
+sha256 = "538413c076172a322b09800b264cba2cd606ed930084fa09c6d934885ff68f41"
+parent_sha256 = "352281136525b8f65d964a1e63802599b5a8e190ba42a59a7a796fe94d9f6b3a"
+pdf_pages = [30]
+short_total = "15350001"
+long_total = "47242509"
+short_components = [{label = "Short bank financing", amount = "739568"}, {label = "Current lease liabilities", amount = "14610433"}]
+long_components = [{label = "Non-current lease liabilities", amount = "47242509"}]
+notes = "Dipnot 6: cari kiralama kısmı kısa vadeli toplamın içindedir; tekrar eklenmez."
+
+[[reviews]]
+company_code = "MGROS"
+report_id = "1648240"
+period_end = "2026-06-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-08-11T21:43:53+03:00"
+presentation = "current_total_includes_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c9f52dc3f019ff1dd24a2749d"
+sha256 = "0d349d5ce635b76d60009d32c0da35dd8b25a86eb6e4a25934e43eaea1637ea8"
+parent_sha256 = "2e578b0ee9e2cdc1ff8e371994659b5eceed99fec2c2082f2b97d05ffd8a0295"
+pdf_pages = [23, 24, 25]
+short_total = "4974529"
+long_total = "34053178"
+short_components = [{label = "Current bank loan maturities", amount = "173880"}, {label = "Current lease liabilities", amount = "4800649"}]
+long_components = [{label = "Non-current bank loans", amount = "649128"}, {label = "Non-current lease liabilities", amount = "33404050"}]
+notes = "Dipnot 5 ve 7: 823008 banka borcu + 38204699 kira borcu = 39027707. Banka borcu tek başına toplam finansal borç değildir."
+
+[[reviews]]
+company_code = "KOZAL"
+report_id = "1647398"
+period_end = "2026-06-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-08-10T21:42:26+03:00"
+presentation = "current_total_includes_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c9f52dc3f019fece0f74813d2"
+sha256 = "2494432a24572dbbb841e508cac2aa163364b583a46c51ed285beed296311709"
+parent_sha256 = "9e518bf18e06621f97aa45acfa9787d3dd135678d4575133c9e735e412826719"
+pdf_pages = [6, 45, 52]
+short_total = "32711"
+long_total = "49387"
+short_components = [{label = "Current lease liabilities", amount = "32711"}]
+long_components = [{label = "Non-current lease liabilities", amount = "49387"}]
+flags = ["COMPANY_NET_DEBT_DEFINITION_DIFFERS", "DEFERRED_LICENSE_PAYABLE_EXCLUDED"]
+notes = "Bilançodaki borçlanmaların tamamı kiralamadır. Dipnot 19: 1551836 ruhsat devir borcu diğer borçlardadır. Dipnot 20 şirketin net borç tanımına ilişkili taraflara diğer borçları da dahil eder. Katalog borcu yalnız raporlanan borçlanmalardır; bu ek yükümlülükler dahil edilmez."
+
+[[reviews]]
+company_code = "BIMAS"
+report_id = "1478794"
+period_end = "2025-06-30"
+scope = "consolidated"
+published_at = "2025-08-14T20:21:13+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c98455aea0198a95ae2313aca"
+sha256 = "940d72e1151637e3ff6345bca3de53a71c9d002866c0de82e6b6d03e518b66ba"
+parent_sha256 = "b30709725c85db8f4037ea88651867f04c1b632095450631a2acae3fdc6097bd"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [29]
+short_total = "10292884"
+long_total = "36168429"
+short_components = [{label = "Current lease liabilities", amount = "10292884"}]
+long_components = [{label = "Non-current lease liabilities", amount = "36168429"}]
+notes = "Dipnot 6 kısa ve uzun vadeli kiralama toplamları banka finansmanı ile bilanço toplamlarına uzlaştırıldı; cari kısım tekrar eklenmez."
+
+[[reviews]]
+company_code = "BIMAS"
+report_id = "1514897"
+period_end = "2025-09-30"
+scope = "consolidated"
+published_at = "2025-11-10T20:11:03+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c998ee9d5019a6eaf209a2d27"
+sha256 = "7227de7233ca85daab77e34a50a2c1e56301d52ef388857c33d2ba8289837b64"
+parent_sha256 = "9e46482298f1033ee2669b44da2ac6c7af61f9e47c46117042d79e0c5a534a51"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [28]
+short_total = "11228445"
+long_total = "37623577"
+short_components = [{label = "Short bank financing", amount = "180401"}, {label = "Current lease liabilities", amount = "11048044"}]
+long_components = [{label = "Non-current lease liabilities", amount = "37623577"}]
+notes = "Dipnot 6 kısa ve uzun vadeli kiralama toplamları banka finansmanı ile bilanço toplamlarına uzlaştırıldı; cari kısım tekrar eklenmez."
+
+[[reviews]]
+company_code = "BIMAS"
+report_id = "1570150"
+period_end = "2025-12-31"
+scope = "consolidated"
+published_at = "2026-03-11T01:05:45+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9cc9d32c019cd9a7d82e3f56"
+sha256 = "5e35316e2f9117d27983e9444f1c1962ed2e9d85ca006ecdbc9321b6a0acad19"
+parent_sha256 = "952891efe2cf002edd87952dcee2b4dbebafa2f6c364eb5d4e8f9893474a51f0"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [34]
+short_total = "13043946"
+long_total = "39682422"
+short_components = [{label = "Short bank financing", amount = "870698"}, {label = "Current lease liabilities", amount = "12173248"}]
+long_components = [{label = "Non-current lease liabilities", amount = "39682422"}]
+notes = "Dipnot 6 kısa ve uzun vadeli kiralama toplamları banka finansmanı ile bilanço toplamlarına uzlaştırıldı; cari kısım tekrar eklenmez."
+
+[[reviews]]
+company_code = "BIMAS"
+report_id = "1605794"
+period_end = "2026-03-31"
+scope = "consolidated"
+published_at = "2026-05-11T22:34:33+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9d7b24c9019e187e27260135"
+sha256 = "dc4d82a2d102752384059621c735d8baad3b5e280246425605a1ecfcde15519f"
+parent_sha256 = "1f7e1f1646edeb78a0550858b20f1eb3c70e0e8581dc45dddc28027a4bb15373"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [28]
+short_total = "14142152"
+long_total = "43933015"
+short_components = [{label = "Short bank financing", amount = "826482"}, {label = "Current lease liabilities", amount = "13315670"}]
+long_components = [{label = "Non-current lease liabilities", amount = "43933015"}]
+notes = "Dipnot 6 kısa ve uzun vadeli kiralama toplamları banka finansmanı ile bilanço toplamlarına uzlaştırıldı; cari kısım tekrar eklenmez."
+
+[[reviews]]
+company_code = "KOZAL"
+report_id = "1476236"
+period_end = "2025-06-30"
+scope = "solo"
+published_at = "2025-08-11T19:42:06+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c98455aea019899f3d78d596d"
+sha256 = "0d9e6d221a01fb37bcb52686c2252c1224c9de9d51a83bbf5fa819f6f6be8ebc"
+parent_sha256 = "37f9e0f862b83b17c2b9f98b6d52f20abf5bd0efccf7141f4b7bb19e687e3b87"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [6,51]
+short_total = "1953"
+long_total = "859"
+short_components = [{label = "Current lease liabilities", amount = "1953"}]
+long_components = [{label = "Non-current lease liabilities", amount = "859"}]
+flags = ["COMPANY_NET_DEBT_DEFINITION_DIFFERS"]
+notes = "Borçlanma kalemleri kiralama yükümlülüklerinden oluşur; şirketin diğer ilişkili taraf borçlarını da kapsayan net borç tanımıyla aynı değildir."
+
+[[reviews]]
+company_code = "KOZAL"
+report_id = "1515783"
+period_end = "2025-09-30"
+scope = "solo"
+published_at = "2025-11-11T18:10:55+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d998eebe8019a718a00271ac7"
+sha256 = "a244a1cb64f8a766484fa1674cb5e5480fcd1dcbc1323eea1afa476343479e8f"
+parent_sha256 = "c17118a39ad2c498eb0ec39cd9f470d133dd46b82604fbc5c6d6ec790370c14e"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [4,47]
+short_total = "933"
+long_total = "604"
+short_components = [{label = "Current lease liabilities", amount = "933"}]
+long_components = [{label = "Non-current lease liabilities", amount = "604"}]
+flags = ["COMPANY_NET_DEBT_DEFINITION_DIFFERS"]
+notes = "Borçlanma kalemleri kiralama yükümlülüklerinden oluşur; şirketin diğer ilişkili taraf borçlarını da kapsayan net borç tanımıyla aynı değildir."
+
+[[reviews]]
+company_code = "KOZAL"
+report_id = "1562969"
+period_end = "2025-12-31"
+scope = "solo"
+published_at = "2026-02-27T18:48:32+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9c81f588019c9fa52e486f36"
+sha256 = "0a85b8a8b36436d99702ffbcabeadb7cb70fb61c99cdca31246798d0179fe741"
+parent_sha256 = "70f0b4d6180b4868f83ccac7d41ed0ad1b40b00d5578ebb1921d20c7c44c9315"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [9,53,79]
+short_total = "17557"
+long_total = "1048"
+short_components = [{label = "Current lease liabilities", amount = "17557"}]
+long_components = [{label = "Non-current lease liabilities", amount = "1048"}]
+flags = ["COMPANY_NET_DEBT_DEFINITION_DIFFERS"]
+notes = "Borçlanma kalemleri kiralama yükümlülüklerinden oluşur; şirketin diğer ilişkili taraf borçlarını da kapsayan net borç tanımıyla aynı değildir."
+
+[[reviews]]
+company_code = "KOZAL"
+report_id = "1607454"
+period_end = "2026-03-31"
+scope = "solo"
+published_at = "2026-05-14T18:11:05+03:00"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9d7b24c9019e2549632c754f"
+sha256 = "f6bcccb481d1a5b9c6d62e194bceab04a5cffd7d8980daa7e6007d070f052167"
+parent_sha256 = "bb0da43ec2900e910f39db07d83596fee6bb04ff373691548eb342c1b1f5ac7d"
+currency = "TRY"
+unit_multiplier = 1000
+presentation = "current_total_includes_maturities"
+pdf_pages = [4,49]
+short_total = "11593"
+long_total = "1048"
+short_components = [{label = "Current lease liabilities", amount = "11593"}]
+long_components = [{label = "Non-current lease liabilities", amount = "1048"}]
+flags = ["COMPANY_NET_DEBT_DEFINITION_DIFFERS"]
+notes = "Borçlanma kalemleri kiralama yükümlülüklerinden oluşur; şirketin diğer ilişkili taraf borçlarını da kapsayan net borç tanımıyla aynı değildir."

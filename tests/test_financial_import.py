@@ -2,14 +2,48 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
+from dataclasses import replace
+from datetime import date, datetime, timezone
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+from sqlalchemy.sql.selectable import Select
 
-from src.services.import_financial_reports import load_company_rows
+from src.services.import_financial_reports import load_company_rows, import_kap_dataset
+from tests.test_ratio_metric_snapshots import make_report
 
 
 TEST_DIRECTORY = Path(__file__).resolve().parent
 
 
 class LoadCompanyRowsTests(unittest.TestCase):
+    def test_import_distinguishes_same_reference_from_two_sources(self):
+        kap = replace(make_report(period='FY', period_end=date(2025, 12, 31),
+                      available_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
+                      values={'TOTAL_ASSETS': 100}, source_report_id='same-reference'), source_name='KAP')
+        issuer = replace(kap, source_name='ISSUER_IPO_PARTIAL_BALANCE_DATE_ONLY', year=2024,
+                         period_end=date(2024, 12, 31))
+        session = MagicMock()
+        selected = iter([[('ASELS', 1)], [('KAP', 'same-reference', 11),
+                         ('ISSUER_IPO_PARTIAL_BALANCE_DATE_ONLY', 'same-reference', 12)]])
+        inserted_items = []
+        def execute(statement, *params):
+            result = MagicMock()
+            if isinstance(statement, Select):
+                result.all.return_value = next(selected)
+            if params and isinstance(params[0], list) and params[0] and 'report_id' in params[0][0]:
+                inserted_items.extend(params[0])
+            return result
+        session.execute.side_effect = execute
+        factory = MagicMock()
+        factory.begin.return_value.__enter__.return_value = session
+        sectors = SimpleNamespace(history_by_ticker={'ASELS': ()})
+        with patch('src.services.import_financial_reports.load_company_rows', return_value=[{'ticker': 'ASELS'}]), \
+             patch('src.services.import_financial_reports.apply_latest_sector_classifications'), \
+             patch('src.services.import_financial_reports.load_financial_reports', return_value=(kap, issuer)):
+            summary = import_kap_dataset('unused', session_factory=factory, sector_catalog=sectors)
+        self.assertEqual(summary.reports_upserted, 2)
+        self.assertEqual([i['report_id'] for i in inserted_items], [11, 12])
+
     def test_company_rows_preserve_official_identity_without_inventing_sector(self) -> None:
         with tempfile.TemporaryDirectory(dir=TEST_DIRECTORY) as temporary_directory:
             dataset_root = Path(temporary_directory)

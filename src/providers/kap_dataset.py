@@ -14,6 +14,7 @@ import pandas as pd
 from src.normalization.financial_items import FinancialItemMapper, normalize_item_name
 from src.normalization.numbers import parse_financial_number
 from src.providers.data import FinancialItemData, FinancialReportData
+from src.providers.supplemental_financials import DEFAULT_REVIEWS as DEFAULT_SUPPLEMENTAL_REVIEWS, load_supplemental_reports
 
 
 REQUIRED_MANIFEST_COLUMNS: tuple[str, ...] = (
@@ -263,7 +264,8 @@ def load_statement_items(
                 comparative_value=comparative_value,
                 comparative_period_start=comparison[1] if comparison else None,
                 comparative_period_end=comparison[2] if comparison else None,
-                comparative_basis="same_filing_reported_comparative" if comparison else "",
+                comparative_basis=("same_filing_reported_balance" if record.statement_type == "balance_sheet"
+                                   else "same_filing_reported_comparative") if comparison else "",
                 comparative_source_column=value_column + 1 if comparison else None,
             )
         )
@@ -272,10 +274,10 @@ def load_statement_items(
 
 def _comparison_periods(
     rows: list[list[str]], record: KapManifestRecord, value_column: int,
-) -> tuple[date, date, date] | None:
-    # Only the known cumulative income/cash-flow layout is supported. A header
-    # must identify both complete ranges; quarter-only columns are never used.
-    if record.statement_type not in {"income_statement", "cash_flow"} or value_column != 3:
+) -> tuple[date | None, date | None, date] | None:
+    # Validate explicit balance dates or complete cumulative flow ranges.
+    # Quarter-only income/cash-flow columns are never used.
+    if record.statement_type not in VALID_STATEMENT_TYPES or value_column != 3:
         return None
     if not rows or len(rows[0]) < 3:
         return None
@@ -288,6 +290,13 @@ def _comparison_periods(
         current, prior = dates(header[1]), dates(header[2])
     except ValueError:
         return None
+    if record.statement_type == "balance_sheet":
+        if len(current) != 1 or len(prior) != 1 or current[0] != record.period_end:
+            return None
+        # A year-end comparative is not a previous-year same-quarter balance.
+        valid_prior = {date(record.year - 1, 12, 31),
+                       record.period_end.replace(year=record.year - 1)}
+        return (None, None, prior[0]) if prior[0] in valid_prior else None
     if len(current) != 2 or len(prior) != 2:
         return None
     if current != [date(record.year, 1, 1), record.period_end]:
@@ -303,8 +312,9 @@ def load_financial_reports(
     dataset_root: str | Path,
     *,
     mapping_path: str | Path | None = None,
+    supplemental_reviews_path: str | Path | None = DEFAULT_SUPPLEMENTAL_REVIEWS,
 ) -> tuple[FinancialReportData, ...]:
-    """Manifest ve üç tablo türünü birleşik ``FinancialReportData`` nesnelerine yükle."""
+    """Load the manifest plus explicitly reviewed supplements into one model."""
     mapper = (
         FinancialItemMapper.from_csv(mapping_path)
         if mapping_path
@@ -356,6 +366,8 @@ def load_financial_reports(
             )
         )
 
+    if supplemental_reviews_path is not None:
+        reports.extend(load_supplemental_reports(reports, reviews_path=supplemental_reviews_path))
     reports.sort(
         key=lambda report: (
             report.company_ticker,

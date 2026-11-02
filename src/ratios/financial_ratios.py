@@ -456,8 +456,15 @@ def _result_flags(
     bases = {metric.basis for metric in metrics.values()}
     if "same_filing_ytd_yoy" in bases:
         flags.append("SAME_FILING_YTD_YOY")
-    if "ttm_ytd_plus_previous_fy_minus_previous_ytd" in bases:
+    if bases & {"ttm_ytd_plus_previous_fy_minus_previous_ytd",
+                "ttm_ytd_plus_previous_fy_minus_same_filing_comparative"}:
         flags.append("CROSS_RELEASE_TTM")
+    if "ttm_ytd_plus_previous_fy_minus_same_filing_comparative" in bases:
+        flags.append("SAME_FILING_PRIOR_YTD")
+    if "average_current_and_same_filing_lag_1y" in bases:
+        flags.append("SAME_FILING_AVERAGE")
+    if "ttm_same_filing_prior_fy_profit_from_equity" in bases:
+        flags.extend(("SAME_FILING_TTM", "PRIOR_FY_PROFIT_FROM_EQUITY_STATEMENT"))
     if "average_current_and_lag_1y" in bases:
         flags.append("CROSS_RELEASE_AVERAGE")
     if "operating_profit_plus_depreciation" in bases:

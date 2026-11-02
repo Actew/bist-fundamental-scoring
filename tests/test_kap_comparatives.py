@@ -16,6 +16,24 @@ from tests.test_kap_dataset import VALID_ROW
 
 
 class KapComparativeTests(unittest.TestCase):
+    def test_balance_comparative_dates_are_preserved_without_flow_start_dates(self):
+        row = dict(VALID_ROW, csv_file='balance.csv')
+        for prior, expected in [('31.12.2024', date(2024, 12, 31)),
+                                ('30.09.2024', date(2024, 9, 30)),
+                                ('30.06.2024', None), ('31.12.2023', None), ('', None)]:
+            with self.subTest(prior=prior), tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder:
+                root = Path(folder)
+                with (root/'balance.csv').open('w', encoding='utf-8-sig', newline='') as f:
+                    csv.writer(f).writerows([
+                        ['', 'Cari Dönem 30.09.2025', 'Önceki Dönem ' + prior],
+                        ['', 'TOPLAM VARLIKLAR', '', '100', '80'],
+                    ])
+                item = load_statement_items(parse_manifest_record(row, root), FinancialItemMapper.from_csv())[0]
+                self.assertEqual(item.comparative_period_end, expected)
+                self.assertIsNone(item.period_start)
+                self.assertIsNone(item.comparative_period_start)
+                self.assertEqual(item.comparative_value, Decimal(80) if expected else None)
+
     def report(self, *, prior="80", wrong_period=False, scope=True, header_missing=False):
         row = dict(VALID_ROW, company_code="ASELS", statement_type="income_statement",
                    csv_file="income.csv", presentation_currency_unit="1.000 TL")
@@ -104,7 +122,7 @@ class KapComparativeTests(unittest.TestCase):
         snapshot, result = self.calculate(report, as_of=datetime(2026, 3, 2, tzinfo=timezone.utc))
         self.assertEqual(result.value, Decimal("0.25"))
         self.assertEqual(RawRatioEngine().calculate(snapshot, "NET_INCOME_GROWTH_YOY").value, Decimal("1"))
-        self.assertEqual(result.catalog_version, "1.2.0")
+        self.assertEqual(result.catalog_version, "1.2.2")
         self.assertEqual(result.period_basis, "same_filing_cumulative_year_over_year")
 
 
