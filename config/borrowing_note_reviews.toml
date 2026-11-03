@@ -174,6 +174,82 @@ flags = ["COMPANY_NET_DEBT_DEFINITION_DIFFERS"]
 notes = "Borçlanma kalemleri kiralama yükümlülüklerinden oluşur; şirketin diğer ilişkili taraf borçlarını da kapsayan net borç tanımıyla aynı değildir."
 
 [[reviews]]
+company_code = "KLGYO"
+report_id = "1482170"
+period_end = "2025-06-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-08-24 00:04:46+03:00"
+presentation = "current_total_includes_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d98455cf70198d8b61db5066f"
+sha256 = "223705f50e94475f7f6cf914ae3fc2b775a4dbf02a5d12d41894df2abffc9bad"
+parent_sha256 = "27bcc4060c84ca3cb5993c059366303dc0ad091751f652a639f98cd6837acbc1"
+pdf_pages = [30, 31]
+short_total = "92498"
+long_total = "0"
+short_components = [{label="Current TL bank loan maturities", amount="92498"}]
+long_components = [{label="Noncurrent bank loans: note dash, balance numeric zero, maturity total confirms none", amount="0"}]
+notes = "Dipnot 10: 0-12 ay toplamı 92498, 1-5 yıl yok; vade toplamı ve hareket tablosu 92498. KAP kısa vadeli borçlanmalar satırı bu cari taksitlerin tamamını içerir. Uzun vadeli satırda mevcut sayısal sıfır korunur; boş cari taksit satırına sıfır eklenmez. Tutarlar bin TL."
+
+[[reviews]]
+company_code = "KLGYO"
+report_id = "1573686"
+period_end = "2025-12-31"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-03-18 00:02:16+03:00"
+presentation = "all_current_borrowings_in_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9cc9d32b019cfd8dbf0949b9"
+sha256 = "8e2686d1ab5b1f7f200d85ce02d38390422224870ccf2550a560273c467c1206"
+parent_sha256 = "cae766171aecb1a832e43d90de2a3110d390ce487d80dfdd0e04b0775777113a"
+pdf_pages = [35]
+short_total = "158005"
+long_total = "689262"
+short_components = [{label="Current USD bank loan maturities, TRY carrying value", amount="158005"}]
+long_components = [{label="Noncurrent USD bank loans, TRY carrying value", amount="689262"}]
+notes = "Dipnot 10 cari ve uzun vadeli banka borçlarını ayırır; vade ve hareket tabloları toplamı 847267 bin TL. Ayrı kısa vadeli borçlanmalar satırı boş, cari borcun tamamı uzun vadeli borçların kısa vadeli kısmındadır. USD krediler raporda bin TL defter değeriyle sunulur; yeniden kur çevrimi yapılmaz."
+
+[[reviews]]
+company_code = "KLGYO"
+report_id = "1610800"
+period_end = "2026-03-31"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-05-22 19:37:04+03:00"
+presentation = "all_current_borrowings_in_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9e2771a0019e5077c2a0260f"
+sha256 = "0f4bbd67c1a3b0e4bb03b6e8ef0a033eae3d31c7db8535a6745ae849f5080734"
+parent_sha256 = "259ab4ab8f9e0de0da7d42b85b430dd3da964c10f4dc0e4774af51a3be993e4e"
+pdf_pages = [32]
+short_total = "162995"
+long_total = "733392"
+short_components = [{label="Current USD bank loan maturities, TRY carrying value", amount="162995"}]
+long_components = [{label="Noncurrent USD bank loans, TRY carrying value", amount="645298"}, {label="Noncurrent TL bank loans", amount="88094"}]
+notes = "Dipnot 10: 162995 + 645298 + 88094 = 896387 bin TL; vade ve hareket toplamlarıyla uyumlu. Ayrı kısa vadeli borçlanmalar satırı boş; cari toplam uzun vadeli borçların kısa vadeli kısmındadır. Önceki dönem enflasyonla yeniden ifade edilen tutarlar cari tutar yerine kullanılmaz."
+
+[[reviews]]
+company_code = "KLGYO"
+report_id = "1685525"
+period_end = "2026-09-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-10-21 23:25:02+03:00"
+presentation = "all_current_borrowings_in_maturities"
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328da0b8438a01a160198f537d75"
+sha256 = "ac1058c49caa507bbdd1ef6687a74731e99c1efb263831f47ac6d12494de5183"
+parent_sha256 = "75718e129e549e755c31453650f81ddc06a2075377bee9bcf9f482496bcf75f1"
+pdf_pages = [35]
+short_total = "673705"
+long_total = "707897"
+short_components = [{label="Current USD bank loan maturities, TRY carrying value", amount="285133"}, {label="Current EUR bank loans, TRY carrying value", amount="388572"}]
+long_components = [{label="Noncurrent USD bank loans, TRY carrying value", amount="707897"}]
+notes = "Dipnot 10: cari 285133 + 388572 = 673705, uzun 707897; vade ve hareket toplamı 1381602 bin TL. Cari banka borcunun tamamı uzun vadeli borçların kısa vadeli kısmında raporlanır; boş kısa vadeli satıra değer eklenmez. Döviz kredileri için raporun bin TL defter değerleri kullanılır."
+
+[[reviews]]
 company_code = "KOZAL"
 report_id = "1515783"
 period_end = "2025-09-30"

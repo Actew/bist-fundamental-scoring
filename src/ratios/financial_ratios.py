@@ -298,13 +298,14 @@ class RawRatioEngine:
                     input_code: metric.currency
                     for input_code, metric in metric_values.items()
                 },
-                source_report_ids=_source_ids(metric_values),
-                flags=_result_flags(
+                source_report_ids=tuple(dict.fromkeys(_source_ids(metric_values)
+                    + tuple(source for issue in input_issues for source in issue.source_ids))),
+                flags=tuple(dict.fromkeys(_result_flags(
                     snapshot,
                     profile_status=profile.status,
                     sector_caution=applicability.caution,
                     metrics=metric_values,
-                ),
+                ) + tuple(flag for issue in input_issues for flag in issue.flags))),
                 **_snapshot_metadata(snapshot),
             )
 
@@ -453,7 +454,12 @@ def _result_flags(
     if "extension_required" in profile_status:
         flags.append("SECTOR_EXTENSION_PENDING")
 
-    bases = {metric.basis for metric in metrics.values()}
+    dependencies = list(metrics.values())
+    if 'EBITDA_TTM' in metrics:
+        dependencies.extend(snapshot.metrics[c] for c in ('OPERATING_PROFIT_TTM', 'D_AND_A_TTM')
+                            if c in snapshot.metrics)
+    flags.extend(flag for metric in dependencies for flag in metric.flags)
+    bases = {metric.basis for metric in dependencies}
     if "same_filing_ytd_yoy" in bases:
         flags.append("SAME_FILING_YTD_YOY")
     if bases & {"ttm_ytd_plus_previous_fy_minus_previous_ytd",

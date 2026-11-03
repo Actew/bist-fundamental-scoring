@@ -43,6 +43,8 @@ def make_report(
         source_name="TEST",
         source_report_id=report_id,
         source_url=None,
+        measurement_regime='nominal',
+        measurement_evidence=('independent-nominal-test-fixture',),
         items=tuple(
             FinancialItemData(
                 statement_type="test",

@@ -10,6 +10,7 @@ from typing import Iterable, Mapping
 from src.providers.data import FinancialReportData
 from src.providers.borrowing_notes import resolve_reviewed_borrowings
 from src.providers.equity_comparatives import resolve_equity_comparative, resolve_prior_fy_profit
+from src.providers.measurement_basis import guard_ttm_measurement_bases
 from src.ratios.results import RatioStatus
 from src.ratios.issuer_market import IssuerMarketDataPoint, issuer_valuation_profiles
 from src.sectors import SectorCatalog, load_sector_catalog
@@ -24,6 +25,8 @@ class MetricValue:
     available_at: datetime | None
     source_ids: tuple[str, ...]
     basis: str
+    flags: tuple[str, ...] = ()
+    measurement_checks: tuple[tuple[str, str, str, str], ...] = ()
 
     def __post_init__(self) -> None:
         normalized_code = self.code.strip().upper()
@@ -51,6 +54,9 @@ class MetricIssue:
     code: str
     status: RatioStatus
     reason: str
+    flags: tuple[str, ...] = ()
+    source_ids: tuple[str, ...] = ()
+    measurement_checks: tuple[tuple[str, str, str, str], ...] = ()
 
     def __post_init__(self) -> None:
         normalized_code = self.code.strip().upper()
@@ -908,6 +914,9 @@ def build_metric_snapshot(
                 source_ids=(current.source_report_id,),
                 basis="reported_comparable_lag_1y",
             )
+
+    guard_ttm_measurement_bases(metrics, issues, eligible,
+                                is_consolidated=current.is_consolidated)
 
     _add_market_cap(
         metrics,

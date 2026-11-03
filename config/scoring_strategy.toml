@@ -1,0 +1,30 @@
+schema_version = 1
+[strategy]
+id = "financial_quality_v1"
+version = "1.1.0"
+minimum_peers = 3
+minimum_ratios = 2
+top_n = 5
+missing_policy = "exclude_company"
+peer_policy = "same_sector_group"
+normalization = "average_rank_percentile"
+description = "Financial-only baseline with evidence-locked TTM measurement gate; no return optimization."
+
+[weights]
+RETURN_ON_EQUITY = "0.10"
+RETURN_ON_ASSETS = "0.10"
+NET_PROFIT_MARGIN = "0.10"
+REVENUE_GROWTH_YOY = "0.10"
+NET_INCOME_GROWTH_YOY = "0.10"
+CURRENT_RATIO = "0.10"
+DEBT_TO_EQUITY = "0.125"
+NET_DEBT_TO_EBITDA = "0.125"
+CFO_TO_NET_INCOME = "0.15"
+
+# Saturation affects scoring only; original ratios remain untouched.
+[caps.CURRENT_RATIO]
+maximum = "3"
+[caps.CFO_TO_NET_INCOME]
+maximum = "2"
+[caps.NET_DEBT_TO_EBITDA]
+minimum = "0"

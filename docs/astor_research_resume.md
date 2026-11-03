@@ -1,5 +1,9 @@
 # ASTOR araştırmasına devam notu
 
+Kullanıcı 3 Kasım 2026'da ASTOR araştırmasını şimdilik bırakmayı ve eksik veri/skorlama kurallarıyla ilerlemeyi istedi. Araştırma yeniden açıkça istenene kadar devam ettirilmemeli. Yeni aşama: `docs/scoring_rules_v1.md`.
+
+3 Kasım 2026 güncellemesi: dört eski KAP arşivi tamamlandı; aday envanter scripti çalıştırıldı ve yedi adayın kaynak kontrolleri geçti. Yedi adayın tamamı solo kapsamda ve hesaplamaya kapalı. Ayrıntı ve sonraki belge ihtiyaçları: `docs/astor_historical_research_2026-11-03.md`. Aşağıdaki 2 Kasım notları geçmiş çalışma kaydıdır. Son commit sonrasında bu araştırma için yeni commit/push yapılmadı.
+
 Kullanıcının talebiyle 2 Kasım 2026 araştırması burada durduruldu; yarın devam edilecek.
 
 ## Geçerli son doğrulanmış durum

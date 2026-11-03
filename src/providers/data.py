@@ -35,3 +35,8 @@ class FinancialReportData:
     source_url: str | None
     items: tuple[FinancialItemData, ...]
     correction_status: str = ""
+    # Explicit evidence for non-KAP adapters / independent test fixtures.
+    # KAP reports always use the source-locked measurement review registry.
+    measurement_regime: str = "unknown"
+    measurement_date: date | None = None
+    measurement_evidence: tuple[str, ...] = ()

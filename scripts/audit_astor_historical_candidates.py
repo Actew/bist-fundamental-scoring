@@ -32,7 +32,14 @@ def main():
         pdf, evidence_path = folder/'financial_report.pdf', folder/'evidence.json'
         evidence = json.loads(evidence_path.read_text(encoding='utf-8')) if evidence_path.exists() else {}
         digest = hashlib.sha256(pdf.read_bytes()).hexdigest() if pdf.exists() else ''
+        parent = folder/'notice.html'
+        parent_digest = hashlib.sha256(parent.read_bytes()).hexdigest() if parent.exists() else ''
         archive_verified = bool(digest and digest == evidence.get('sha256')
+                                and parent_digest and parent_digest == evidence.get('parent_sha256')
+                                and evidence.get('company_code') == 'ASTOR'
+                                and evidence.get('report_id') == report_id
+                                and evidence.get('period_end') == report.period_end.isoformat()
+                                and evidence.get('parent_url') == report.source_url
                                 and evidence.get('published_at') == report.published_at.isoformat()
                                 and evidence.get('scope') == ('consolidated' if report.is_consolidated else 'solo'))
         value = values[0] if len(values) == 1 else None

@@ -124,6 +124,17 @@ long_components = [{label="noncurrent lease", amount="47"}]
         report = replace(self.report, source_report_id='122')
         self.assertNotIn('GROSS_FINANCIAL_DEBT', self.snapshot(report).metrics)
 
+    def test_explicit_zero_noncurrent_total_keeps_source_zero_and_blank_maturity(self):
+        self.config.write_text(self.text.replace('long_total = "47"', 'long_total = "0"')
+                               .replace('amount="47"', 'amount="0"'), encoding='utf-8')
+        report = replace(self.report, items=(self.report.items[0],
+                         replace(self.report.items[1], value=Decimal(0))))
+        self.assertEqual(self.resolve(report).value, Decimal(15000))
+        self.assertEqual(len(report.items), 2)
+        # A missing noncurrent total is still different from the source's zero.
+        missing = replace(report, items=(report.items[0], replace(report.items[1], value=None)))
+        self.assertIsNone(self.resolve(missing).value)
+
     def test_all_current_debt_in_maturity_line_is_not_a_synthetic_zero(self):
         self.config.write_text(self.text.replace('current_total_includes_maturities',
                                'all_current_borrowings_in_maturities'), encoding='utf-8')

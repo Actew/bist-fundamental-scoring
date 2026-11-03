@@ -1,0 +1,92 @@
+# Eksik veri ve skorlama kuralları — ilk strateji
+
+Güncel sürüm 1.1.0: TTM ölçüm bazı kaynakla doğrulanamayan farklı-dosya birleşimleri `UNVERIFIED_INPUT` olarak engellenir. Ağırlıklar değişmedi. Güncel denemede 53 uygun, 337 dışlanan şirket/ay kararı ve 15 seçim kaydı var; on kesimde beş aday üretilemiyor. Kaynak incelemesi ve açık veri işleri `docs/ttm_measurement_validation_2026-11-03.md` içinde. Aşağıdaki önceki sayılar tarihsel aşamalardır.
+
+3 Kasım 2026. ASTOR tarihsel veri araştırması kullanıcının talebiyle şimdilik bırakıldı. Eksik 19 rasyo sonucu korunuyor; bunları doldurmak için yeni varsayım yapılmadı. Sonraki aşama olan finansal skorlama motoru oluşturuldu.
+
+Son güncelleme: KLGYO borç dipnotları uzlaştırıldıktan sonra emsal destekli denemede 261 uygun, 129 dışlanan şirket/ay kararı oluştu. KLGYO'nun önceki 14 borç girdisi eksiği giderildi; 8 sonuç OK, 6 sonuç negatif TTM FAVÖK nedeniyle geçersiz payda olarak kaldı. Kaynak incelemesi `docs/klgyo_borrowing_review_2026-11-03.md` içindedir. Aşağıdaki önceki deneme sayıları aşamaları karşılaştırmak için korunmuştur.
+
+## Stratejinin kapsamı
+
+`financial_quality_v1`, fiyat doğrulaması beklenirken kullanılabilen, açıkça **finansal kaliteye odaklı** bir başlangıç stratejisidir. On iki rasyonun dokuzunu seçer. F/K, PD/DD ve FD/FAVÖK bu stratejinin baştan itibaren dışında olduğundan, eksik piyasa girdilerine göre ağırlık dağıtımı değişmez. Değerleme rasyoları ham motor içinde doğrulama koşullarını korur.
+
+Bu strateji optimize edilmiş veya kazandırdığı gösterilmiş bir model değildir. Ağırlıklar, doygunluk sınırları ve en az emsal sayısı sürümlenen başlangıç varsayımlarıdır. Gelecekteki getirilerle ayarlanmadılar.
+
+## Eksik veri politikası
+
+| Durum | Uygulama |
+|---|---|
+| Seçili ve sektöre uygun rasyo OK | Skor bileşenine girer |
+| MISSING_INPUT veya sonuç satırı yok | Şirket o kesimde dışarıda; toplam skor boş |
+| UNVERIFIED_INPUT | Şirket o kesimde dışarıda |
+| STALE_DATA | Şirket o kesimde dışarıda |
+| INVALID_DENOMINATOR | Şirket o kesimde dışarıda; zarar veya sıfır payda ucuzluk puanına çevrilmez |
+| CURRENCY_MISMATCH / SCOPE_MISMATCH | Şirket o kesimde dışarıda |
+| Katalogda sektöre uygulanmayan rasyo | Gerekli rasyo ve ağırlık toplamından çıkarılır |
+| Uygulanabilir rasyoda beklenmedik NOT_APPLICABLE | Başarısız sonuçtur; şirket dışarıda |
+| İlgili rasyo için aynı grupta üç geçerli emsal yok | Şirket dışarıda; başka gruba otomatik geçilmez |
+
+Seçili ve uygulanabilir oranlarda **%100 girdi kapsamı** gerekir. Kapsama oranı tanı amacıyla ayrıca yazılır; %70, %90 gibi oranlar şirketi sıralamaya sokmaz. Sektör kataloğundaki genel %70 kapsama alanı bu stratejide kullanılmaz; strateji daha sıkıdır.
+
+Eksikler sıfırla doldurulmaz, önceki ay skoru taşınmaz, gelecek rapor kullanılmaz. Eksik oran nedeniyle mevcut oranların ağırlıkları yeniden dağıtılmaz. Yalnız yapısal sektör dışlamaları için ağırlıklar kalan uygulanabilir toplamına bölünür. Örneğin bankalarda uygulanabilir üç oran eşit başlangıç ağırlığı taşıyorsa her biri etkin olarak 1/3 olur; birinin eksik olması diğerlerini 1/2'ye çıkarmaz, şirketi dışarıda bırakır.
+
+ASTOR bu kuralla Ekim 2025–Ocak 2026 ve Mayıs–Temmuz 2026 kesimlerinde dışarıda; diğer altı kesimde değerlendirilir. Kalıcı olarak evrenden silinmez. Sabit evren 30 şirket olarak korunur.
+
+## Başlangıç ağırlıkları
+
+| Rasyo | Ağırlık | Amaç |
+|---|---:|---|
+| ROE | %10 | Özkaynak verimliliği |
+| ROA | %10 | Varlık verimliliği |
+| Net kâr marjı | %10 | Satışların kârlılığı |
+| Hasılat büyümesi | %10 | İş hacmi gelişimi |
+| Net kâr büyümesi | %10 | Kâr gelişimi |
+| Cari oran | %10 | Kısa vadeli ödeme kapasitesi |
+| Finansal borç/özkaynak | %12,5 | Finansman yükü |
+| Net borç/FAVÖK | %12,5 | Kazanca göre borç yükü |
+| Faaliyet nakdi/net kâr | %15 | Kârın nakitle desteklenmesi |
+
+Kategori dağılımı: kârlılık %30, büyüme %20, likidite %10, borçluluk %25, nakit kalitesi %15. ROE/ROA, iki büyüme ve iki borç oranı ilişkili bilgiler taşır; kategorilere verilen ağırlıklar bu tekrarın kontrol edilmesini kolaylaştırır. Gelecek strateji kıyaslarında bu ilişkiler ayrıca değerlendirilmelidir.
+
+## Normalizasyon ve sıralama
+
+1. Yalnız aynı tarih kesiminin sonuçları alınır. Farklı tarih, yinelenen şirket/rasyo satırı, farklı katalog sürümü ve tutarsız sektör/profil bilgisi reddedilir.
+2. Sektör geçmişi o kesimin tarihiyle seçilir. Normalizasyon mevcut sınıflandırmadaki `sector_group` içinde yapılır. `non_financial` geniş bir sanayi/hizmet grubudur; alt sektör düzeyinde emsal ayrımının tamamlandığı iddia edilmez.
+3. Her rasyonun emsal dağılımı, o oranı OK olan şirketlerden kurulur. Başka oranı eksik diye dışlanan bir şirketin bu geçerli gözlemi dağılımda kalır. Böylece her rasyo için mevcut geçerli veri kullanılır.
+4. En az üç geçerli gözlem gerekir. Kendisi de bu sayıya dahildir. Varsayılan çalıştırma, sabit 30 şirkete ek olarak onaylanmış beş karşılaştırma şirketinin geçerli oranlarını kullanır. Bu şirketler seçim adayı değildir. `--without-peers` yalnız 30 şirketlik temel dağılımı üretir.
+5. Büyük değer olumluysa ortalama sıralı yüzdelik puan kullanılır: `100 × (daha düşük gözlem sayısı + (eşit gözlem sayısı − 1)/2) / (n − 1)`. Küçük değer olumluysa `100 − puan` alınır. Eşit gözlemler aynı puanı alır; tüm değerler eşitse 50 olur. Ek bir z-skor dönüşümü uygulanmaz.
+6. Ham oran değişmez. Yalnız puanlama değeri cari oranda en çok 3, faaliyet nakdi/net kârda en çok 2 olacak şekilde sınırlandırılır. Net borç/FAVÖK'te negatif değerler puanlamada 0'a doygunlaşır; daha fazla net nakde sınırsız ek ödül verilmez. Bunlar şirketlerin sağlıklı olduğunu ilan eden evrensel eşikler değildir.
+7. Toplam skor, uygulanabilir oran puanlarının normalize edilmiş ağırlıklı ortalamasıdır; aralık 0–100'dür. Bu, sektör içindeki göreli konumu temsil eder; beklenen getiri yüzdesi değildir. Sektörlerde farklı sayıda oran kullanılmasının etkisi ileride strateji duyarlılık analizinde incelenmelidir.
+8. Uygun şirketler skora göre azalan sıralanır. Toplam skor eşitse şirket kodu alfabetik olarak bağlayıcı olur. En çok beş aday seçilir. Beşten az uygun şirket varsa eksik kontenjan başarısız şirketle doldurulmaz ve kesim ayrıca işaretlenir. Bunun portföy nakit yönetimi kuralı olduğu iddia edilmez.
+
+PD/DD gibi bağlama bağlı yönü olan bir oran, ayrıca tanımlanmış strateji yaklaşımı olmadan bu motora eklenemez. Önce anlamı, yönü ve ROE ile ilişkisi kararlaştırılmalıdır.
+
+## Emsal eklenmeden önceki temel deneme sonucu
+
+13 tarih × 30 şirket = **390 uygunluk kararı** üretildi. 249 şirket/ay uygun, 141 şirket/ay dışarıda. Her ay beş aday bulundu; ay başına uygun şirket sayısı 17–21 arasında değişti. Son kesimde 21 uygun şirket vardı.
+
+141 dışlama kaydının 78'inde yetersiz emsal gerekçesi bulunuyor; diğer 63'ünde rasyo girdisi/geçersiz payda gibi nedenler var. Bu bir öncelikli neden gruplamasıdır: bir kayıtta birden fazla gerekçe bulunabilir.
+
+Yalnız sabit evren kullanıldığında DSTKF, EKGYO, KCHOL, SAHOL, PGSUS ve THYAO'nun sektör gruplarında üç emsal yoktu. Sonuçları farklı sektörlerle karıştırılmadı. Sonraki emsal incelemesinde AGHOL, ALARK, DOHOL, KLGYO ve OZKGY koşullu olarak bağlandı; GARFA ve LIDFA beklemede tutuldu. Emsal destekli sonuçta 260 uygun, 130 dışlanan şirket/ay kararı oluştu. Kaynaklar ve sınırlamalar `docs/peer_pool_review_2026-11-03.md` içinde açıklanıyor. Her tarih ve oran için üç geçerli gözlem koşulu ayrıca aranır.
+
+Hesaplanmış oranların mevcut `CROSS_RELEASE_TTM`, `APPROXIMATE_EBITDA` ve şirket borç tanımı farkları gibi açıklama bayrakları bileşen çıktısında korunur. OK durumu, bu açıklamaların ortadan kalktığı anlamına gelmez. Özellikle Koza'nın şirketçe açıklanan net borç tanımıyla standart katalog tanımı farklıdır; önceki inceleme notları geçerlidir.
+
+Bu çalışma **getiri backtesti değildir**: alım-satım fiyatı, pay doğrulaması, işlem günü, gerçekleşme, komisyon, kayma, temettü/sermaye hareketleri veya portföy getirisi hesaplanmadı. Mevcut fiyat verileri doğrulanmış sayılmadı. Ayın 23'ü gün sonu finansal kesimidir; tatil gününde bu saate işlem yapılabildiği varsayılmaz.
+
+## Dosyalar ve tekrar çalıştırma
+
+- `config/scoring_strategy.toml`: strateji sürümü, dokuz ağırlık, doygunluk sınırları ve uygunluk kuralları.
+- `src/services/score_companies.py`: uygunluk, emsal dağılımı, puanlama ve ilk beş seçimi.
+- `scripts/build_financial_scores.py`: mevcut raporlardan 13 aylık finansal deneme üretir.
+- `tests/test_company_scoring.py`: eksikler, sektör dışlamaları, sıralama yönü, eşitlik, emsal azlığı, doygunluk ve hatalı kesimler.
+
+```powershell
+python -m scripts.build_financial_scores
+python -m pytest -q
+```
+
+Varsayılan çıktılar `outputs/financial_scores_with_peers/` altındadır: `company_scores.csv`, `ratio_score_components.csv`, `selected_candidates.csv`, `summary.json`. `--without-peers` çıktıları `outputs/financial_scores_baseline/` altına yazar. Önceki temel deneme `outputs/financial_scores/` içinde korunur. CSV'ler pandas ile okunabilir. Şirket kararında strateji/katalog sürümü ve ayar dosyasının SHA-256 özeti; bileşenlerde ham değer, puanlama değeri, emsal sayısı, kullanılan şirketler, etkin ağırlık, kaynak kimlikleri ve açıklama bayrakları bulunur.
+
+Doğrulama: **165 test ve 148 alt test geçti**. Üretilen karar tablosunda eksik oranı olan bir şirketin sayısal toplam skor almadığı ve ASTOR'un yedi sorunlu kesimde dışarıda kaldığı ayrıca kontrol edildi.
+
+Sıradaki uygulama adımı: DSTKF ve havayollarında karşılaştırılabilir emsal kapsamını çözmek; getiri backtestine geçerken doğrulanmış fiyat/pay girdilerini, işlem takvimini ve portföy kurallarını bağlamak. ASTOR araştırması bu akışı bekletmiyor.

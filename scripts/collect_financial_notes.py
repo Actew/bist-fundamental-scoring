@@ -20,6 +20,11 @@ ROOT = Path('outputs/financial_notes')
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--download-selected', action='store_true')
+    parser.add_argument('--inventory-path', type=Path,
+                        default=Path('outputs/financial_input_audit/report_inventory.csv'),
+                        help='Report inventory, including a separate comparison-only archive')
+    parser.add_argument('--only-report-ids', nargs='+', default=[],
+                        help='Restrict both indexing and downloads to these explicit filing IDs')
     parser.add_argument('--report-ids', nargs='*', default=[],
                         help='Explicit financial filing IDs to index in addition to selected documents')
     parser.add_argument('--backtest-gaps', action='store_true',
@@ -46,7 +51,7 @@ def main():
         time.sleep(6)
         return response.content
 
-    with Path('outputs/financial_input_audit/report_inventory.csv').open(encoding='utf-8-sig', newline='') as stream:
+    with args.inventory_path.open(encoding='utf-8-sig', newline='') as stream:
         inventory = list(csv.DictReader(stream))
     selected = []
     if args.download_selected:
@@ -54,9 +59,11 @@ def main():
             selected = list(csv.DictReader(stream))
     selected_reports = []
     for ticker in ('BIMAS', 'KOZAL', 'MGROS'):
-        selected_reports.append(max((r for r in inventory if r['company_code'] == ticker
-                      and r['published_at'] <= '2026-10-23T23:59:59+03:00'),
-                     key=lambda r: (r['period_end'], r['scope'] == 'consolidated', r['published_at'])))
+        candidates = [r for r in inventory if r['company_code'] == ticker
+                      and r['published_at'] <= '2026-10-23T23:59:59+03:00']
+        if candidates:
+            selected_reports.append(max(candidates,
+                         key=lambda r: (r['period_end'], r['scope'] == 'consolidated', r['published_at'])))
     if args.backtest_gaps:
         with Path('outputs/financial_input_audit/missing_financial_input_details.csv').open(encoding='utf-8-sig', newline='') as stream:
             gap_ids = {r['current_report_id'] for r in csv.DictReader(stream)
@@ -69,6 +76,13 @@ def main():
     selected_ids.update(args.report_ids)
     selected_reports += [r for r in inventory if r['source_id'] in selected_ids]
     selected_reports = {r['source_id']: r for r in selected_reports}.values()
+    if args.only_report_ids:
+        allowed = set(args.only_report_ids)
+        selected_reports = [r for r in selected_reports if r['source_id'] in allowed]
+        selected = [r for r in selected if r['report_id'] in allowed]
+        found = {r['source_id'] for r in selected_reports}
+        if allowed - found:
+            raise ValueError('Requested financial filings not selected: ' + ', '.join(sorted(allowed - found)))
     rows = []
     for report in selected_reports:
         ticker = report['company_code']
@@ -94,6 +108,12 @@ def main():
                          'parent_sha256': hashlib.sha256(parent.read_bytes()).hexdigest()})
         print(ticker, report['source_id'], 'attachments:', len(attachments), flush=True)
     if rows:
+        index_path = ROOT / 'attachment_index.csv'
+        if index_path.exists():
+            with index_path.open(encoding='utf-8-sig', newline='') as stream:
+                existing = list(csv.DictReader(stream))
+            replaced = {(r['company_code'], r['report_id']) for r in rows}
+            rows = [r for r in existing if (r['company_code'], r['report_id']) not in replaced] + rows
         with (ROOT / 'attachment_index.csv').open('w', encoding='utf-8-sig', newline='') as stream:
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
             writer.writeheader()

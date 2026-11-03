@@ -1,0 +1,71 @@
+"""Financial-only ranking audit, not a return or trade-execution backtest."""
+import csv
+import argparse
+import hashlib
+import json
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+from src.providers.kap_capital import ISTANBUL
+from src.providers.kap_dataset import load_financial_reports
+from src.services.calculate_raw_ratios import calculate_raw_ratio_universe
+from src.services.score_companies import score_companies
+from src.sectors import load_sector_catalog
+from src.providers.peer_universe import load_peer_data, REVIEWS
+from src.providers.measurement_basis import DEFAULT_REVIEWS as MEASUREMENT_REVIEWS, POLICY_VERSION
+
+
+def write(path, rows, *, fields=None):
+    with path.open('w', encoding='utf-8-sig', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields or list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--without-peers',action='store_true',help='Reproduce the original fixed-30-only baseline')
+    args=parser.parse_args()
+    reports = load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
+    sectors = load_sector_catalog()
+    peer_catalog, approved, peer_reports = (sectors,(),()) if args.without_peers else load_peer_data(sectors)
+    peer_digest=None if args.without_peers else hashlib.sha256(REVIEWS.read_bytes()).hexdigest()
+    measurement_digest=hashlib.sha256(MEASUREMENT_REVIEWS.read_bytes()).hexdigest()
+    folder = Path('outputs/financial_scores_baseline' if args.without_peers else 'outputs/financial_scores_with_peers')
+    folder.mkdir(parents=True, exist_ok=True)
+    decisions, components, months = [], [], []
+    for offset in range(13):
+        year, month = divmod(2025*12 + 9 + offset, 12)
+        cutoff = datetime(year, month+1, 23, 23, 59, 59, tzinfo=ISTANBUL)
+        batch = calculate_raw_ratio_universe(reports, as_of=cutoff, sector_catalog=sectors)
+        comparison=calculate_raw_ratio_universe(peer_reports,as_of=cutoff,sector_catalog=peer_catalog,
+                                               company_codes=approved) if approved else None
+        company_rows, metric_rows = score_companies(batch.results, as_of=cutoff, sector_catalog=sectors,
+                  peer_results=comparison.results if comparison else (),peer_sector_catalog=peer_catalog)
+        if comparison:
+            comparison.write_csv(folder/'peer_ratios'/f'{cutoff.date()}.csv')
+        for row in company_rows:
+            row['peer_review_sha256']=peer_digest
+            row['measurement_review_sha256']=measurement_digest
+        decisions.extend(company_rows)
+        components.extend(metric_rows)
+        selected = sorted((r for r in company_rows if r['selected']), key=lambda r: r['rank'])
+        months.append(dict(as_of=cutoff.isoformat(), eligible=sum(r['status']=='ELIGIBLE' for r in company_rows),
+                           selected=[r['company_code'] for r in selected],
+                           selection_status='COMPLETE' if len(selected)==5 else 'INSUFFICIENT_ELIGIBLE_COMPANIES'))
+        print(cutoff.date(), 'eligible', months[-1]['eligible'], flush=True)
+    write(folder/'company_scores.csv', decisions)
+    write(folder/'ratio_score_components.csv', components)
+    write(folder/'selected_candidates.csv', [r for r in decisions if r['selected']], fields=list(decisions[0]))
+    summary = dict(strategy='financial_quality_v1', returns_backtest=False,
+                   selection_universe=list(sectors.company_codes),comparison_only=list(approved),
+                   peer_review_sha256=peer_digest,
+                   measurement_policy_version=POLICY_VERSION, measurement_review_sha256=measurement_digest,
+                   decision_counts=dict(Counter(r['status'] for r in decisions)), months=months)
+    (folder/'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
+    print(json.dumps(summary), flush=True)
+
+
+if __name__ == '__main__':
+    main()
