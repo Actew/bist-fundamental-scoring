@@ -3,6 +3,26 @@ schema_version = 1
 
 [[reviews]]
 company_code = "AEFES"
+report_id = "1353869"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-05T20:09:45+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164a0192fcbbf0964db0"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1353869"
+pdf_path = "outputs/financial_notes/AEFES/1353869/financial_report.pdf"
+parent_path = "outputs/financial_notes/AEFES/1353869/notice.html"
+pages_path = "outputs/financial_notes/AEFES/1353869/pages.json"
+sha256 = "995dad9210342244a199adbae023009c19498febec97f4763f14fb56e473bc48"
+parent_sha256 = "63030caedc5d3a895e1ea58769ea47e79da2410b1f407056ebb3f826fe92618f"
+pages_sha256 = "37ec2cc2ed622f3ed9acff663be3d1325b24b53b5028f6ddf3252f0bc8f9da6e"
+
+[[reviews]]
+company_code = "AEFES"
 report_id = "1401085"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -20,6 +40,26 @@ pages_path = "outputs/financial_notes/AEFES/1401085/pages.json"
 sha256 = "783afd129d45b33d7e80728e996248a65ff5e8f92bc4e8d087a51aceb55d40bb"
 parent_sha256 = "dbb916408ea32f2d3cf34068121432a2adcda047c1e1d5a2dacfd6f59f82f468"
 pages_sha256 = "5617816cc0bd2e8686438b6122cd59a72d7ab9a94fbfdc4d5ea46ecee1bd94a7"
+
+[[reviews]]
+company_code = "AEFES"
+report_id = "1435136"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-07T21:23:32+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c969f29550196abf1b7f64198"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1435136"
+pdf_path = "outputs/financial_notes/AEFES/1435136/financial_report.pdf"
+parent_path = "outputs/financial_notes/AEFES/1435136/notice.html"
+pages_path = "outputs/financial_notes/AEFES/1435136/pages.json"
+sha256 = "2d27714af678fb68a3772e772ec0331815389a1074ba1d22b790194e4d6a5b1d"
+parent_sha256 = "62f7053aa549797b28f1434ad5dbd53df77f3127a692dee165644e5d28225228"
+pages_sha256 = "379fa18317adcf746d168b26620aa48ed828c245b7f979bce948cb3eb5a1e62b"
 
 [[reviews]]
 company_code = "AEFES"
@@ -283,6 +323,26 @@ pages_sha256 = "5f3e4b2e99b249ef42df8c2967483e53a345b4fe47cc2f085bad5bc7769dc61c
 
 [[reviews]]
 company_code = "ASELS"
+report_id = "1348854"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-10-15T18:47:17+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d919f184a019290cf89056b01"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1348854"
+pdf_path = "outputs/financial_notes/ASELS/1348854/financial_report.pdf"
+parent_path = "outputs/financial_notes/ASELS/1348854/notice.html"
+pages_path = "outputs/financial_notes/ASELS/1348854/pages.json"
+sha256 = "873e298f7a7bfb49c1c298dd438953b3bbd55bd9eaa12de58d282c26a8fe105a"
+parent_sha256 = "6179a0c097b3964fd6bd8cc120929ba4cf0ba0e2da663189dcbf8e56fc4d1577"
+pages_sha256 = "55585a4ee35b50877d7feaea85ffcf681238f7369fb1f4068e4999ae1fbc80e8"
+
+[[reviews]]
+company_code = "ASELS"
 report_id = "1395801"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -300,6 +360,26 @@ pages_path = "outputs/financial_notes/ASELS/1395801/pages.json"
 sha256 = "5611d60ffedb61d52b8a28e347dc1675c3d1983b672ba1e4132a91a1002fe64f"
 parent_sha256 = "a314fee79b67f557c59dc2fbb924478b993c102a0364cc962a0608be46591999"
 pages_sha256 = "07bb442e00cc8285e04798003fec1ef5c422f72a54c7ae4ed08ccf07cb4097b7"
+
+[[reviews]]
+company_code = "ASELS"
+report_id = "1431115"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-04-29T18:30:43+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c96289c760196822507e122e9"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1431115"
+pdf_path = "outputs/financial_notes/ASELS/1431115/financial_report.pdf"
+parent_path = "outputs/financial_notes/ASELS/1431115/notice.html"
+pages_path = "outputs/financial_notes/ASELS/1431115/pages.json"
+sha256 = "578e1d35bf1472f6dcd83a384beb475de76a937e58ca3a83ebc58218a424b09d"
+parent_sha256 = "68d263390a8bf78bfa972eae62696dadb75cfcedc6c8d5fa6a955a350b538c6e"
+pages_sha256 = "c73dbc2b43d087332f77a895bd040da5ca2de8fe894655ec06a17d721e537ac5"
 
 [[reviews]]
 company_code = "ASELS"
@@ -563,6 +643,26 @@ pages_sha256 = "064a68656a3c1152da99564fa86c8c0992d7e0726054cf387f5d28f8d2ba4a12
 
 [[reviews]]
 company_code = "BIMAS"
+report_id = "1356968"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-11T22:21:32+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d930ceaec01931c7685f465b0"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1356968"
+pdf_path = "outputs/financial_notes/BIMAS/1356968/financial_report.pdf"
+parent_path = "outputs/financial_notes/BIMAS/1356968/notice.html"
+pages_path = "outputs/financial_notes/BIMAS/1356968/pages.json"
+sha256 = "4d6fd808c8205c30b277ca9caf72afba6f810c442f95f0c18e6adbbc06ef3ead"
+parent_sha256 = "0d3a9d403a07d64c21a1bc51a419e9af8ee48ea866903a39c66b6176409a99d5"
+pages_sha256 = "7d120cffc5f63ef70f15626ea01586eed7bd2d3a05df7e3ab3b67c0e15dd5b09"
+
+[[reviews]]
+company_code = "BIMAS"
 report_id = "1405385"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -580,6 +680,26 @@ pages_path = "outputs/financial_notes/BIMAS/1405385/pages.json"
 sha256 = "5e3d39afbd1f5638fbd77978bda4397df745ed5d7bdc49f14e77c6fc47710024"
 parent_sha256 = "79d43545396488ad4f8939995b4a853703f7b82857646d13f17c7b5b2f013584"
 pages_sha256 = "8fe3c23fe722efc08527ba9fb5cad7256569fd87fe299623886d6561ea14c2ab"
+
+[[reviews]]
+company_code = "BIMAS"
+report_id = "1435886"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-08T20:01:12+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c969f29550196b06296e05de2"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1435886"
+pdf_path = "outputs/financial_notes/BIMAS/1435886/financial_report.pdf"
+parent_path = "outputs/financial_notes/BIMAS/1435886/notice.html"
+pages_path = "outputs/financial_notes/BIMAS/1435886/pages.json"
+sha256 = "a73c2eb1e4f26b09052b369ba0bac0990d46264a13ea3804c2393c4ccf69f4e7"
+parent_sha256 = "940e512cc21738e26b6899f92d283ce28ce0597d98101b6ca4e1f48614e3a607"
+pages_sha256 = "8e0af5759a00adad86f3bb92341ddb22b9dca4642a2710f2d3e5cf714c1e887f"
 
 [[reviews]]
 company_code = "BIMAS"
@@ -823,6 +943,26 @@ pages_sha256 = "4041407087c202802026c23e7ae29c9ac9a8484b623a471db77d36e7d06854f3
 
 [[reviews]]
 company_code = "EKGYO"
+report_id = "1356893"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-11T21:06:18+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c930ce8df01931bde71735e9b"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1356893"
+pdf_path = "outputs/financial_notes/EKGYO/1356893/financial_report.pdf"
+parent_path = "outputs/financial_notes/EKGYO/1356893/notice.html"
+pages_path = "outputs/financial_notes/EKGYO/1356893/pages.json"
+sha256 = "aefe672075b62ddae8bf5fd706b35f4d1e9eb8f4f683bd797abcaa299e6a99db"
+parent_sha256 = "0b67100ac4f331ca04957cbf29cd3024547b8f5f557a4fc2e821d05dcfb128dd"
+pages_sha256 = "59af3052dddd21d36730cef33817010e11789fb1117b7e3340f3efd2dbc7bee8"
+
+[[reviews]]
+company_code = "EKGYO"
 report_id = "1402779"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -840,6 +980,26 @@ pages_path = "outputs/financial_notes/EKGYO/1402779/pages.json"
 sha256 = "4b3bc96771af828d70a7403aaeaffc7f514aec15ecd3e12a89dd8d75bfaf1ad9"
 parent_sha256 = "b74677b2184c83462120a7eff5c87a93851f387cd9d9b71450d6073dba16c91a"
 pages_sha256 = "b42f7666e60d9ebc340500cd19aa37e8cef95391ae58060085b15ba7abe1bfe4"
+
+[[reviews]]
+company_code = "EKGYO"
+report_id = "1437005"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-09T22:44:35+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d969f29540196b63a9f6a3e85"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1437005"
+pdf_path = "outputs/financial_notes/EKGYO/1437005/financial_report.pdf"
+parent_path = "outputs/financial_notes/EKGYO/1437005/notice.html"
+pages_path = "outputs/financial_notes/EKGYO/1437005/pages.json"
+sha256 = "7eb15a71eba45aa8847f40571a12c0b5188823dd090955d901ee6ba8ec2de932"
+parent_sha256 = "f560caac477318d3c5792f424dfaf9907c140badb8db7e5686a98c513a26778a"
+pages_sha256 = "cb58f3a3ee07a2b9dfe1ad677ad9c0151be20b6bb548360c7ce92434a1718f03"
 
 [[reviews]]
 company_code = "EKGYO"
@@ -943,6 +1103,26 @@ pages_sha256 = "2b99730ad506c5fe8570d98581b68fce7930c917c1ff61d4d59f2dcfcc624d36
 
 [[reviews]]
 company_code = "FROTO"
+report_id = "1353876"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-05T20:41:37+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164b0192fd49b87932b8"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1353876"
+pdf_path = "outputs/financial_notes/FROTO/1353876/financial_report.pdf"
+parent_path = "outputs/financial_notes/FROTO/1353876/notice.html"
+pages_path = "outputs/financial_notes/FROTO/1353876/pages.json"
+sha256 = "5b6bde571e8f043a97a22dca7f32d3085615972266d6a0709928f4cf22fde2d6"
+parent_sha256 = "059caddb0f1fc8e0bc260d739b870e1ffb8e19973029595e019c3a288a6ded39"
+pages_sha256 = "236328cbfd2de013c011c484f9f6edaca25dd72151b87af1659b17fac57ebc3d"
+
+[[reviews]]
+company_code = "FROTO"
 report_id = "1393507"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -960,6 +1140,26 @@ pages_path = "outputs/financial_notes/FROTO/1393507/pages.json"
 sha256 = "9f1fbbb82e4b75618156096bfb98a1d7a02bea48db461f838d38c32ae3f31019"
 parent_sha256 = "0c14ba0ef9e9a1ac89d20e079075187919da0e239962db3a94bd94681dac9a1d"
 pages_sha256 = "50b7c29a0c4c86f94a17994379ddb3a951a44d01ded3dc055a5aab780a8cc26e"
+
+[[reviews]]
+company_code = "FROTO"
+report_id = "1431134"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-04-29T18:43:25+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c96289c7301968216be9c3671"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1431134"
+pdf_path = "outputs/financial_notes/FROTO/1431134/financial_report.pdf"
+parent_path = "outputs/financial_notes/FROTO/1431134/notice.html"
+pages_path = "outputs/financial_notes/FROTO/1431134/pages.json"
+sha256 = "4e174da248bf19f524ac9c5924d916253105c21fed8225274a24b7746560ecdb"
+parent_sha256 = "67e283d20f4d76a1a643ee225daa8c84672fbb97e7e6783ee181e169a53049be"
+pages_sha256 = "f564b17b597f79fd25f5932378e6033b3fd009a89dc0ddab03d675000c2c1488"
 
 [[reviews]]
 company_code = "FROTO"
@@ -1223,6 +1423,26 @@ pages_sha256 = "b470cab7124a6eec270b08e425ccc17a6522c598391aa106c043a4fda6d69548
 
 [[reviews]]
 company_code = "GUBRF"
+report_id = "1356718"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1
+published_at = "2024-11-11T18:59:45+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d930ceaeb01931b6f3ed53bea"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1356718"
+pdf_path = "outputs/financial_notes/GUBRF/1356718/financial_report.pdf"
+parent_path = "outputs/financial_notes/GUBRF/1356718/notice.html"
+pages_path = "outputs/financial_notes/GUBRF/1356718/pages.json"
+sha256 = "311f25de1759defe3a80723cd72e5fce80ad5bdd15981d3961e546f8273f3098"
+parent_sha256 = "ad775d6d15f3102207bb4a5ed0287ff0e9d2894c3f1f79bf67ef9fb4d4873f01"
+pages_sha256 = "c7eadc39fee54b756fbff72a32e0fd11e0e584180722c3d1d28dad269b2f6c8c"
+
+[[reviews]]
+company_code = "GUBRF"
 report_id = "1415138"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -1240,6 +1460,26 @@ pages_path = "outputs/financial_notes/GUBRF/1415138/pages.json"
 sha256 = "a044dcb13c581242a651245d8eda4aad5729fbd2c1a59705cd0fd467331b41aa"
 parent_sha256 = "c5f6a13e432493a51ab1b7b4dc9672a595fd7095ad6387f9632973a1c65ef344"
 pages_sha256 = "a21a879e65a7e52f1615308c051d5c0bc5c3c498e5e56df55be35eefc1e6d411"
+
+[[reviews]]
+company_code = "GUBRF"
+report_id = "1443388"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1
+published_at = "2025-05-29T20:10:30+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d969f295401971d03e59b3498"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1443388"
+pdf_path = "outputs/financial_notes/GUBRF/1443388/financial_report.pdf"
+parent_path = "outputs/financial_notes/GUBRF/1443388/notice.html"
+pages_path = "outputs/financial_notes/GUBRF/1443388/pages.json"
+sha256 = "7999eb8e7f908671c8e3f6a5a90bb8de8e12e82aae18e6923205d0dbf8e99f9c"
+parent_sha256 = "77cc1d66e49a797a938fb24fcb22e51bc7a2450c24a51c73da8a089b80eaf0c3"
+pages_sha256 = "7cf6453d82490b7c3fc35aea712e3004090cc2b5f5094af149cec287ad8ae754"
 
 [[reviews]]
 company_code = "GUBRF"
@@ -1340,6 +1580,46 @@ pages_path = "outputs/financial_notes/GUBRF/1663224/pages.json"
 sha256 = "3290f91e0db6e8fdfcd5fb0d81944810d96a95dd638a4346bbcf57fca3389199"
 parent_sha256 = "c260fcd04ce50edf81db213c12c195069b071a1ca43ad274228439e70fbcd05e"
 pages_sha256 = "7163609e6e72dab5450aa4a5d54f28117ed3ddad825190dfc2f2c2fe8a1d9904"
+
+[[reviews]]
+company_code = "ISCTR"
+report_id = "1322414"
+period_end = "2024-06-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-08-07T19:10:29+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 19
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d90f0004501912d867f410931"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1322414"
+pdf_path = "outputs/financial_notes/ISCTR/1322414/financial_report.pdf"
+parent_path = "outputs/financial_notes/ISCTR/1322414/notice.html"
+pages_path = "outputs/financial_notes/ISCTR/1322414/pages.json"
+sha256 = "3a47a3f748b25d7370fc08635755fb6e136be9bb63cb2659b9596c18726e8d58"
+parent_sha256 = "d639f26e4a3a55163b30c129b0fa06e08bf602c389dfe5e1a7826afc57b3040f"
+pages_sha256 = "00ebcfaec3d1d72dcd9ed177b1b0a2cc215cf6dce2ba9603fd1bff73f1c84b7c"
+
+[[reviews]]
+company_code = "ISCTR"
+report_id = "1353390"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-04T19:06:45+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 19
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164a0192f7bad1992c80"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1353390"
+pdf_path = "outputs/financial_notes/ISCTR/1353390/financial_report.pdf"
+parent_path = "outputs/financial_notes/ISCTR/1353390/notice.html"
+pages_path = "outputs/financial_notes/ISCTR/1353390/pages.json"
+sha256 = "b6bcce0bd185d87e569785729033319898cd4b155dd02fcae7450439bb138c79"
+parent_sha256 = "f85442959fea51b87eacdba687f4b731445d8f478c5d18e840e0d88da5a3ead1"
+pages_sha256 = "149ae4586d7763160218777db0917ae6fa65fa39b9dff9144d2e5a0f0c06ba7a"
 
 [[reviews]]
 company_code = "ISCTR"
@@ -1483,6 +1763,26 @@ pages_sha256 = "056676c16b7ebb742234174eed538a85b4c1356c65ede808395b9f0bc31f474c
 
 [[reviews]]
 company_code = "KCHOL"
+report_id = "1355133"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000000
+published_at = "2024-11-07T18:17:50+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d919f184a019306c8eb7b4feb"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1355133"
+pdf_path = "outputs/financial_notes/KCHOL/1355133/financial_report.pdf"
+parent_path = "outputs/financial_notes/KCHOL/1355133/notice.html"
+pages_path = "outputs/financial_notes/KCHOL/1355133/pages.json"
+sha256 = "7d66627b9cb278bce4d465d1a356b6b3a1322206a0951cfc44de841205954cda"
+parent_sha256 = "4c9b85fe7560c6c03f5e86684d573291ce9348ee6592885fefba34ceff88c3dd"
+pages_sha256 = "820bd6746f6bb7a73b680ad3e82889288403428c5dd42100da4623c2969e1ca5"
+
+[[reviews]]
+company_code = "KCHOL"
 report_id = "1393799"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -1500,6 +1800,26 @@ pages_path = "outputs/financial_notes/KCHOL/1393799/pages.json"
 sha256 = "ad9d48e2aaf955e1fb73de070e6a38fa0ebf6e313681bccdee32200a7077f0d0"
 parent_sha256 = "211d17a2a4a4a44ab68082ff9b420b84b46ad176f33a9e90558bb2030bff5714"
 pages_sha256 = "801e8c912caa87fb44f893d99a428991f152157a317562b478307d2cf2a336ec"
+
+[[reviews]]
+company_code = "KCHOL"
+report_id = "1431952"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000000
+published_at = "2025-04-30T18:15:41+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d96289e8c019686dd5e0c0f87"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1431952"
+pdf_path = "outputs/financial_notes/KCHOL/1431952/financial_report.pdf"
+parent_path = "outputs/financial_notes/KCHOL/1431952/notice.html"
+pages_path = "outputs/financial_notes/KCHOL/1431952/pages.json"
+sha256 = "5d92788589e37da07276ff7a5e33329862e57f19ac70bb0530371db8e743d119"
+parent_sha256 = "d810d9a7eecca1330435fc10aeb12cce97ce584752ee237fcda727e6ffa966a6"
+pages_sha256 = "dfeb986822554d9dcaa0362bd2961b74ea51a8ebd03ddbf8b85c417453367969"
 
 [[reviews]]
 company_code = "KCHOL"
@@ -1600,6 +1920,26 @@ pages_path = "outputs/financial_notes/KCHOL/1643802/pages.json"
 sha256 = "579f77a2a4b7ad2f0deb216ea4741dcaf9167d37487948b47d2baffbb936a38a"
 parent_sha256 = "d1b3da7acdf9dee9396c27f1ac0b7b1ac6503fd5794f0b45781205a03732e447"
 pages_sha256 = "fd8b6b97d8d7729c046521916103244c734bb9d585185e33f896045612367ded"
+
+[[reviews]]
+company_code = "KOZAL"
+report_id = "1359673"
+period_end = "2024-09-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-21T18:11:23+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d930ceaeb01934dec5b9d45db"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1359673"
+pdf_path = "outputs/financial_notes/KOZAL/1359673/financial_report.pdf"
+parent_path = "outputs/financial_notes/KOZAL/1359673/notice.html"
+pages_path = "outputs/financial_notes/KOZAL/1359673/pages.json"
+sha256 = "d7ddaa9d11ac0d67da7ed00e85664218ffc4e33127495b7e15317b7d8c9266b0"
+parent_sha256 = "d05ba8f7e80f3a75a36521a86dcc6b781e79fe18c70c23b66978c11155e78b78"
+pages_sha256 = "555e112edc779f918f8b9a7a177e22c29b411fd105beede126e149dee23103df"
 
 [[reviews]]
 company_code = "KOZAL"
@@ -1723,6 +2063,26 @@ pages_sha256 = "fe31cb4e200da08315b1b7fd45985e456e2d59f928098a979bae546998535395
 
 [[reviews]]
 company_code = "KRDMD"
+report_id = "1355807"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1
+published_at = "2024-11-08T18:12:47+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d919f184a01930c1ecc6b0c96"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1355807"
+pdf_path = "outputs/financial_notes/KRDMD/1355807/financial_report.pdf"
+parent_path = "outputs/financial_notes/KRDMD/1355807/notice.html"
+pages_path = "outputs/financial_notes/KRDMD/1355807/pages.json"
+sha256 = "53c49d2cbd767098e78301fac34a9e7b1dd7abde4ae8ece3f25a7fe71fad9126"
+parent_sha256 = "c362893e2a639b88f22d26557fc150f232ae9e5540f99d768a9b5ca3b525509b"
+pages_sha256 = "673846565b34084a6a5e7980d1bfb757065b20bd44730e5c31c9d5322d1f9402"
+
+[[reviews]]
+company_code = "KRDMD"
 report_id = "1402671"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -1840,6 +2200,26 @@ pages_path = "outputs/financial_notes/KRDMD/1650387/pages.json"
 sha256 = "9db9ffd11f4bcdfa0001e4ffad19f5ee559ec175a551c9072f32d0cd3a0360fc"
 parent_sha256 = "7d2fc1604e8f00e3e8b1c0095028083cd45d1d103611f4d3272986f4118274d4"
 pages_sha256 = "00f531177b8b6a08ca94228b10b3a826a677ea105445722eb922f3b1971124bb"
+
+[[reviews]]
+company_code = "MGROS"
+report_id = "1353860"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-05T19:33:52+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164b0192fd0781c731e3"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1353860"
+pdf_path = "outputs/financial_notes/MGROS/1353860/financial_report.pdf"
+parent_path = "outputs/financial_notes/MGROS/1353860/notice.html"
+pages_path = "outputs/financial_notes/MGROS/1353860/pages.json"
+sha256 = "d279c19c76a90bce9f4db5d8fa7cd9cc7c5996cabdbb25f0380cfd8fbe1569b4"
+parent_sha256 = "8298c39f0165088ab1f2788b6d7d20dbfb0bfd724e4a87e45e989af802351c8e"
+pages_sha256 = "f5a6c6e4c7fb6b435f290f04e0c74eae15f64205f056e886de9cd7cc0d144797"
 
 [[reviews]]
 company_code = "MGROS"
@@ -1963,6 +2343,26 @@ pages_sha256 = "d4b2811e48582641c19c9cc2c46f022f85b153381c687ee40b244e1a02c478f8
 
 [[reviews]]
 company_code = "PETKM"
+report_id = "1354642"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-07T07:37:01+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164b019304dde81072fa"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1354642"
+pdf_path = "outputs/financial_notes/PETKM/1354642/financial_report.pdf"
+parent_path = "outputs/financial_notes/PETKM/1354642/notice.html"
+pages_path = "outputs/financial_notes/PETKM/1354642/pages.json"
+sha256 = "bea5470a0bed8fdc2ffb19c7deab7731475dd73da636c75ffdb5666615a0b616"
+parent_sha256 = "5288134282d41d2ec3a4ae036b91774f50e461e07312fa3c9fa86962f5471aa2"
+pages_sha256 = "d7dc460f313b3d14fae036118fb207b566f83443b8ba7b81a68151e9a1157097"
+
+[[reviews]]
+company_code = "PETKM"
 report_id = "1401155"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -2083,6 +2483,26 @@ pages_sha256 = "496cceef20228a0a029580bf5cbbc2c2ce6747381d6bfb55b4269923ae657783
 
 [[reviews]]
 company_code = "SAHOL"
+report_id = "1354473"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-06T18:25:11+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164b019301f66a5e586c"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1354473"
+pdf_path = "outputs/financial_notes/SAHOL/1354473/financial_report.pdf"
+parent_path = "outputs/financial_notes/SAHOL/1354473/notice.html"
+pages_path = "outputs/financial_notes/SAHOL/1354473/pages.json"
+sha256 = "c4bc19ede68b23ca847bc72b18591694b8fbdf1fe16f3c8ddc408af799f94539"
+parent_sha256 = "c3d018521663bb2899c58de10b69a678890fcb8566bbd7352a1e71df68a175fb"
+pages_sha256 = "dd52acfd10ec5daaa6a4fc2e71117f24544aa439595ba097b5b2fb8945daef54"
+
+[[reviews]]
+company_code = "SAHOL"
 report_id = "1398985"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -2200,6 +2620,26 @@ pages_path = "outputs/financial_notes/SAHOL/1648755/pages.json"
 sha256 = "f7bcaf497dbbb7f9c3be34d274ec8ef44ac6dd7ff90c520a7ea9282252d04db4"
 parent_sha256 = "35fcd7f5cade22ac52d556add6a61314cb7a4b8f2dd01cce10d2316e9bfef44f"
 pages_sha256 = "243cebe3ae2672e4352ad05e94a7fbb73f9701fb9f5f45a4f4fa3d1b54f0f192"
+
+[[reviews]]
+company_code = "SASA"
+report_id = "1356164"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-11T07:30:24+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164a01930c43e3ea74a2"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1356164"
+pdf_path = "outputs/financial_notes/SASA/1356164/financial_report.pdf"
+parent_path = "outputs/financial_notes/SASA/1356164/notice.html"
+pages_path = "outputs/financial_notes/SASA/1356164/pages.json"
+sha256 = "0e3cea93d356be4aaa916f04f3e2a4e739d480d1fc1112d3e288c0b412efdca9"
+parent_sha256 = "03a7f1ca8eb8be7bdbb194485ea1dbb62943e967ab489e2e7fe950edfae7a680"
+pages_sha256 = "2832a43f79e5100ae028d7bb9ced3669ae2181ed628c8b6dc4f93f95603ecc76"
 
 [[reviews]]
 company_code = "SASA"
@@ -2443,6 +2883,26 @@ pages_sha256 = "cd2153f880e111398a10958df7f3d8bbda165667e002d036db706a5cd6c96644
 
 [[reviews]]
 company_code = "TCELL"
+report_id = "1355213"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-07T19:27:22+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164a0193076a09e44345"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1355213"
+pdf_path = "outputs/financial_notes/TCELL/1355213/financial_report.pdf"
+parent_path = "outputs/financial_notes/TCELL/1355213/notice.html"
+pages_path = "outputs/financial_notes/TCELL/1355213/pages.json"
+sha256 = "d0c6455e746eed5b1a90245549d1775d1e8e1784798b63041d06080a3e352786"
+parent_sha256 = "37d5923359ea4be727460f761a78420ea28a8d912959724842999a0746741399"
+pages_sha256 = "7a2fd78e307aa9c431a18e52baaf2fc8927d05ee1809c175f69760851efa888c"
+
+[[reviews]]
+company_code = "TCELL"
 report_id = "1396778"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -2683,6 +3143,26 @@ pages_sha256 = "fab0108daae863213beca159f65d6812416c72e9cf924675dbf4f2341a54008e
 
 [[reviews]]
 company_code = "TTKOM"
+report_id = "1354438"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-06T18:13:21+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 2
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d919f1849019300849fc95d78"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1354438"
+pdf_path = "outputs/financial_notes/TTKOM/1354438/financial_report.pdf"
+parent_path = "outputs/financial_notes/TTKOM/1354438/notice.html"
+pages_path = "outputs/financial_notes/TTKOM/1354438/pages.json"
+sha256 = "8e05bd0d5372ad544d5f9a1cc3b49f887df1174b93ad159d39db04e9d1845ed1"
+parent_sha256 = "dab02c604aa06737a59a2bd5c3fec0d2fb058b20be50c6fd314ad8c77b72747b"
+pages_sha256 = "b7f37b0d45c4f324a5fb6495096a46050e8953d5035facb393280681e10b4445"
+
+[[reviews]]
+company_code = "TTKOM"
 report_id = "1403497"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -2920,6 +3400,26 @@ pages_path = "outputs/financial_notes/TUPRS/1643116/pages.json"
 sha256 = "37f9c0af271305c285da1aa8f785452c90a20644a63423ba2d527c848db77f89"
 parent_sha256 = "e00ca774d30b706d06364fa2c6a9f27fb1ed57ff3aafc32243f37d9761c7a099"
 pages_sha256 = "c38927c5604632d666956cbe3feb3bec1d4bfb1ce11fc5ec6e6b56457d9dcac7"
+
+[[reviews]]
+company_code = "ULKER"
+report_id = "1355180"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-07T18:27:43+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164b019306cba1780219"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1355180"
+pdf_path = "outputs/financial_notes/ULKER/1355180/financial_report.pdf"
+parent_path = "outputs/financial_notes/ULKER/1355180/notice.html"
+pages_path = "outputs/financial_notes/ULKER/1355180/pages.json"
+sha256 = "bcec2623c0087f1df88bbd5878de7834abe91db31de9b551f6b8d6f7f621665f"
+parent_sha256 = "77598bba7cf4bb3e6f8544bd1e61cd4ea0401d76c7ae7d198b7b254ab785db9c"
+pages_sha256 = "9b1c7e0776d64001deb05e8338387ec92b8416ebfc64f02784a12158ab3ecef8"
 
 [[reviews]]
 company_code = "ULKER"
@@ -3183,6 +3683,26 @@ pages_sha256 = "43fa1d600e3f8a35687850210898e14d48389174724cc5afe040c9f8dcea57ba
 
 [[reviews]]
 company_code = "AGHOL"
+report_id = "1355187"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-07T18:45:48+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164b01930736e5f31c9a"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1355187"
+pdf_path = "outputs/financial_notes/AGHOL/1355187/financial_report.pdf"
+parent_path = "outputs/financial_notes/AGHOL/1355187/notice.html"
+pages_path = "outputs/financial_notes/AGHOL/1355187/pages.json"
+sha256 = "97b274bf79530c05cd59a37595f0781f9fc2655ec62fef69b1a3d6f6268f3bfc"
+parent_sha256 = "f7f2f5ce2807570ae7e2b11f57c9d96a211323f30ed9c34211c3e23f62aa6d8b"
+pages_sha256 = "27c95f77ea6ee3dfc8a2fe3d07b8e942c49b623e03fcc7f1a0cbf58bcdfd4040"
+
+[[reviews]]
+company_code = "AGHOL"
 report_id = "1401791"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -3200,6 +3720,26 @@ pages_path = "outputs/financial_notes/AGHOL/1401791/pages.json"
 sha256 = "72af1aafee71f348bdb23bcc40524600e4309295a3463df26d1fa9511af74cb3"
 parent_sha256 = "62900d7a6a8573f7aa694a220e2237cd86829f28390fcde34d343e8236f051c4"
 pages_sha256 = "eb2b52ce61260d1e29ffde26766eb30bafcedd9e39fd1df815c0db08c0249c75"
+
+[[reviews]]
+company_code = "AGHOL"
+report_id = "1436890"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-09T19:22:50+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d969f29570196b5a3768b1217"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1436890"
+pdf_path = "outputs/financial_notes/AGHOL/1436890/financial_report.pdf"
+parent_path = "outputs/financial_notes/AGHOL/1436890/notice.html"
+pages_path = "outputs/financial_notes/AGHOL/1436890/pages.json"
+sha256 = "c3e6031a7234eed3549c7c5d960932bedfa569f1f271f500f4c638d8043b45b0"
+parent_sha256 = "06fdb28110060c968b72cbad60b2efe3ba1b89b0cf2c454c98cb37a2e857f70c"
+pages_sha256 = "449b932c2e3d342ebf33ca24718dc62a8a7e67a519d7d73febb2fc8edebcca14"
 
 [[reviews]]
 company_code = "AGHOL"
@@ -3303,6 +3843,26 @@ pages_sha256 = "59dd51e39eaffc93dbd7e98cd2c530e8fec4d9ce325aa29a6f5c41c08b40c027
 
 [[reviews]]
 company_code = "ALARK"
+report_id = "1356071"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1
+published_at = "2024-11-08T21:26:05+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d930ceaec01930cf068f70048"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1356071"
+pdf_path = "outputs/financial_notes/ALARK/1356071/financial_report.pdf"
+parent_path = "outputs/financial_notes/ALARK/1356071/notice.html"
+pages_path = "outputs/financial_notes/ALARK/1356071/pages.json"
+sha256 = "c776af84e4206b802bbf0dfcd738bb21a673fc410b0021314c470a1b1131907e"
+parent_sha256 = "f43aa139b76fa40858083353e17e7ae73dc65d575d183bce38370b7ecc19e552"
+pages_sha256 = "1c2139bc9238c9808acb13150837cb84c894031513baa40cd4efdc00297fdc14"
+
+[[reviews]]
+company_code = "ALARK"
 report_id = "1403943"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -3320,6 +3880,26 @@ pages_path = "outputs/financial_notes/ALARK/1403943/pages.json"
 sha256 = "17af16e446b4f95aaf705dd1163e985114a83144e6f19617e3d445f3506b8fb3"
 parent_sha256 = "f95def590a36f1e6984406dd87fadb1a3e468ef27ce9d0e36b42ffdab107538e"
 pages_sha256 = "16465ea75063b005330eed7f7d394d33e7ac2ef0b4fed7494a2df923c56a7570"
+
+[[reviews]]
+company_code = "ALARK"
+report_id = "1437035"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-10T01:37:42+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c969f29550196b719f2c24c72"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1437035"
+pdf_path = "outputs/financial_notes/ALARK/1437035/financial_report.pdf"
+parent_path = "outputs/financial_notes/ALARK/1437035/notice.html"
+pages_path = "outputs/financial_notes/ALARK/1437035/pages.json"
+sha256 = "ee9fd9e0f0e01812e1600f6fb4857ac6d91fb17d88db44dd63a9c98b5d7deecb"
+parent_sha256 = "637e53ed5ddb09caa4631a562ac69bebbe8f7565504601e31118d3160e4497fd"
+pages_sha256 = "cb356b35638f392c0e10d6f13bbaa3e09bdebf20fedfbac826a8e54c87ce8710"
 
 [[reviews]]
 company_code = "ALARK"
@@ -3423,6 +4003,26 @@ pages_sha256 = "cb932bec1277c8f80f477c3e04d5b17bcd11343094364183bfcfe4fb36893317
 
 [[reviews]]
 company_code = "DOHOL"
+report_id = "1355225"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-07T20:08:53+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d919f184901930796614b407f"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1355225"
+pdf_path = "outputs/financial_notes/DOHOL/1355225/financial_report.pdf"
+parent_path = "outputs/financial_notes/DOHOL/1355225/notice.html"
+pages_path = "outputs/financial_notes/DOHOL/1355225/pages.json"
+sha256 = "71b91c955c1e381cf553a2a23f07de4d5ebe6715e98af4068b3a48d295425380"
+parent_sha256 = "ad3c58c88874af66c99346e99c378d74158ac7311c0dfd153b591a57828e8f46"
+pages_sha256 = "b50013a78797c5209e7e3404703752b8cfa23ed4a4f46d012e2f6ed2556a68eb"
+
+[[reviews]]
+company_code = "DOHOL"
 report_id = "1400523"
 period_end = "2024-12-31"
 scope = "consolidated"
@@ -3440,6 +4040,26 @@ pages_path = "outputs/financial_notes/DOHOL/1400523/pages.json"
 sha256 = "01c2ac5b3ec74e248b824a2f527a07aae87f8de2156efd6327216d575422db93"
 parent_sha256 = "af1242c6b6cf93d1bbf3093125bd85cd80cb2022a616bba1459eaceac28c902e"
 pages_sha256 = "598d0a136e0aeab81775091e875b53e4ec111cb796421df2c28b186e578f2a3c"
+
+[[reviews]]
+company_code = "DOHOL"
+report_id = "1435837"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-08T18:34:47+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c969f29550196b080ad4f63e5"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1435837"
+pdf_path = "outputs/financial_notes/DOHOL/1435837/financial_report.pdf"
+parent_path = "outputs/financial_notes/DOHOL/1435837/notice.html"
+pages_path = "outputs/financial_notes/DOHOL/1435837/pages.json"
+sha256 = "09247784a1bfe15cf3c7fbefcbe14fb384f3ca42571025c87013ba2072b3b04f"
+parent_sha256 = "f3d2143828aab65d68649738597c1e723676476e2d04c44e7554dde5f0052e32"
+pages_sha256 = "c5512c8065f7cedac71d087c6918c87fcd041199f0e0bc6cfbad2193f58ba603"
 
 [[reviews]]
 company_code = "DOHOL"
@@ -3563,6 +4183,26 @@ pages_sha256 = "e5e56d310e3d12c6d5842796557a928bd68dcf7e290650fa30f19828200b7bbb
 
 [[reviews]]
 company_code = "KLGYO"
+report_id = "1350675"
+period_end = "2024-09-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-10-24T21:43:11+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164b0192bfac610771bb"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1350675"
+pdf_path = "outputs/financial_notes/KLGYO/1350675/financial_report.pdf"
+parent_path = "outputs/financial_notes/KLGYO/1350675/notice.html"
+pages_path = "outputs/financial_notes/KLGYO/1350675/pages.json"
+sha256 = "504147541bc3495ccf593812ddd6dc760016ac8a12c2b1103f916bd7565e16c9"
+parent_sha256 = "64648a9c126b049881eb2f6fba9c931dfa0617c5624eb1e087c03e53c4525167"
+pages_sha256 = "7c34bf56f0c8cf61179d0e0b0e7d50a6703b8a19543886628c44798adb47ddf7"
+
+[[reviews]]
+company_code = "KLGYO"
 report_id = "1397833"
 period_end = "2024-12-31"
 scope = "solo"
@@ -3580,6 +4220,26 @@ pages_path = "outputs/financial_notes/KLGYO/1397833/pages.json"
 sha256 = "8987d67c0e3c05298c12d5942993150ba5c5362c232b4df2c9df9f45fdaf05b0"
 parent_sha256 = "4d4462bf5530716adb5980297697a32b7f7cdf938b751256e424f2c67bf6a801"
 pages_sha256 = "c2b15afb289e85bab2743ec15b60b783724abb36ce6688b0f439aed9bb2c6b0d"
+
+[[reviews]]
+company_code = "KLGYO"
+report_id = "1437039"
+period_end = "2025-03-31"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-10T02:00:49+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d969f29570196b74510b8283b"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1437039"
+pdf_path = "outputs/financial_notes/KLGYO/1437039/financial_report.pdf"
+parent_path = "outputs/financial_notes/KLGYO/1437039/notice.html"
+pages_path = "outputs/financial_notes/KLGYO/1437039/pages.json"
+sha256 = "961c782625566051f61722d10e30f8a25867088778ed110bde94435741175b03"
+parent_sha256 = "5f18db0808863306431c18032d6df9cd57de5343f70baf482ccda8dba60dca62"
+pages_sha256 = "fbfad2a7b91edc3ee194e25169a99dbf6980574e6ee653a6523e5fc240375c59"
 
 [[reviews]]
 company_code = "KLGYO"
@@ -3700,6 +4360,26 @@ pages_path = "outputs/financial_notes/KLGYO/1685525/pages.json"
 sha256 = "ac1058c49caa507bbdd1ef6687a74731e99c1efb263831f47ac6d12494de5183"
 parent_sha256 = "75718e129e549e755c31453650f81ddc06a2075377bee9bcf9f482496bcf75f1"
 pages_sha256 = "dc59638772489ba6dcce816a07a48d26ced30574fe09bc987d09d5b5c41bfd28"
+
+[[reviews]]
+company_code = "OZKGY"
+report_id = "1356918"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1
+published_at = "2024-11-11T21:32:51+03:00"
+regime = "restated"
+measurement_date = "2024-09-30"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d930ceaec01931c7f55356703"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1356918"
+pdf_path = "outputs/financial_notes/OZKGY/1356918/financial_report.pdf"
+parent_path = "outputs/financial_notes/OZKGY/1356918/notice.html"
+pages_path = "outputs/financial_notes/OZKGY/1356918/pages.json"
+sha256 = "af4edf0a1436c6473889dfd911cd51ebf4609c6b2902450051259893f6bbdfc7"
+parent_sha256 = "c8f29f2150103b52d7a616e3156c3d6fb99b78ca43968a56fcd361a7abd05f45"
+pages_sha256 = "1025350b38b16275411e92470089247b2d8d4998ea5796be0647070912d44b33"
 
 [[reviews]]
 company_code = "OZKGY"

@@ -1,7 +1,7 @@
 schema_version = 1
 [strategy]
 id = "financial_quality_v1"
-version = "1.5.0"
+version = "1.7.0"
 minimum_peers = 3
 minimum_ratios = 2
 top_n = 5

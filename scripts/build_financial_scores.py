@@ -17,6 +17,8 @@ from src.providers.measurement_basis import DEFAULT_REVIEWS as MEASUREMENT_REVIE
 from src.providers.price_index import REVIEWS as PRICE_INDEX_REVIEWS
 from src.providers.fx_measurement import REVIEWS as FX_REVIEWS
 from src.providers.materiality import POLICY_PATH as MATERIALITY_POLICY
+from src.providers.balance_measurement import POLICY_VERSION as BALANCE_POLICY_VERSION
+from src.providers.equity_table_reviews import REVIEWS as EQUITY_TABLE_REVIEWS
 
 
 def write(path, rows, *, fields=None):
@@ -29,6 +31,7 @@ def write(path, rows, *, fields=None):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--without-peers',action='store_true',help='Reproduce the original fixed-30-only baseline')
+    parser.add_argument('--output', type=Path, help='Write a separate review run without replacing reference outputs')
     args=parser.parse_args()
     reports = load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
     sectors = load_sector_catalog()
@@ -38,7 +41,7 @@ def main():
     index_digest=hashlib.sha256(PRICE_INDEX_REVIEWS.read_bytes()).hexdigest()
     fx_digest=hashlib.sha256(FX_REVIEWS.read_bytes()).hexdigest()
     materiality_digest=hashlib.sha256(MATERIALITY_POLICY.read_bytes()).hexdigest()
-    folder = Path('outputs/financial_scores_baseline' if args.without_peers else 'outputs/financial_scores_with_peers')
+    folder = args.output or Path('outputs/financial_scores_baseline' if args.without_peers else 'outputs/financial_scores_with_peers')
     folder.mkdir(parents=True, exist_ok=True)
     decisions, components, months = [], [], []
     for offset in range(13):
@@ -57,6 +60,8 @@ def main():
             row['price_index_review_sha256']=index_digest
             row['fx_measurement_review_sha256']=fx_digest
             row['materiality_policy_sha256']=materiality_digest
+            row['balance_policy_version']=BALANCE_POLICY_VERSION
+            row['equity_table_review_sha256']=hashlib.sha256(EQUITY_TABLE_REVIEWS.read_bytes()).hexdigest()
         decisions.extend(company_rows)
         components.extend(metric_rows)
         selected = sorted((r for r in company_rows if r['selected']), key=lambda r: r['rank'])
@@ -74,6 +79,9 @@ def main():
                    price_index_review_sha256=index_digest,
                    fx_measurement_review_sha256=fx_digest,
                    materiality_policy_sha256=materiality_digest,
+                   balance_policy_version=BALANCE_POLICY_VERSION,
+                   equity_table_review_sha256=hashlib.sha256(EQUITY_TABLE_REVIEWS.read_bytes()).hexdigest(),
+                   financial_item_mapping_sha256=hashlib.sha256(Path('config/financial_item_mappings.csv').read_bytes()).hexdigest(),
                    decision_counts=dict(Counter(r['status'] for r in decisions)), months=months)
     (folder/'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(json.dumps(summary), flush=True)

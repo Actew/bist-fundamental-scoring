@@ -42,6 +42,8 @@ def header_proves_restated_date(text, period_end):
 def policy_proves_nominal_date(text, period_end):
     normalized = ' '.join(''.join(c for c in unicodedata.normalize('NFKD', text.lower().replace('ı', 'i'))
                                   if not unicodedata.combining(c)).split())
+    # Some PDF fonts insert a word break inside this explicit policy verb.
+    normalized = re.sub(r'\buygulanmam\s+is\b', 'uygulanmamis', normalized)
     day=r'\s*'.join(str(period_end.day));month=r'\s*'.join(f'{period_end.month:02d}')
     period = (rf'\b(?:{day}\s+{MONTHS[period_end.month-1]}\s+{period_end.year}'
               rf'|{day}\s*[./]\s*{month}\s*[./]\s*{period_end.year})\b')

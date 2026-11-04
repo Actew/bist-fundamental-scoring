@@ -10,6 +10,7 @@ from typing import Iterable, Mapping
 from src.providers.data import FinancialReportData
 from src.providers.borrowing_notes import resolve_reviewed_borrowings
 from src.providers.equity_comparatives import resolve_equity_comparative, resolve_prior_fy_profit
+from src.providers.equity_table_reviews import resolve_equity_table_comparative
 from src.providers.measurement_basis import guard_ttm_measurement_bases
 from src.ratios.results import RatioStatus
 from src.ratios.issuer_market import IssuerMarketDataPoint, issuer_valuation_profiles
@@ -376,6 +377,19 @@ def _item_value(
     report: FinancialReportData,
     item_codes: tuple[str, ...],
 ) -> Decimal | None:
+    if report.is_consolidated and item_codes == _POINT_IN_TIME_ITEMS['OWNER_EQUITY']:
+        relevant = {'EQUITY_ATTRIBUTABLE_TO_OWNERS', 'TOTAL_EQUITY', 'NONCONTROLLING_INTERESTS'}
+        if any('__' in i.item_code and i.item_code.split('__')[0] in relevant for i in report.items):
+            return None
+        owners = _item_value(report, ('EQUITY_ATTRIBUTABLE_TO_OWNERS',))
+        if owners is not None:
+            return owners
+        total = _item_value(report, ('TOTAL_EQUITY',))
+        minority = _item_value(report, ('NONCONTROLLING_INTERESTS',))
+        # A blank minority line is not evidence of zero ownership outside the parent.
+        if total is None or minority is None:
+            return None
+        return total - minority
     values = {
         item.item_code: item.value
         for item in report.items
@@ -393,6 +407,14 @@ def _comparative_item_value(
     *, period_end: date, balance: bool = False,
 ) -> Decimal | None:
     basis = "same_filing_reported_balance" if balance else "same_filing_reported_comparative"
+    if report.is_consolidated and item_codes == _POINT_IN_TIME_ITEMS['OWNER_EQUITY']:
+        owners = _comparative_item_value(report, ('EQUITY_ATTRIBUTABLE_TO_OWNERS',),
+                                         period_end=period_end, balance=balance)
+        if owners is not None:
+            return owners
+        total = _comparative_item_value(report, ('TOTAL_EQUITY',), period_end=period_end, balance=balance)
+        minority = _comparative_item_value(report, ('NONCONTROLLING_INTERESTS',), period_end=period_end, balance=balance)
+        return total - minority if total is not None and minority is not None else None
     for code in item_codes:
         matches = [i for i in report.items if i.item_code == code or i.item_code.startswith(code + "__")]
         if len(matches) != 1:
@@ -619,6 +641,8 @@ def build_metric_snapshot(
                 available_at=current.available_at,
                 source_ids=(current.source_report_id,),
                 basis="point_in_time",
+                flags=('OWNER_EQUITY_TOTAL_MINUS_NCI',) if metric_code == 'OWNER_EQUITY'
+                    and current.is_consolidated and _item_value(current, ('EQUITY_ATTRIBUTABLE_TO_OWNERS',)) is None else (),
             )
 
         lag_period_end = _same_day_previous_year(current.period_end)
@@ -637,11 +661,13 @@ def build_metric_snapshot(
         ):
             current_metric = metrics.get(point_code)
             lag_value = _item_value(lag_report, item_codes) if lag_report else None
-            if current_metric is not None and lag_value is None:
+            if current_metric is not None:
                 comparative = _comparative_item_value(current, item_codes, period_end=lag_period_end, balance=True)
                 comparative_sources = (current.source_report_id,)
                 if comparative is None and point_code == "OWNER_EQUITY":
                     review = resolve_equity_comparative(current, period_end=lag_period_end)
+                    if review is None:
+                        review = resolve_equity_table_comparative(current, period_end=lag_period_end)
                     if review is not None and review.value is not None:
                         comparative, comparative_sources = review.value, review.source_ids
                 if comparative is not None:
@@ -915,6 +941,8 @@ def build_metric_snapshot(
                 basis="reported_comparable_lag_1y",
             )
 
+    from src.providers.balance_measurement import guard_average_balances
+    guard_average_balances(metrics, issues, eligible, current=current, as_of=as_of)
     guard_ttm_measurement_bases(metrics, issues, eligible,
                                 is_consolidated=current.is_consolidated, as_of=as_of)
 

@@ -2,7 +2,7 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring metrik sözlüğü"
-version = "1.2.2"
+version = "1.3.0"
 description = "Rasyo formüllerinin kullandığı raporlanmış ve türetilmiş metriklerin tekil tanımları."
 
 [[metrics]]
@@ -97,9 +97,9 @@ source = "kap_financials"
 period_basis = "point_in_time"
 unit = "currency"
 standard_item_codes = ["EQUITY_ATTRIBUTABLE_TO_OWNERS", "TOTAL_EQUITY"]
-formula = "coalesce(EQUITY_ATTRIBUTABLE_TO_OWNERS, TOTAL_EQUITY)"
+formula = "consolidated: coalesce(EQUITY_ATTRIBUTABLE_TO_OWNERS, TOTAL_EQUITY - NONCONTROLLING_INTERESTS); solo: coalesce(EQUITY_ATTRIBUTABLE_TO_OWNERS, TOTAL_EQUITY)"
 availability = "ready"
-notes = ["Konsolide tabloda ana ortaklık payı, solo tabloda toplam özkaynak yedek olarak kullanılır."]
+notes = ["Konsolide tabloda sayısal azınlık payı olmadan toplam özkaynağa geçilmez. Boş azınlık satırı sıfır değildir."]
 
 [[metrics]]
 code = "AVERAGE_TOTAL_ASSETS"
@@ -111,7 +111,7 @@ unit = "currency"
 standard_item_codes = ["TOTAL_ASSETS"]
 formula = "mean(TOTAL_ASSETS_CURRENT, TOTAL_ASSETS_LAG_1Y)"
 availability = "ready"
-notes = ["On iki ay önceki aynı tarihli bakiye yoksa NULL üretilir."]
+notes = ["On iki ay önceki aynı tarihli bakiye yoksa NULL üretilir. Aynı rapordaki karşılaştırma önceliklidir; raporlar arası bakiyeler kaynakla doğrulanmış ortak ölçüm bazına getirilir, kanıt yoksa engellenir."]
 
 [[metrics]]
 code = "AVERAGE_OWNER_EQUITY"
@@ -123,7 +123,7 @@ unit = "currency"
 standard_item_codes = ["EQUITY_ATTRIBUTABLE_TO_OWNERS", "TOTAL_EQUITY"]
 formula = "mean(OWNER_EQUITY_CURRENT, OWNER_EQUITY_LAG_1Y)"
 availability = "ready"
-notes = ["On iki ay önceki aynı tarihli bakiye yoksa NULL üretilir."]
+notes = ["Ana ortaklık kapsamı korunur. Aynı rapordaki karşılaştırma önceliklidir; raporlar arası bakiyeler kaynakla doğrulanmış ortak ölçüm bazına getirilir, kanıt yoksa engellenir."]
 
 [[metrics]]
 code = "REVENUE_TTM"
