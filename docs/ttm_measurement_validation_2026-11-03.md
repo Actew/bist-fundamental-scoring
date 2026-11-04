@@ -1,5 +1,7 @@
 # TTM ölçüm bazı doğrulaması ve FAVÖK uyarı aktarımı
 
+**4 Kasım güncellemesi:** Bu belge 1.0.0 politikasının tarihsel raporudur. Ortak ölçüm bazına dönüşüm, tamamlanan KAP arşivi ve güncel 235 uygun şirket/ay sonucu için [yeni kaynak tamamlama raporuna](ttm_source_completion_2026-11-04.md) bakın.
+
 **Tarih:** 3 Kasım 2026. **Kapsam:** Ekim 2025–Ekim 2026 arasındaki 13 aylık kesim; 30 seçim şirketi ve beş karşılaştırma şirketi.
 
 TTM için kaynak doğrulamalı ölçüm bazı kontrolü uygulandı ve FAVÖK alt bileşenlerinin uyarı aktarımı düzeltildi. Önceki incelemede uyarısı eksik görünen **220 rasyo/ay kaydının tamamında** TTM uyarısı artık korunuyor.

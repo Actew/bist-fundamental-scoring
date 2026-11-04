@@ -26,6 +26,8 @@ def reports():
     annual = make_report(period='FY', period_end=date(2025, 12, 31),
                          available_at=datetime(2026, 2, 1, tzinfo=timezone.utc),
                          values={'REVENUE': 200000, 'NET_INCOME_ATTRIBUTABLE_TO_OWNERS': 40000})
+    annual = replace(annual, items=tuple(replace(i, statement_type='income_statement',
+                     period_start=date(2025,1,1),period_end=annual.period_end) for i in annual.items))
     return current, annual
 
 
@@ -37,7 +39,8 @@ class ComparativeMetricFallbackTests(unittest.TestCase):
         current, annual = reports()
         metric = self.snapshot([current, annual]).metrics['REVENUE_TTM']
         self.assertEqual(metric.value, Decimal(240000))
-        self.assertEqual(metric.source_ids, (current.source_report_id, annual.source_report_id))
+        self.assertEqual(metric.source_ids[:2], (current.source_report_id, annual.source_report_id))
+        self.assertIn('independent-nominal-test-fixture', metric.source_ids)
         self.assertEqual(metric.available_at, current.available_at)
 
     def test_ttm_rejects_wrong_quarter_start_or_unverified_basis(self):
@@ -55,11 +58,13 @@ class ComparativeMetricFallbackTests(unittest.TestCase):
                        [current, replace(annual, available_at=datetime(2026, 7, 1, tzinfo=timezone.utc))]):
             self.assertNotIn('REVENUE_TTM', self.snapshot(source).metrics)
 
-    def test_same_scope_original_ytd_retains_existing_calculation(self):
+    def test_same_filing_comparative_takes_priority_over_original_ytd(self):
         current, annual = reports()
         prior = make_report(period='Q1', period_end=date(2025, 3, 31),
                             available_at=datetime(2025, 5, 1, tzinfo=timezone.utc), values={'REVENUE': 50000})
-        self.assertEqual(self.snapshot([current, annual, prior]).metrics['REVENUE_TTM'].value, Decimal(250000))
+        metric = self.snapshot([current, annual, prior]).metrics['REVENUE_TTM']
+        self.assertEqual(metric.value, Decimal(240000))
+        self.assertNotIn(prior.source_report_id, metric.source_ids)
 
     def test_incomplete_prior_report_can_use_current_comparative(self):
         current, annual = reports()

@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.providers.measurement_basis import resolve_measurement_basis, policy_proves_nominal_date
+from src.providers.measurement_basis import resolve_measurement_basis, policy_proves_nominal_date, header_proves_restated_date
 from src.ratios.financial_ratios import RawRatioEngine
 from src.ratios.metrics import build_metric_snapshot
 from src.ratios.results import RatioStatus
@@ -17,12 +17,41 @@ CUT = datetime(2026, 5, 23, tzinfo=timezone.utc)
 
 
 class TtmMeasurementBasisTests(unittest.TestCase):
+    def test_purchasing_power_caption_synonym_and_split_day_do_not_imply_nominal_units(self):
+        caption='Tutarlar bin Türk Lirasının 3 1 Aralık 2025 tarihindeki alım gücü ile ifade edilmiştir.'
+        self.assertTrue(header_proves_restated_date(caption,date(2025,12,31)))
+        self.assertFalse(header_proves_restated_date(caption,date(2024,12,31)))
+        self.assertFalse(header_proves_restated_date(caption.replace('Türk Lirasının','Euro tutarları'),date(2025,12,31)))
+        self.assertTrue(header_proves_restated_date(caption.replace('Türk Lirasının','TürkLirasının')
+                        .replace('alım gücü','satın almagücü'),date(2025,12,31)))
+        after='Tutarlar 31 Aralık 2025 tarihi itibarıyla satın alma gücü esasına göre bin Türk Lirası olarak ifade edilmiştir.'
+        self.assertTrue(header_proves_restated_date(after,date(2025,12,31)))
+
     def test_nominal_policy_must_refer_to_the_current_period_and_explicitly_disapply_inflation(self):
         statement = ('31 Mart 2026 tarihli finansal tablolarda TMS 29 uygulanmamış '
                      've enflasyon düzeltmesi yapılmamıştır.')
         self.assertTrue(policy_proves_nominal_date(statement, date(2026, 3, 31)))
         self.assertFalse(policy_proves_nominal_date(statement, date(2025, 3, 31)))
         self.assertFalse(policy_proves_nominal_date('Bankalarda TMS 29 uygulanmamıştır.', date(2026, 3, 31)))
+        numeric = statement.replace('31 Mart 2026', '31.03.2026')
+        self.assertTrue(policy_proves_nominal_date(numeric, date(2026,3,31)))
+        bank = ('31 Aralık 2024 konsolide finansal tablolar. Ana Ortaklık Banka. '
+                '2023, 2024 ve 2025 yıllarında bankaların TMS 29 kapsamında enflasyon düzeltmesine tabi tutulmamasına karar verilmiştir.')
+        self.assertTrue(policy_proves_nominal_date(bank,date(2024,12,31)))
+        self.assertFalse(policy_proves_nominal_date(bank.replace('2024 konsolide','2026 konsolide'),date(2026,12,31)))
+        self.assertFalse(policy_proves_nominal_date(bank.replace('Ana Ortaklık Banka.','Holding iştirakleri.'),date(2024,12,31)))
+        current=('31 Mart 2026 konsolide finansal tablolar. Ana Ortaklık Banka. '
+                 'BDDK 11340 sayılı karar uyarınca TMS 29 kapsamında enflasyon düzeltmesine tabi tutulmamasına karar verilmiştir.')
+        self.assertTrue(policy_proves_nominal_date(current,date(2026,3,31)))
+        self.assertFalse(policy_proves_nominal_date(current,date(2025,3,31)))
+
+    def test_own_period_consolidation_policy_is_not_a_generic_exemption(self):
+        policy=('31 Aralık 2024 konsolide finansal tablolar. '
+                'Konsolide finansal tablolar hazırlanırken, Ana Ortaklık Şirket ve bağlı ortaklığının '
+                'TMS 29’a göre enflasyon muhasebesi uygulanmamış finansal tabloları kullanmıştır.')
+        self.assertTrue(policy_proves_nominal_date(policy,date(2024,12,31)))
+        self.assertFalse(policy_proves_nominal_date(policy,date(2025,12,31)))
+        self.assertFalse(policy_proves_nominal_date(policy.replace('kullanmıştır','kullanılması önerilmektedir'),date(2024,12,31)))
 
     def reports(self):
         return [make_report(period=p, period_end=end, available_at=pub,

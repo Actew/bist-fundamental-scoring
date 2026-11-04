@@ -7,9 +7,15 @@ from src.ratios.metrics import MetricIssue, MetricValue
 from src.ratios.results import RatioStatus
 
 CROSS_RELEASE_BASES = frozenset({
+    'ttm_verified_translated_historical_same_filing_comparative',
+    'ttm_verified_translated_historical_three_filings',
     'ttm_ytd_plus_previous_fy_minus_previous_ytd',
     'ttm_ytd_plus_previous_fy_minus_same_filing_comparative',
     'sensitivity_comparative_priority_ttm',
+    'ttm_common_purchasing_power_same_filing_comparative',
+    'ttm_common_purchasing_power_three_filings',
+    'ttm_verified_nominal_same_filing_comparative',
+    'ttm_verified_nominal_three_filings',
 })
 TTM_ITEMS = {
     'REVENUE_TTM': ('REVENUE',),

@@ -916,7 +916,7 @@ def build_metric_snapshot(
             )
 
     guard_ttm_measurement_bases(metrics, issues, eligible,
-                                is_consolidated=current.is_consolidated)
+                                is_consolidated=current.is_consolidated, as_of=as_of)
 
     _add_market_cap(
         metrics,

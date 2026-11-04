@@ -14,6 +14,9 @@ from src.services.score_companies import score_companies
 from src.sectors import load_sector_catalog
 from src.providers.peer_universe import load_peer_data, REVIEWS
 from src.providers.measurement_basis import DEFAULT_REVIEWS as MEASUREMENT_REVIEWS, POLICY_VERSION
+from src.providers.price_index import REVIEWS as PRICE_INDEX_REVIEWS
+from src.providers.fx_measurement import REVIEWS as FX_REVIEWS
+from src.providers.materiality import POLICY_PATH as MATERIALITY_POLICY
 
 
 def write(path, rows, *, fields=None):
@@ -32,6 +35,9 @@ def main():
     peer_catalog, approved, peer_reports = (sectors,(),()) if args.without_peers else load_peer_data(sectors)
     peer_digest=None if args.without_peers else hashlib.sha256(REVIEWS.read_bytes()).hexdigest()
     measurement_digest=hashlib.sha256(MEASUREMENT_REVIEWS.read_bytes()).hexdigest()
+    index_digest=hashlib.sha256(PRICE_INDEX_REVIEWS.read_bytes()).hexdigest()
+    fx_digest=hashlib.sha256(FX_REVIEWS.read_bytes()).hexdigest()
+    materiality_digest=hashlib.sha256(MATERIALITY_POLICY.read_bytes()).hexdigest()
     folder = Path('outputs/financial_scores_baseline' if args.without_peers else 'outputs/financial_scores_with_peers')
     folder.mkdir(parents=True, exist_ok=True)
     decisions, components, months = [], [], []
@@ -48,6 +54,9 @@ def main():
         for row in company_rows:
             row['peer_review_sha256']=peer_digest
             row['measurement_review_sha256']=measurement_digest
+            row['price_index_review_sha256']=index_digest
+            row['fx_measurement_review_sha256']=fx_digest
+            row['materiality_policy_sha256']=materiality_digest
         decisions.extend(company_rows)
         components.extend(metric_rows)
         selected = sorted((r for r in company_rows if r['selected']), key=lambda r: r['rank'])
@@ -62,6 +71,9 @@ def main():
                    selection_universe=list(sectors.company_codes),comparison_only=list(approved),
                    peer_review_sha256=peer_digest,
                    measurement_policy_version=POLICY_VERSION, measurement_review_sha256=measurement_digest,
+                   price_index_review_sha256=index_digest,
+                   fx_measurement_review_sha256=fx_digest,
+                   materiality_policy_sha256=materiality_digest,
                    decision_counts=dict(Counter(r['status'] for r in decisions)), months=months)
     (folder/'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(json.dumps(summary), flush=True)

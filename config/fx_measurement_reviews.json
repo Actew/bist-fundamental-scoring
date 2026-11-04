@@ -1,0 +1,2566 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "company_code": "ENKAI",
+      "report_id": "1479432",
+      "scope": "consolidated",
+      "period_end": "2025-06-30",
+      "published_at": "2025-08-15T19:42:45+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1479432",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "ENKAI",
+          "report_id": "1479432",
+          "scope": "consolidated",
+          "period_end": "2025-06-30",
+          "published_at": "2025-08-15T19:42:45+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1479432",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d98455cf60198ae505b7771fb",
+          "pdf_path": "outputs/financial_notes/ENKAI/1479432/financial_report.pdf",
+          "sha256": "50288c4a8ba40135e19544f4d42b24b70de158a515e9006ab2b50987f18515db",
+          "parent_path": "outputs/financial_notes/ENKAI/1479432/notice.html",
+          "parent_sha256": "c53525968dc6dc910b037e5ddecc9ff54b0fee914d36460b863541211470f242",
+          "pages_path": "outputs/financial_notes/ENKAI/1479432/pages.json",
+          "pages_sha256": "5f699dc6acda1d40e23d844d3a2f2ea0b4db3e5b8acf606c663b7051983f896e"
+        },
+        {
+          "company_code": "ENKAI",
+          "report_id": "1401122",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-03-05T23:26:29+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1401122",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c950ba8c6019567acdd4b6ae0",
+          "pdf_path": "outputs/financial_notes/ENKAI/1401122/financial_report.pdf",
+          "sha256": "34dfc1232ab9ea6d3abfe61b2f13a580925e2d6b0cdb842bd99eff869504eb52",
+          "parent_path": "outputs/financial_notes/ENKAI/1401122/notice.html",
+          "parent_sha256": "c38337e1b5a5d1bc7c3f927084218782c2b9ba4e12a87229195e8841a2db9d88",
+          "pages_path": "outputs/financial_notes/ENKAI/1401122/pages.json",
+          "pages_sha256": "454d9f1bd07756aa5f2c8799c4e01a1fc2e8ebaa6e12118c6c5afba325009cc9"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1479432",
+          "page": 11,
+          "method": "transaction_or_period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1401122",
+          "page": 41,
+          "method": "functional_currency_then_reported_try",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "42313812",
+                "closing": "42746907",
+                "fx": "9880512",
+                "inflation": "-2086532",
+                "operating": "8915902",
+                "investing": "-2110450",
+                "financing": "-14166337"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "36211526",
+                "closing": "37039898",
+                "fx": "5088220",
+                "inflation": "-1089574",
+                "operating": "6566141",
+                "investing": "1081693",
+                "financing": "-10818108"
+              },
+              "residual": "0"
+            }
+          ],
+          "continuity": {
+            "annual_period_end": "2024-12-31",
+            "pages": [
+              17
+            ]
+          }
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "ENKAI",
+      "report_id": "1401122",
+      "scope": "consolidated",
+      "period_end": "2024-12-31",
+      "published_at": "2025-03-05T23:26:29+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1401122",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "ENKAI",
+          "report_id": "1401122",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-03-05T23:26:29+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1401122",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c950ba8c6019567acdd4b6ae0",
+          "pdf_path": "outputs/financial_notes/ENKAI/1401122/financial_report.pdf",
+          "sha256": "34dfc1232ab9ea6d3abfe61b2f13a580925e2d6b0cdb842bd99eff869504eb52",
+          "parent_path": "outputs/financial_notes/ENKAI/1401122/notice.html",
+          "parent_sha256": "c38337e1b5a5d1bc7c3f927084218782c2b9ba4e12a87229195e8841a2db9d88",
+          "pages_path": "outputs/financial_notes/ENKAI/1401122/pages.json",
+          "pages_sha256": "454d9f1bd07756aa5f2c8799c4e01a1fc2e8ebaa6e12118c6c5afba325009cc9"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1401122",
+          "page": 17,
+          "method": "transaction_or_period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1401122",
+          "page": 41,
+          "method": "functional_currency_then_reported_try",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "36211526",
+                "closing": "42313812",
+                "fx": "11368148",
+                "inflation": "-4275745",
+                "operating": "15544826",
+                "investing": "-6423640",
+                "financing": "-10111303"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "19189897",
+                "closing": "36211526",
+                "fx": "14038753",
+                "inflation": "0",
+                "operating": "11258857",
+                "investing": "-4789722",
+                "financing": "-3486259"
+              },
+              "residual": "0"
+            }
+          ]
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1401122",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "4153600",
+            "prior": "3011439",
+            "proof": {
+              "page": 69,
+              "label": "reconciled_expense_note_total",
+              "current": "4153600",
+              "prior": "3011439"
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "EREGL",
+      "report_id": "1506134",
+      "scope": "consolidated",
+      "period_end": "2025-09-30",
+      "published_at": "2025-10-20T18:12:22+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1506134",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "EREGL",
+          "report_id": "1506134",
+          "scope": "consolidated",
+          "period_end": "2025-09-30",
+          "published_at": "2025-10-20T18:12:22+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1506134",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d998eebe80199f6875f182dae",
+          "pdf_path": "outputs/financial_notes/EREGL/1506134/financial_report.pdf",
+          "sha256": "476bb4d45b8d86179135147af0354af3056e4a5701d4caab99cbdbca5d62e82f",
+          "parent_path": "outputs/financial_notes/EREGL/1506134/notice.html",
+          "parent_sha256": "e894b4e7583f37cfeb3109a8c29699aeea5fb23ff05d9a281447942ad9ccab03",
+          "pages_path": "outputs/financial_notes/EREGL/1506134/pages.json",
+          "pages_sha256": "d255318984177fef4e030e216b898c94a5fffeb6f8031d4769c9ea9fd1964d3a"
+        },
+        {
+          "company_code": "EREGL",
+          "report_id": "1392292",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-02-12T18:19:41+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1392292",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d949955a90194f99cb84b62ee",
+          "pdf_path": "outputs/financial_notes/EREGL/1392292/financial_report.pdf",
+          "sha256": "b85c63c804628b2354aec9dca9b33447447162420f529c3e5c8197571667404d",
+          "parent_path": "outputs/financial_notes/EREGL/1392292/notice.html",
+          "parent_sha256": "08defd7630f77a0b08755412c09cd0894ead3ef4839374a1a753c21cab8d33e2",
+          "pages_path": "outputs/financial_notes/EREGL/1392292/pages.json",
+          "pages_sha256": "e9705d54485647c538d2f6df419f0dcb25eb78d87095d06ffc33637d7ca89c32"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1506134",
+          "page": 13,
+          "method": "period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1392292",
+          "page": 43,
+          "method": "functional_to_presentation_separate_fx",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "55189748",
+                "closing": "97569168",
+                "fx": "9214677",
+                "inflation": "0",
+                "operating": "47211505",
+                "investing": "-11030850",
+                "financing": "-3015912"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "24050259",
+                "closing": "47622146",
+                "fx": "5439493",
+                "inflation": "0",
+                "operating": "12741710",
+                "investing": "-27154146",
+                "financing": "32544830"
+              },
+              "residual": "0"
+            }
+          ],
+          "continuity": {
+            "annual_period_end": "2024-12-31",
+            "pages": [
+              17
+            ]
+          }
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "EREGL",
+      "report_id": "1392292",
+      "scope": "consolidated",
+      "period_end": "2024-12-31",
+      "published_at": "2025-02-12T18:19:41+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1392292",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "EREGL",
+          "report_id": "1392292",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-02-12T18:19:41+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1392292",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d949955a90194f99cb84b62ee",
+          "pdf_path": "outputs/financial_notes/EREGL/1392292/financial_report.pdf",
+          "sha256": "b85c63c804628b2354aec9dca9b33447447162420f529c3e5c8197571667404d",
+          "parent_path": "outputs/financial_notes/EREGL/1392292/notice.html",
+          "parent_sha256": "08defd7630f77a0b08755412c09cd0894ead3ef4839374a1a753c21cab8d33e2",
+          "pages_path": "outputs/financial_notes/EREGL/1392292/pages.json",
+          "pages_sha256": "e9705d54485647c538d2f6df419f0dcb25eb78d87095d06ffc33637d7ca89c32"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1392292",
+          "page": 18,
+          "method": "period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1392292",
+          "page": 43,
+          "method": "functional_to_presentation_separate_fx",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "24050259",
+                "closing": "55189748",
+                "fx": "6512678",
+                "inflation": "0",
+                "operating": "31257701",
+                "investing": "-35007825",
+                "financing": "28376935"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "15170298",
+                "closing": "24050259",
+                "fx": "8132559",
+                "inflation": "0",
+                "operating": "13068139",
+                "investing": "-27330164",
+                "financing": "15009427"
+              },
+              "residual": "0"
+            }
+          ]
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1392292",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "8837234",
+            "prior": "5372718",
+            "proof": {
+              "label": "sum_of_expense_and_rou_rows",
+              "components": [
+                {
+                  "page": 80,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "7848474",
+                  "prior": "4810904",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 80,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "61521",
+                  "prior": "16836",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 81,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "281084",
+                  "prior": "192036",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 81,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "4620",
+                  "prior": "2585",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 81,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "424390",
+                  "prior": "220709",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 81,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "145809",
+                  "prior": "77259",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 81,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "63274",
+                  "prior": "44569",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 83,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "8062",
+                  "prior": "7820",
+                  "current_column": 0,
+                  "prior_column": 1
+                }
+              ],
+              "current": "8837234",
+              "prior": "5372718"
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "PGSUS",
+      "report_id": "1477669",
+      "scope": "consolidated",
+      "period_end": "2025-06-30",
+      "published_at": "2025-08-13T18:18:18+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1477669",
+      "unit_multiplier": 1,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "PGSUS",
+          "report_id": "1477669",
+          "scope": "consolidated",
+          "period_end": "2025-06-30",
+          "published_at": "2025-08-13T18:18:18+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1477669",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c98455aea0198a302b5b56d58",
+          "pdf_path": "outputs/financial_notes/PGSUS/1477669/financial_report.pdf",
+          "sha256": "ddd047d0e073c258fb3277b0447e50d0515d3f8a871d5ec8778483e1448ef931",
+          "parent_path": "outputs/financial_notes/PGSUS/1477669/notice.html",
+          "parent_sha256": "8e5a08c52d5b927368ed5fb211854915f874c9513d399ffb21f38557c2cf4a7b",
+          "pages_path": "outputs/financial_notes/PGSUS/1477669/pages.json",
+          "pages_sha256": "c2d7b0c39073ba1e4950f0c3f2fa3f6eb0052ddece18e9c44424d38057c8b4ca"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1477669",
+          "page": 12,
+          "method": "transaction_date"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1477669",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "8118538537",
+            "prior": "5584589446",
+            "proof": {
+              "page": 28,
+              "label": "amortisman ve itfa payi giderleri",
+              "current": "8118538537",
+              "prior": "5584589464",
+              "current_column": 0,
+              "prior_column": 1,
+              "pair_checks": [
+                {
+                  "reported": "8118538537",
+                  "corroborating": "8118538537",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "5584589446",
+                  "corroborating": "5584589464",
+                  "difference_try": "18",
+                  "relative_difference": "3.223155455926276481618918157E-9",
+                  "unit_multiplier": 1,
+                  "status": "ACCEPTED_WITH_WARNING"
+                }
+              ]
+            },
+            "warnings": [
+              "IMMATERIAL_RECONCILIATION_DIFFERENCE"
+            ],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "PGSUS",
+      "report_id": "1400452",
+      "scope": "consolidated",
+      "period_end": "2024-12-31",
+      "published_at": "2025-03-04T20:16:00+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1400452",
+      "unit_multiplier": 1,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "PGSUS",
+          "report_id": "1400452",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-03-04T20:16:00+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1400452",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d950b6086019561e8fa451c0f",
+          "pdf_path": "outputs/financial_notes/PGSUS/1400452/financial_report.pdf",
+          "sha256": "46ec6862d4459e17ea1864103ef2774ae1c1f916c8f36ea0b039ecd1e40a5816",
+          "parent_path": "outputs/financial_notes/PGSUS/1400452/notice.html",
+          "parent_sha256": "b590c344828cfa1e86bfc1ea6d44e55240bae39e08d6153b68972624dd1dd85f",
+          "pages_path": "outputs/financial_notes/PGSUS/1400452/pages.json",
+          "pages_sha256": "660795ecafea5d7cd213852c9895d496bbb56b84d3b49f650bf2470100b46160"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1400452",
+          "page": 16,
+          "method": "transaction_date"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1400452",
+          "page": 17,
+          "method": "transaction_date",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "16078358927",
+                "closing": "46258554416",
+                "fx": "2079015802",
+                "inflation": "0",
+                "operating": "32251686976",
+                "investing": "6698055939",
+                "financing": "-10848563228"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "10558266871",
+                "closing": "16078358927",
+                "fx": "6771164805",
+                "inflation": "0",
+                "operating": "20176667463",
+                "investing": "-10953339624",
+                "financing": "-10474400588"
+              },
+              "residual": "0"
+            }
+          ]
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "TAVHL",
+      "report_id": "1507407",
+      "scope": "consolidated",
+      "period_end": "2025-09-30",
+      "published_at": "2025-10-23T18:15:48+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1507407",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "TAVHL",
+          "report_id": "1507407",
+          "scope": "consolidated",
+          "period_end": "2025-09-30",
+          "published_at": "2025-10-23T18:15:48+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1507407",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c998ee9d5019a1107ab292401",
+          "pdf_path": "outputs/financial_notes/TAVHL/1507407/financial_report.pdf",
+          "sha256": "95fdb7d5bdd0ee8c7aa58dabfaa090e4b6a206bc6a90fadaa2a1075ef13bb1d4",
+          "parent_path": "outputs/financial_notes/TAVHL/1507407/notice.html",
+          "parent_sha256": "35d80a9ddc3775375f2bf4089f678ee6512d5bf7dbfe8c45f106039b52b052a4",
+          "pages_path": "outputs/financial_notes/TAVHL/1507407/pages.json",
+          "pages_sha256": "6f77ae3f70484c9f529d087b33f4f6ad029f8f49c24b33fd1ebefeb8cdb181cd"
+        },
+        {
+          "company_code": "TAVHL",
+          "report_id": "1393795",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-02-18T18:16:10+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1393795",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d950b608601951980fcd55f72",
+          "pdf_path": "outputs/financial_notes/TAVHL/1393795/financial_report.pdf",
+          "sha256": "516aa3f8503a7007a25ab2314eb7db500a34fa4692a360b15a3b1647746dd1da",
+          "parent_path": "outputs/financial_notes/TAVHL/1393795/notice.html",
+          "parent_sha256": "92bb990179d4a30dc1a176de190171efa2b00cdd0396427515a2746d9d176fb3",
+          "pages_path": "outputs/financial_notes/TAVHL/1393795/pages.json",
+          "pages_sha256": "5d5dce752a06f693ae5b5aa336d91c200d12454691cf927f0aa3704b1795addb"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1393795",
+          "page": 33,
+          "method": "period_average"
+        }
+      ],
+      "depreciation_method": ""
+    },
+    {
+      "company_code": "TAVHL",
+      "report_id": "1393795",
+      "scope": "consolidated",
+      "period_end": "2024-12-31",
+      "published_at": "2025-02-18T18:16:10+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1393795",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "TAVHL",
+          "report_id": "1393795",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-02-18T18:16:10+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1393795",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d950b608601951980fcd55f72",
+          "pdf_path": "outputs/financial_notes/TAVHL/1393795/financial_report.pdf",
+          "sha256": "516aa3f8503a7007a25ab2314eb7db500a34fa4692a360b15a3b1647746dd1da",
+          "parent_path": "outputs/financial_notes/TAVHL/1393795/notice.html",
+          "parent_sha256": "92bb990179d4a30dc1a176de190171efa2b00cdd0396427515a2746d9d176fb3",
+          "pages_path": "outputs/financial_notes/TAVHL/1393795/pages.json",
+          "pages_sha256": "5d5dce752a06f693ae5b5aa336d91c200d12454691cf927f0aa3704b1795addb"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1393795",
+          "page": 33,
+          "method": "period_average"
+        }
+      ],
+      "depreciation_method": ""
+    },
+    {
+      "company_code": "THYAO",
+      "report_id": "1472624",
+      "scope": "consolidated",
+      "period_end": "2025-06-30",
+      "published_at": "2025-08-05T19:15:36+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1472624",
+      "unit_multiplier": 1000000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "THYAO",
+          "report_id": "1472624",
+          "scope": "consolidated",
+          "period_end": "2025-06-30",
+          "published_at": "2025-08-05T19:15:36+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1472624",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d98455cf601987abd30974ce2",
+          "pdf_path": "outputs/financial_notes/THYAO/1472624/financial_report.pdf",
+          "sha256": "5fefa9d96a01e50f519d1ea61f431cbb0c0a69032c0cbc9701d787fa4f9d6bef",
+          "parent_path": "outputs/financial_notes/THYAO/1472624/notice.html",
+          "parent_sha256": "6720dc855589b02e118b7edead0b16edaa7d06fb255df1a5a0d7126b78c2edbc",
+          "pages_path": "outputs/financial_notes/THYAO/1472624/pages.json",
+          "pages_sha256": "1ca3fe4ec2bfa8ef5c0b34677f6bbaec048b407a496fcf1f05bfc2120ffff2e5"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1472624",
+          "page": 13,
+          "method": "monthly_average"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1472624",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "42953",
+            "prior": "33961",
+            "proof": {
+              "page": 40,
+              "label": "amortisman ve itfa payi",
+              "current": "42953",
+              "prior": "33961",
+              "current_column": 0,
+              "prior_column": 2,
+              "pair_checks": [
+                {
+                  "reported": "42953",
+                  "corroborating": "42953",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "33961",
+                  "corroborating": "33961",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "THYAO",
+      "report_id": "1396940",
+      "scope": "consolidated",
+      "period_end": "2024-12-31",
+      "published_at": "2025-02-28T08:00:12+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1396940",
+      "unit_multiplier": 1000000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "THYAO",
+          "report_id": "1396940",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-02-28T08:00:12+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1396940",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c950ba8c701954904c3021045",
+          "pdf_path": "outputs/financial_notes/THYAO/1396940/financial_report.pdf",
+          "sha256": "6c370ce5c470c2e8c0b283170463d4b818b5d7328cd163da4463f37503b7c0db",
+          "parent_path": "outputs/financial_notes/THYAO/1396940/notice.html",
+          "parent_sha256": "0e99f1304834c809bd7f0601f880c7f6bfce718634fc5b5949e559a0ec183456",
+          "pages_path": "outputs/financial_notes/THYAO/1396940/pages.json",
+          "pages_sha256": "0af63fdf2c93cdfef1b46f6379d70294f32439b9f194232585b486e7f0ddf977"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1396940",
+          "page": 19,
+          "method": "monthly_average"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1396940",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "72306",
+            "prior": "48474",
+            "proof": {
+              "page": 67,
+              "label": "amortisman ve itfa payi",
+              "current": "72306",
+              "prior": "48474",
+              "current_column": 0,
+              "prior_column": 1,
+              "pair_checks": [
+                {
+                  "reported": "72306",
+                  "corroborating": "72306",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "48474",
+                  "corroborating": "48474",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "ENKAI",
+      "report_id": "1513432",
+      "scope": "consolidated",
+      "period_end": "2025-09-30",
+      "published_at": "2025-11-07T18:58:42+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1513432",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "ENKAI",
+          "report_id": "1513432",
+          "scope": "consolidated",
+          "period_end": "2025-09-30",
+          "published_at": "2025-11-07T18:58:42+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1513432",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d998eebe8019a5eefd3670959",
+          "pdf_path": "outputs/financial_notes/ENKAI/1513432/financial_report.pdf",
+          "sha256": "1ba55fff830378f2f9194cadb46281db04f87116fa8bb5888f2bdc5d21da66ba",
+          "parent_path": "outputs/financial_notes/ENKAI/1513432/notice.html",
+          "parent_sha256": "3b7045b9e5a2b78659ad2307301f47cd5810b583d12275ee8936a0ee41aa96b5",
+          "pages_path": "outputs/financial_notes/ENKAI/1513432/pages.json",
+          "pages_sha256": "d23049574e33326582207370212f7c9f50db630e7803a0579e76d6969d351183"
+        },
+        {
+          "company_code": "ENKAI",
+          "report_id": "1401122",
+          "scope": "consolidated",
+          "period_end": "2024-12-31",
+          "published_at": "2025-03-05T23:26:29+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1401122",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c950ba8c6019567acdd4b6ae0",
+          "pdf_path": "outputs/financial_notes/ENKAI/1401122/financial_report.pdf",
+          "sha256": "34dfc1232ab9ea6d3abfe61b2f13a580925e2d6b0cdb842bd99eff869504eb52",
+          "parent_path": "outputs/financial_notes/ENKAI/1401122/notice.html",
+          "parent_sha256": "c38337e1b5a5d1bc7c3f927084218782c2b9ba4e12a87229195e8841a2db9d88",
+          "pages_path": "outputs/financial_notes/ENKAI/1401122/pages.json",
+          "pages_sha256": "454d9f1bd07756aa5f2c8799c4e01a1fc2e8ebaa6e12118c6c5afba325009cc9"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1513432",
+          "page": 10,
+          "method": "transaction_or_period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1401122",
+          "page": 41,
+          "method": "functional_currency_then_reported_try",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "42313812",
+                "closing": "54419914",
+                "fx": "14730216",
+                "inflation": "-3739032",
+                "operating": "16509682",
+                "investing": "-1884720",
+                "financing": "-13510044"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "36211526",
+                "closing": "38427355",
+                "fx": "9115107",
+                "inflation": "-2991723",
+                "operating": "8260317",
+                "investing": "-1706468",
+                "financing": "-10461404"
+              },
+              "residual": "0"
+            }
+          ],
+          "continuity": {
+            "annual_period_end": "2024-12-31",
+            "pages": [
+              17
+            ]
+          }
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "PGSUS",
+      "report_id": "1513578",
+      "scope": "consolidated",
+      "period_end": "2025-09-30",
+      "published_at": "2025-11-07T22:19:48+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1513578",
+      "unit_multiplier": 1,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "PGSUS",
+          "report_id": "1513578",
+          "scope": "consolidated",
+          "period_end": "2025-09-30",
+          "published_at": "2025-11-07T22:19:48+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1513578",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d998eebe8019a5fa56809774f",
+          "pdf_path": "outputs/financial_notes/PGSUS/1513578/financial_report.pdf",
+          "sha256": "11b56e583a7fc1993d5cc685fc2099c2c9f3212c04e4f048bfac270dc125ab10",
+          "parent_path": "outputs/financial_notes/PGSUS/1513578/notice.html",
+          "parent_sha256": "22ae4c6870d8197406f570762abc28b16007b81a50671d6342eeda3a7dd1fd7c",
+          "pages_path": "outputs/financial_notes/PGSUS/1513578/pages.json",
+          "pages_sha256": "a484de4ecb9b925d4293b5f1444a07dcceaa99e1e5a760770ba817b12264ab7e"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1513578",
+          "page": 11,
+          "method": "transaction_date"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1513578",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "13250330204",
+            "prior": "8736670720",
+            "proof": {
+              "page": 28,
+              "label": "amortisman ve itfa payi giderleri",
+              "current": "13250330204",
+              "prior": "8736728145",
+              "current_column": 0,
+              "prior_column": 1,
+              "pair_checks": [
+                {
+                  "reported": "13250330204",
+                  "corroborating": "13250330204",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "8736670720",
+                  "corroborating": "8736728145",
+                  "difference_try": "57425",
+                  "relative_difference": "0.000006572826697470738343547257072",
+                  "unit_multiplier": 1,
+                  "status": "ACCEPTED_WITH_WARNING"
+                }
+              ]
+            },
+            "warnings": [
+              "IMMATERIAL_RECONCILIATION_DIFFERENCE"
+            ],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "THYAO",
+      "report_id": "1512543",
+      "scope": "consolidated",
+      "period_end": "2025-09-30",
+      "published_at": "2025-11-07T08:02:36+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1512543",
+      "unit_multiplier": 1000000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "THYAO",
+          "report_id": "1512543",
+          "scope": "consolidated",
+          "period_end": "2025-09-30",
+          "published_at": "2025-11-07T08:02:36+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1512543",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c998ee9d5019a5cb0454e5933",
+          "pdf_path": "outputs/financial_notes/THYAO/1512543/financial_report.pdf",
+          "sha256": "756f3b9ca13828fa9e5e2c7b7a388f81ebdafdde43062ccceaee763e4bad04fe",
+          "parent_path": "outputs/financial_notes/THYAO/1512543/notice.html",
+          "parent_sha256": "80c141d3491b00e12075d6a155be577aed60beca4b8acbfd02b61eaef134ce84",
+          "pages_path": "outputs/financial_notes/THYAO/1512543/pages.json",
+          "pages_sha256": "8ade672527024eff0e19ad74e6d7af818cba95d2850806c7a97cc9c9c4d890bb"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1512543",
+          "page": 12,
+          "method": "monthly_average"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1512543",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "67762",
+            "prior": "52497",
+            "proof": {
+              "page": 39,
+              "label": "amortisman ve itfa payi",
+              "current": "67762",
+              "prior": "52497",
+              "current_column": 0,
+              "prior_column": 2,
+              "pair_checks": [
+                {
+                  "reported": "67762",
+                  "corroborating": "67762",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "52497",
+                  "corroborating": "52497",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "EREGL",
+      "report_id": "1557665",
+      "scope": "consolidated",
+      "period_end": "2025-12-31",
+      "published_at": "2026-02-17T18:18:33+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1557665",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "EREGL",
+          "report_id": "1557665",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-17T18:18:33+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1557665",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c1019c6b10f3eb6f93",
+          "pdf_path": "outputs/financial_notes/EREGL/1557665/financial_report.pdf",
+          "sha256": "4121290f9a0921dc270de46c223fc4ff9bf84ce4a619ebd20239a23a46ee0aef",
+          "parent_path": "outputs/financial_notes/EREGL/1557665/notice.html",
+          "parent_sha256": "2f2af26fc1e0ebce95470500de4bc6cdf8758046f13713b342990f2676213530",
+          "pages_path": "outputs/financial_notes/EREGL/1557665/pages.json",
+          "pages_sha256": "9887530796265b989fa055ec0b0651999e03d6b010aba5288716d84e50853c8d"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1557665",
+          "page": 18,
+          "method": "period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1557665",
+          "page": 42,
+          "method": "functional_to_presentation_separate_fx",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "55189748",
+                "closing": "115326954",
+                "fx": "11781289",
+                "inflation": "0",
+                "operating": "65055563",
+                "investing": "-17286937",
+                "financing": "587291"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "24050259",
+                "closing": "55189748",
+                "fx": "6512678",
+                "inflation": "0",
+                "operating": "31257701",
+                "investing": "-35007825",
+                "financing": "28376935"
+              },
+              "residual": "0"
+            }
+          ]
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1557665",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "11295623",
+            "prior": "8837234",
+            "proof": {
+              "label": "sum_of_expense_and_rou_rows",
+              "components": [
+                {
+                  "page": 78,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "10143868",
+                  "prior": "7848474",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 78,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "154127",
+                  "prior": "61521",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 79,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "364715",
+                  "prior": "281084",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 79,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "18337",
+                  "prior": "4620",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 79,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "355693",
+                  "prior": "424390",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 79,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "180479",
+                  "prior": "145809",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 79,
+                  "label": "amortisman ve itfa giderleri",
+                  "current": "78404",
+                  "prior": "63274",
+                  "current_column": 0,
+                  "prior_column": 1
+                },
+                {
+                  "page": 81,
+                  "label": "kullanim hakki varliklari itfa payi",
+                  "current": "0",
+                  "prior": "8062",
+                  "current_column": 0,
+                  "prior_column": 1
+                }
+              ],
+              "current": "11295623",
+              "prior": "8837234"
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "TAVHL",
+      "report_id": "1558025",
+      "scope": "consolidated",
+      "period_end": "2025-12-31",
+      "published_at": "2026-02-18T00:05:00+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1558025",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "TAVHL",
+          "report_id": "1558025",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-18T00:05:00+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1558025",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c4019c6d62f51e1cda",
+          "pdf_path": "outputs/financial_notes/TAVHL/1558025/financial_report.pdf",
+          "sha256": "9b6adbfa49e11c16285631591103ba669e1f6539a5b4f4e44c5795d944889482",
+          "parent_path": "outputs/financial_notes/TAVHL/1558025/notice.html",
+          "parent_sha256": "5c56e989978987848e6b31f624ab23cb595af289029485a8df9a14dc3e47b8d2",
+          "pages_path": "outputs/financial_notes/TAVHL/1558025/pages.json",
+          "pages_sha256": "3a438d71ee8175c5a3d1a28c3e13d7400268523e14fca040d92acbd9e9986da6"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1558025",
+          "page": 33,
+          "method": "period_average"
+        }
+      ],
+      "depreciation_method": ""
+    },
+    {
+      "company_code": "ENKAI",
+      "report_id": "1566104",
+      "scope": "consolidated",
+      "period_end": "2025-12-31",
+      "published_at": "2026-03-04T21:45:34+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1566104",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "ENKAI",
+          "report_id": "1566104",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-03-04T21:45:34+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1566104",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d9c81f589019cb99e695c19c2",
+          "pdf_path": "outputs/financial_notes/ENKAI/1566104/financial_report.pdf",
+          "sha256": "3c5166724d2b3d75211d227690e5c363ae5e3b4a4d0b548094271ae1b36f63a7",
+          "parent_path": "outputs/financial_notes/ENKAI/1566104/notice.html",
+          "parent_sha256": "3794656e0c31f0bfe55a4ce48c2a0a25320b74853ab0b5ac8de36ff9c227b177",
+          "pages_path": "outputs/financial_notes/ENKAI/1566104/pages.json",
+          "pages_sha256": "0f82216ab191c57dd337fc6fcfd63c7351586aab9b442fe7d8707112530ebafd"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1566104",
+          "page": 18,
+          "method": "transaction_or_period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1566104",
+          "page": 42,
+          "method": "functional_currency_then_reported_try",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "42313812",
+                "closing": "53557829",
+                "fx": "18674169",
+                "inflation": "-10180445",
+                "operating": "26597340",
+                "investing": "-5997942",
+                "financing": "-17849105"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "36211526",
+                "closing": "42313812",
+                "fx": "11267915",
+                "inflation": "-4275745",
+                "operating": "15613906",
+                "investing": "-6392487",
+                "financing": "-10111303"
+              },
+              "residual": "0"
+            }
+          ]
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1566104",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "5463774",
+            "prior": "4222680",
+            "proof": {
+              "page": 70,
+              "label": "reconciled_expense_note_total",
+              "current": "5463774",
+              "prior": "4222680"
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "PGSUS",
+      "report_id": "1566087",
+      "scope": "consolidated",
+      "period_end": "2025-12-31",
+      "published_at": "2026-03-04T21:07:23+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1566087",
+      "unit_multiplier": 1,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "PGSUS",
+          "report_id": "1566087",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-03-04T21:07:23+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1566087",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c81f417019cb9f95dc16988",
+          "pdf_path": "outputs/financial_notes/PGSUS/1566087/financial_report.pdf",
+          "sha256": "cd2568fa0c8da1fa1a53fd9f2c2d008dd1fd70c40d75adf71299c4ced69eea96",
+          "parent_path": "outputs/financial_notes/PGSUS/1566087/notice.html",
+          "parent_sha256": "5ea1d4e6ecde12e758bf11fb84c79ef75738e3c8b235d3d96e6bcf87f334c5b6",
+          "pages_path": "outputs/financial_notes/PGSUS/1566087/pages.json",
+          "pages_sha256": "e7353cd794f0bf263acd5ed454a9e91cbd97647afb3438df9832c4a1d8b9e980"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1566087",
+          "page": 16,
+          "method": "transaction_date"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1566087",
+          "page": 17,
+          "method": "transaction_date",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "46258554416",
+                "closing": "54845602666",
+                "fx": "7188166992",
+                "inflation": "0",
+                "operating": "34541652028",
+                "investing": "-15621447371",
+                "financing": "-17521323399"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "16078358927",
+                "closing": "46258554416",
+                "fx": "5290727194",
+                "inflation": "0",
+                "operating": "29039975584",
+                "investing": "6698055939",
+                "financing": "-10848563228"
+              },
+              "residual": "0"
+            }
+          ]
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "THYAO",
+      "report_id": "1565996",
+      "scope": "consolidated",
+      "period_end": "2025-12-31",
+      "published_at": "2026-03-04T18:55:17+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1565996",
+      "unit_multiplier": 1000000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "THYAO",
+          "report_id": "1565996",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-03-04T18:55:17+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1565996",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c81f417019cb93c188c6a4e",
+          "pdf_path": "outputs/financial_notes/THYAO/1565996/financial_report.pdf",
+          "sha256": "77316dd8252d0ed3e0cf10be946787c42ab9ff12d9e741c52275f27f0017d49d",
+          "parent_path": "outputs/financial_notes/THYAO/1565996/notice.html",
+          "parent_sha256": "ae52cf1f5dd5eb3e2683afc00499814492fcaa979f61cc40194008bf4b6bf752",
+          "pages_path": "outputs/financial_notes/THYAO/1565996/pages.json",
+          "pages_sha256": "22c1bdc81aba9c663ba1b2ca2ade20099ec1287e9f5d929acaa992970f5dc0dd"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1565996",
+          "page": 18,
+          "method": "monthly_average"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1565996",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "94682",
+            "prior": "72306",
+            "proof": {
+              "page": 68,
+              "label": "amortisman ve itfa payi",
+              "current": "94682",
+              "prior": "72306",
+              "current_column": 0,
+              "prior_column": 1,
+              "pair_checks": [
+                {
+                  "reported": "94682",
+                  "corroborating": "94682",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "72306",
+                  "corroborating": "72306",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "ENKAI",
+      "report_id": "1603543",
+      "scope": "consolidated",
+      "period_end": "2026-03-31",
+      "published_at": "2026-05-08T18:12:50+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1603543",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "ENKAI",
+          "report_id": "1603543",
+          "scope": "consolidated",
+          "period_end": "2026-03-31",
+          "published_at": "2026-05-08T18:12:50+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1603543",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9d7b22d2019e074f1c2d203c",
+          "pdf_path": "outputs/financial_notes/ENKAI/1603543/financial_report.pdf",
+          "sha256": "c8983e46a3e72f757d596dc7d6bc9ab594cdd5bfb9fc371b4113005871b70404",
+          "parent_path": "outputs/financial_notes/ENKAI/1603543/notice.html",
+          "parent_sha256": "d6e35eda0ce9f1d7361df22bdbfeb9a7f7cf558aa12cedfa4f102d8b991baef4",
+          "pages_path": "outputs/financial_notes/ENKAI/1603543/pages.json",
+          "pages_sha256": "cd0a480e72608ffee460d6414377f4ae5fd4dabfebfb146ffe2608179752b30f"
+        },
+        {
+          "company_code": "ENKAI",
+          "report_id": "1566104",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-03-04T21:45:34+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1566104",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d9c81f589019cb99e695c19c2",
+          "pdf_path": "outputs/financial_notes/ENKAI/1566104/financial_report.pdf",
+          "sha256": "3c5166724d2b3d75211d227690e5c363ae5e3b4a4d0b548094271ae1b36f63a7",
+          "parent_path": "outputs/financial_notes/ENKAI/1566104/notice.html",
+          "parent_sha256": "3794656e0c31f0bfe55a4ce48c2a0a25320b74853ab0b5ac8de36ff9c227b177",
+          "pages_path": "outputs/financial_notes/ENKAI/1566104/pages.json",
+          "pages_sha256": "0f82216ab191c57dd337fc6fcfd63c7351586aab9b442fe7d8707112530ebafd"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1603543",
+          "page": 10,
+          "method": "transaction_or_period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1566104",
+          "page": 42,
+          "method": "functional_currency_then_reported_try",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "53557829",
+                "closing": "47131756",
+                "fx": "3912574",
+                "inflation": "-2134059",
+                "operating": "2115798",
+                "investing": "-3193883",
+                "financing": "-7126503"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "42313812",
+                "closing": "41483556",
+                "fx": "5137855",
+                "inflation": "-1057067",
+                "operating": "2731908",
+                "investing": "-6700223",
+                "financing": "-942729"
+              },
+              "residual": "0"
+            }
+          ],
+          "continuity": {
+            "annual_period_end": "2025-12-31",
+            "pages": [
+              17
+            ]
+          }
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "EREGL",
+      "report_id": "1598405",
+      "scope": "consolidated",
+      "period_end": "2026-03-31",
+      "published_at": "2026-04-28T20:12:13+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1598405",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "EREGL",
+          "report_id": "1598405",
+          "scope": "consolidated",
+          "period_end": "2026-03-31",
+          "published_at": "2026-04-28T20:12:13+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1598405",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d9d7b24c9019dd3c055282c47",
+          "pdf_path": "outputs/financial_notes/EREGL/1598405/financial_report.pdf",
+          "sha256": "836f2d201d4b540fe6c08b0f51e8b3176b39fddc45d207468bc33f90d8758ff5",
+          "parent_path": "outputs/financial_notes/EREGL/1598405/notice.html",
+          "parent_sha256": "7d1c5d337a3bb6f023e202a2dc7cf75bbc89022397b6386f8405e534a3c5971d",
+          "pages_path": "outputs/financial_notes/EREGL/1598405/pages.json",
+          "pages_sha256": "548119fc3aef8a016122edfc9b45b67ad6eff10419957cc88a3693a9ae5bdee8"
+        },
+        {
+          "company_code": "EREGL",
+          "report_id": "1557665",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-17T18:18:33+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1557665",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c1019c6b10f3eb6f93",
+          "pdf_path": "outputs/financial_notes/EREGL/1557665/financial_report.pdf",
+          "sha256": "4121290f9a0921dc270de46c223fc4ff9bf84ce4a619ebd20239a23a46ee0aef",
+          "parent_path": "outputs/financial_notes/EREGL/1557665/notice.html",
+          "parent_sha256": "2f2af26fc1e0ebce95470500de4bc6cdf8758046f13713b342990f2676213530",
+          "pages_path": "outputs/financial_notes/EREGL/1557665/pages.json",
+          "pages_sha256": "9887530796265b989fa055ec0b0651999e03d6b010aba5288716d84e50853c8d"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1598405",
+          "page": 13,
+          "method": "period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1557665",
+          "page": 42,
+          "method": "functional_to_presentation_separate_fx",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "115326954",
+                "closing": "123727666",
+                "fx": "4034120",
+                "inflation": "0",
+                "operating": "18061920",
+                "investing": "-3268498",
+                "financing": "-10426830"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "55189748",
+                "closing": "70159673",
+                "fx": "3380690",
+                "inflation": "0",
+                "operating": "19077458",
+                "investing": "-5101285",
+                "financing": "-2386938"
+              },
+              "residual": "0"
+            }
+          ],
+          "continuity": {
+            "annual_period_end": "2025-12-31",
+            "pages": [
+              17
+            ]
+          }
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "PGSUS",
+      "report_id": "1605480",
+      "scope": "consolidated",
+      "period_end": "2026-03-31",
+      "published_at": "2026-05-11T19:26:26+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1605480",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "PGSUS",
+          "report_id": "1605480",
+          "scope": "consolidated",
+          "period_end": "2026-03-31",
+          "published_at": "2026-05-11T19:26:26+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1605480",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d9d7b24c9019e17cc353b6f18",
+          "pdf_path": "outputs/financial_notes/PGSUS/1605480/financial_report.pdf",
+          "sha256": "8ef36057f97125b28d2eac8f9cf7ebe17fdc3b95ce171d46fd56930b1607e508",
+          "parent_path": "outputs/financial_notes/PGSUS/1605480/notice.html",
+          "parent_sha256": "128697e0b8d3d58bb9b4e6292ac3ecd17f5d898e3c13776f7fbaa5ec8318f08c",
+          "pages_path": "outputs/financial_notes/PGSUS/1605480/pages.json",
+          "pages_sha256": "f9d4d515f27a9dacf0a78cdf07315ad0885b51c16a3a99fdc4574762fdbf6350"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1605480",
+          "page": 10,
+          "method": "transaction_date"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1605480",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "5676788",
+            "prior": "3699991",
+            "proof": {
+              "page": 27,
+              "label": "amortisman ve itfa payi giderleri",
+              "current": "5676788",
+              "prior": "3699991",
+              "current_column": 0,
+              "prior_column": 1,
+              "pair_checks": [
+                {
+                  "reported": "5676788",
+                  "corroborating": "5676788",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "3699991",
+                  "corroborating": "3699991",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "TAVHL",
+      "report_id": "1597739",
+      "scope": "consolidated",
+      "period_end": "2026-03-31",
+      "published_at": "2026-04-27T18:21:16+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1597739",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "TAVHL",
+          "report_id": "1597739",
+          "scope": "consolidated",
+          "period_end": "2026-03-31",
+          "published_at": "2026-04-27T18:21:16+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1597739",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9d7b22d3019dcf7ff0e552e5",
+          "pdf_path": "outputs/financial_notes/TAVHL/1597739/financial_report.pdf",
+          "sha256": "16f6ddfa114e49addad24099b86b165f1e6c634a464f833f5c4da4c1c5dffda2",
+          "parent_path": "outputs/financial_notes/TAVHL/1597739/notice.html",
+          "parent_sha256": "651ce994b248450ea88c818ce0ee80ac778db6fab34aec33f11d72df922fc0e7",
+          "pages_path": "outputs/financial_notes/TAVHL/1597739/pages.json",
+          "pages_sha256": "a936cb42f6875b8a20905224b3746efcf2b754769d1cc86962637c1790281eaa"
+        },
+        {
+          "company_code": "TAVHL",
+          "report_id": "1558025",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-18T00:05:00+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1558025",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c4019c6d62f51e1cda",
+          "pdf_path": "outputs/financial_notes/TAVHL/1558025/financial_report.pdf",
+          "sha256": "9b6adbfa49e11c16285631591103ba669e1f6539a5b4f4e44c5795d944889482",
+          "parent_path": "outputs/financial_notes/TAVHL/1558025/notice.html",
+          "parent_sha256": "5c56e989978987848e6b31f624ab23cb595af289029485a8df9a14dc3e47b8d2",
+          "pages_path": "outputs/financial_notes/TAVHL/1558025/pages.json",
+          "pages_sha256": "3a438d71ee8175c5a3d1a28c3e13d7400268523e14fca040d92acbd9e9986da6"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1558025",
+          "page": 33,
+          "method": "period_average"
+        }
+      ],
+      "depreciation_method": ""
+    },
+    {
+      "company_code": "THYAO",
+      "report_id": "1598897",
+      "scope": "consolidated",
+      "period_end": "2026-03-31",
+      "published_at": "2026-04-29T18:20:52+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1598897",
+      "unit_multiplier": 1000000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "THYAO",
+          "report_id": "1598897",
+          "scope": "consolidated",
+          "period_end": "2026-03-31",
+          "published_at": "2026-04-29T18:20:52+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1598897",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9d7b22d2019dd95da3496317",
+          "pdf_path": "outputs/financial_notes/THYAO/1598897/financial_report.pdf",
+          "sha256": "7dfdee666408dba7656782082519f0993364b91a6b0fbafe460e664741fc6811",
+          "parent_path": "outputs/financial_notes/THYAO/1598897/notice.html",
+          "parent_sha256": "5f5cebe6e0f2fe7397f001f237649c5794e6b3832bf6374e331f3543d073a6be",
+          "pages_path": "outputs/financial_notes/THYAO/1598897/pages.json",
+          "pages_sha256": "d6911e0e64b669c248854f3ed758d4835a691c991de46671a6aa2eb1fc7a1099"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1598897",
+          "page": 11,
+          "method": "monthly_average"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1598897",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "28358",
+            "prior": "20413",
+            "proof": {
+              "page": 40,
+              "label": "amortisman ve itfa payi",
+              "current": "28358",
+              "prior": "20413",
+              "current_column": 0,
+              "prior_column": 1,
+              "pair_checks": [
+                {
+                  "reported": "28358",
+                  "corroborating": "28358",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "20413",
+                  "corroborating": "20413",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "ENKAI",
+      "report_id": "1650586",
+      "scope": "consolidated",
+      "period_end": "2026-06-30",
+      "published_at": "2026-08-14T19:22:25+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1650586",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "ENKAI",
+          "report_id": "1650586",
+          "scope": "consolidated",
+          "period_end": "2026-06-30",
+          "published_at": "2026-08-14T19:22:25+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1650586",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9f52dc3f01a000cd57cd1acb",
+          "pdf_path": "outputs/financial_notes/ENKAI/1650586/financial_report.pdf",
+          "sha256": "8fd8b8c1c785343a23345008a9be7a6354c1ad5d1c374e4f1c980fa0c613c337",
+          "parent_path": "outputs/financial_notes/ENKAI/1650586/notice.html",
+          "parent_sha256": "1494cb5aed5efddb42d0d32c5e15540a53ad8f2fae8261f88ff696158a2680a6",
+          "pages_path": "outputs/financial_notes/ENKAI/1650586/pages.json",
+          "pages_sha256": "acb541fe412435522fecee50b521a612c16b543aff115a60f7a7cc6a1091ec9a"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1650586",
+          "page": 11,
+          "method": "transaction_or_period_average"
+        }
+      ],
+      "depreciation_method": ""
+    },
+    {
+      "company_code": "EREGL",
+      "report_id": "1644583",
+      "scope": "consolidated",
+      "period_end": "2026-06-30",
+      "published_at": "2026-08-06T18:16:23+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1644583",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "EREGL",
+          "report_id": "1644583",
+          "scope": "consolidated",
+          "period_end": "2026-06-30",
+          "published_at": "2026-08-06T18:16:23+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1644583",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9f52dc3f019fd63300073447",
+          "pdf_path": "outputs/financial_notes/EREGL/1644583/financial_report.pdf",
+          "sha256": "af82799536b6c974c62c6b8e9942686686764d0d493f05bad9862fdebdf262fb",
+          "parent_path": "outputs/financial_notes/EREGL/1644583/notice.html",
+          "parent_sha256": "430307b193690fda82c080d6bbd6c6acd44873eb742fe385314cec7b30a1d033",
+          "pages_path": "outputs/financial_notes/EREGL/1644583/pages.json",
+          "pages_sha256": "6d02546b28ad1f68b3cb22b5fa393c95b76f6aabe6edcfdca50926f17ad7aabe"
+        },
+        {
+          "company_code": "EREGL",
+          "report_id": "1557665",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-17T18:18:33+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1557665",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c1019c6b10f3eb6f93",
+          "pdf_path": "outputs/financial_notes/EREGL/1557665/financial_report.pdf",
+          "sha256": "4121290f9a0921dc270de46c223fc4ff9bf84ce4a619ebd20239a23a46ee0aef",
+          "parent_path": "outputs/financial_notes/EREGL/1557665/notice.html",
+          "parent_sha256": "2f2af26fc1e0ebce95470500de4bc6cdf8758046f13713b342990f2676213530",
+          "pages_path": "outputs/financial_notes/EREGL/1557665/pages.json",
+          "pages_sha256": "9887530796265b989fa055ec0b0651999e03d6b010aba5288716d84e50853c8d"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1644583",
+          "page": 14,
+          "method": "period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1557665",
+          "page": 42,
+          "method": "functional_to_presentation_separate_fx",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "115326954",
+                "closing": "121081401",
+                "fx": "8701627",
+                "inflation": "0",
+                "operating": "21285028",
+                "investing": "-5331170",
+                "financing": "-18901038"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "55189748",
+                "closing": "83811776",
+                "fx": "6302567",
+                "inflation": "0",
+                "operating": "34035787",
+                "investing": "-7234055",
+                "financing": "-4482271"
+              },
+              "residual": "0"
+            }
+          ],
+          "continuity": {
+            "annual_period_end": "2025-12-31",
+            "pages": [
+              18
+            ]
+          }
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "PGSUS",
+      "report_id": "1648790",
+      "scope": "consolidated",
+      "period_end": "2026-06-30",
+      "published_at": "2026-08-12T18:33:28+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1648790",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "PGSUS",
+          "report_id": "1648790",
+          "scope": "consolidated",
+          "period_end": "2026-06-30",
+          "published_at": "2026-08-12T18:33:28+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1648790",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d9f52dddd019ff6357f2e7411",
+          "pdf_path": "outputs/financial_notes/PGSUS/1648790/financial_report.pdf",
+          "sha256": "e99593ba4e312da8b5ef349baf797de8cc7f2b9a5523ab51eb6e10f9cea8af34",
+          "parent_path": "outputs/financial_notes/PGSUS/1648790/notice.html",
+          "parent_sha256": "d25410466eb3921fc72002bf188a76a9533f50c6fd553039c56205051a4c0e4b",
+          "pages_path": "outputs/financial_notes/PGSUS/1648790/pages.json",
+          "pages_sha256": "4c7a13007b032e5e7362b633093da8b8afd0f997280649e7e9f1b6f2151cf7a6"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1648790",
+          "page": 12,
+          "method": "transaction_date"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1648790",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "11683038",
+            "prior": "8118539",
+            "proof": {
+              "page": 28,
+              "label": "amortisman ve itfa payi giderleri",
+              "current": "11683038",
+              "prior": "8118539",
+              "current_column": 0,
+              "prior_column": 1,
+              "pair_checks": [
+                {
+                  "reported": "11683038",
+                  "corroborating": "11683038",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "8118539",
+                  "corroborating": "8118539",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "TAVHL",
+      "report_id": "1637970",
+      "scope": "consolidated",
+      "period_end": "2026-06-30",
+      "published_at": "2026-07-28T19:04:54+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1637970",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "TAVHL",
+          "report_id": "1637970",
+          "scope": "consolidated",
+          "period_end": "2026-06-30",
+          "published_at": "2026-07-28T19:04:54+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1637970",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9f52dc3f019fa974f58a2541",
+          "pdf_path": "outputs/financial_notes/TAVHL/1637970/financial_report.pdf",
+          "sha256": "0bcb70fb479ee0218b318361557d4b0aff303be6cfc497fd808dcc20240c49c7",
+          "parent_path": "outputs/financial_notes/TAVHL/1637970/notice.html",
+          "parent_sha256": "cd87700dccabef3091c651465af2d8717f3891d217893022162f38c01bcb33c6",
+          "pages_path": "outputs/financial_notes/TAVHL/1637970/pages.json",
+          "pages_sha256": "3501f32e382be829d60a6c56e25c587b009728f7b72dcda22f476cb30befa30e"
+        },
+        {
+          "company_code": "TAVHL",
+          "report_id": "1558025",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-18T00:05:00+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1558025",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c4019c6d62f51e1cda",
+          "pdf_path": "outputs/financial_notes/TAVHL/1558025/financial_report.pdf",
+          "sha256": "9b6adbfa49e11c16285631591103ba669e1f6539a5b4f4e44c5795d944889482",
+          "parent_path": "outputs/financial_notes/TAVHL/1558025/notice.html",
+          "parent_sha256": "5c56e989978987848e6b31f624ab23cb595af289029485a8df9a14dc3e47b8d2",
+          "pages_path": "outputs/financial_notes/TAVHL/1558025/pages.json",
+          "pages_sha256": "3a438d71ee8175c5a3d1a28c3e13d7400268523e14fca040d92acbd9e9986da6"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1558025",
+          "page": 33,
+          "method": "period_average"
+        }
+      ],
+      "depreciation_method": ""
+    },
+    {
+      "company_code": "THYAO",
+      "report_id": "1643238",
+      "scope": "consolidated",
+      "period_end": "2026-06-30",
+      "published_at": "2026-08-05T08:00:21+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1643238",
+      "unit_multiplier": 1000000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "THYAO",
+          "report_id": "1643238",
+          "scope": "consolidated",
+          "period_end": "2026-06-30",
+          "published_at": "2026-08-05T08:00:21+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1643238",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328d9f52dddd019fcda866075c33",
+          "pdf_path": "outputs/financial_notes/THYAO/1643238/financial_report.pdf",
+          "sha256": "03d28c05ec4afeef1b1818a4b0fb9cca51b768658925fbb51daaa4b99160f5ab",
+          "parent_path": "outputs/financial_notes/THYAO/1643238/notice.html",
+          "parent_sha256": "8b6e3688a1c44d873b8aafde2152e0af298afead7577179c623b17f3710ffd79",
+          "pages_path": "outputs/financial_notes/THYAO/1643238/pages.json",
+          "pages_sha256": "e4eb7bddf8d54a392a2ca332130553a2a2167cf805d54dc093f36a59e8d2d812"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1643238",
+          "page": 13,
+          "method": "monthly_average"
+        },
+        {
+          "kind": "depreciation_expense",
+          "report_id": "1643238",
+          "reconciliation": {
+            "method": "same_filing_expense_reconciliation",
+            "current": "58665",
+            "prior": "42953",
+            "proof": {
+              "page": 44,
+              "label": "amortisman ve itfa payi",
+              "current": "58665",
+              "prior": "42953",
+              "current_column": 0,
+              "prior_column": 2,
+              "pair_checks": [
+                {
+                  "reported": "58665",
+                  "corroborating": "58665",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                },
+                {
+                  "reported": "42953",
+                  "corroborating": "42953",
+                  "difference_try": "0",
+                  "relative_difference": "0",
+                  "unit_multiplier": 1000000,
+                  "status": "EXACT"
+                }
+              ]
+            },
+            "warnings": [],
+            "materiality_policy_version": "1.0.0",
+            "materiality_policy_sha256": "15cf619b9cf00ac7bffc57dd10e20b99d9d061f011364f89981a31661f640f04"
+          }
+        }
+      ],
+      "depreciation_method": "same_filing_expense_reconciliation"
+    },
+    {
+      "company_code": "EREGL",
+      "report_id": "1686049",
+      "scope": "consolidated",
+      "period_end": "2026-09-30",
+      "published_at": "2026-10-22T19:01:11+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1686049",
+      "unit_multiplier": 1000,
+      "functional_currency": "USD",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM",
+        "CFO_TTM",
+        "D_AND_A_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "EREGL",
+          "report_id": "1686049",
+          "scope": "consolidated",
+          "period_end": "2026-09-30",
+          "published_at": "2026-10-22T19:01:11+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1686049",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328ca0b8418601a15ed7ccaa197d",
+          "pdf_path": "outputs/financial_notes/EREGL/1686049/financial_report.pdf",
+          "sha256": "84e419d6a90f9b9703b3e50fa4abc20a31029f37381efa334fd01cdc10b230f2",
+          "parent_path": "outputs/financial_notes/EREGL/1686049/notice.html",
+          "parent_sha256": "b467635c3ee69501d173ab2f898bb2d28b1ab987817ca291147357014cb55dc2",
+          "pages_path": "outputs/financial_notes/EREGL/1686049/pages.json",
+          "pages_sha256": "76991a967781dfed3624289d8722a3512b191cbc8ebf4d0f1091d7745f3a687f"
+        },
+        {
+          "company_code": "EREGL",
+          "report_id": "1557665",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-17T18:18:33+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1557665",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c1019c6b10f3eb6f93",
+          "pdf_path": "outputs/financial_notes/EREGL/1557665/financial_report.pdf",
+          "sha256": "4121290f9a0921dc270de46c223fc4ff9bf84ce4a619ebd20239a23a46ee0aef",
+          "parent_path": "outputs/financial_notes/EREGL/1557665/notice.html",
+          "parent_sha256": "2f2af26fc1e0ebce95470500de4bc6cdf8758046f13713b342990f2676213530",
+          "pages_path": "outputs/financial_notes/EREGL/1557665/pages.json",
+          "pages_sha256": "9887530796265b989fa055ec0b0651999e03d6b010aba5288716d84e50853c8d"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1686049",
+          "page": 13,
+          "method": "period_average"
+        },
+        {
+          "kind": "cash_flow",
+          "report_id": "1557665",
+          "page": 42,
+          "method": "functional_to_presentation_separate_fx",
+          "cash_bridge": [
+            {
+              "column": "value",
+              "inputs": {
+                "opening": "115326954",
+                "closing": "111868045",
+                "fx": "13703009",
+                "inflation": "0",
+                "operating": "23476364",
+                "investing": "-13533858",
+                "financing": "-27104424"
+              },
+              "residual": "0"
+            },
+            {
+              "column": "comparative_value",
+              "inputs": {
+                "opening": "55189748",
+                "closing": "97569168",
+                "fx": "9214677",
+                "inflation": "0",
+                "operating": "47211505",
+                "investing": "-11030850",
+                "financing": "-3015912"
+              },
+              "residual": "0"
+            }
+          ],
+          "continuity": {
+            "annual_period_end": "2025-12-31",
+            "pages": [
+              18
+            ]
+          }
+        }
+      ],
+      "depreciation_method": "whole_cash_statement_translation"
+    },
+    {
+      "company_code": "TAVHL",
+      "report_id": "1685312",
+      "scope": "consolidated",
+      "period_end": "2026-09-30",
+      "published_at": "2026-10-21T18:15:36+03:00",
+      "currency": "TRY",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1685312",
+      "unit_multiplier": 1000,
+      "functional_currency": "EUR",
+      "regime": "translated_historical",
+      "allowed_metrics": [
+        "REVENUE_TTM",
+        "NET_INCOME_TTM",
+        "OPERATING_PROFIT_TTM"
+      ],
+      "documents": [
+        {
+          "company_code": "TAVHL",
+          "report_id": "1685312",
+          "scope": "consolidated",
+          "period_end": "2026-09-30",
+          "published_at": "2026-10-21T18:15:36+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1685312",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328da0b8438601a15e8d0d894645",
+          "pdf_path": "outputs/financial_notes/TAVHL/1685312/financial_report.pdf",
+          "sha256": "cadc2a69831b9973d620174467bc218cdaa6e17f434acaa24a4e7e5f20cd3094",
+          "parent_path": "outputs/financial_notes/TAVHL/1685312/notice.html",
+          "parent_sha256": "2937ab05598cae7b24cc666ae6b869c7e88670b9fdbc9d3b48b33f5f2735b44c",
+          "pages_path": "outputs/financial_notes/TAVHL/1685312/pages.json",
+          "pages_sha256": "bf47f112ed664c157b058ffa4344c76f011250a30b908e5c61d043cc9f876730"
+        },
+        {
+          "company_code": "TAVHL",
+          "report_id": "1558025",
+          "scope": "consolidated",
+          "period_end": "2025-12-31",
+          "published_at": "2026-02-18T00:05:00+03:00",
+          "parent_url": "https://www.kap.org.tr/tr/Bildirim/1558025",
+          "source_url": "https://www.kap.org.tr/tr/api/file/download/4028328c9c4c12c4019c6d62f51e1cda",
+          "pdf_path": "outputs/financial_notes/TAVHL/1558025/financial_report.pdf",
+          "sha256": "9b6adbfa49e11c16285631591103ba669e1f6539a5b4f4e44c5795d944889482",
+          "parent_path": "outputs/financial_notes/TAVHL/1558025/notice.html",
+          "parent_sha256": "5c56e989978987848e6b31f624ab23cb595af289029485a8df9a14dc3e47b8d2",
+          "pages_path": "outputs/financial_notes/TAVHL/1558025/pages.json",
+          "pages_sha256": "3a438d71ee8175c5a3d1a28c3e13d7400268523e14fca040d92acbd9e9986da6"
+        }
+      ],
+      "policy_evidence": [
+        {
+          "kind": "income",
+          "report_id": "1558025",
+          "page": 33,
+          "method": "period_average"
+        }
+      ],
+      "depreciation_method": ""
+    }
+  ]
+}

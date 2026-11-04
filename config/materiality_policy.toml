@@ -1,0 +1,10 @@
+schema_version = 1
+version = "1.0.0"
+enabled = true
+scope = "same_filing_depreciation_crosscheck"
+# Both bounds must pass, in full TRY after presentation-unit scaling.
+absolute_limit_try = "100000"
+relative_limit = "0.00001"
+relative_denominator = "max_absolute_reported_pair"
+cash_bridge_policy = "exact"
+source_value_policy = "retain_reported_cash_flow_value"

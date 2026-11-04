@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections import Counter, defaultdict
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 import tomllib
 
@@ -38,6 +39,7 @@ def main():
     basis = {}
     engine = RawRatioEngine(extended)
     details, results_rows, decisions, monthly, reviews = [], [], [], [], {}
+    reconstruction_count=0
     component_usage = defaultdict(set)
     ratio_lookup = {}
     for offset in range(13):
@@ -60,9 +62,30 @@ def main():
                 issue = snapshot.issues.get(code)
                 flags = value.flags if value else issue.flags if issue else ()
                 checks = value.measurement_checks if value else issue.measurement_checks if issue else ()
+                if value and value.basis.startswith(('ttm_common_purchasing_power','ttm_verified_nominal','ttm_verified_translated_historical')):
+                    equations=[]
+                    for check in checks:
+                        try:proof=json.loads(check[3])
+                        except (ValueError,TypeError):continue
+                        if proof.get('metric_code')==code:equations.append(proof)
+                    if len(equations)!=1:
+                        raise ValueError('Missing or duplicate common-basis reconstruction equation')
+                    proof=equations[0]
+                    if (Decimal(proof['adjusted_fy']) != Decimal(proof['original_fy'])*Decimal(proof['factor'])
+                            or Decimal(proof['adjusted_prior_ytd']) != Decimal(proof['prior_ytd'])*Decimal(proof['prior_factor'])):
+                        raise ValueError('Stored conversion factors do not reproduce adjusted inputs')
+                    expected=(Decimal(proof['current_ytd'])+Decimal(proof['adjusted_fy'])
+                              -Decimal(proof['adjusted_prior_ytd']))
+                    if expected!=value.value or value.available_at>cut:
+                        raise ValueError('Reconstruction arithmetic or availability failed')
+                    reconstruction_count+=1
+                if code=='EBITDA_TTM' and value:
+                    if value.value != snapshot.metrics['OPERATING_PROFIT_TTM'].value+snapshot.metrics['D_AND_A_TTM'].value:
+                        raise ValueError('Derived EBITDA retained stale pre-rebasing inputs')
                 source_ids = value.source_ids if value else issue.source_ids if issue else ()
                 state = ('MISMATCH' if 'MEASUREMENT_BASIS_MISMATCH' in flags else
                          'UNVERIFIED' if 'UNVERIFIED_MEASUREMENT_BASIS' in flags else
+                         'REBASED' if 'TTM_BASIS_REBASED' in flags else
                          'VERIFIED' if 'MEASUREMENT_BASIS_VERIFIED' in flags else
                          'SINGLE_FILING' if 'SINGLE_FILING_TTM' in flags else 'NOT_AVAILABLE')
                 details.append(dict(as_of=cut.isoformat(), company_code=ticker,
@@ -70,6 +93,7 @@ def main():
                     metric_code=code, measurement_status=state,
                     status='OK' if value else issue.status.value if issue else 'MISSING_INPUT',
                     value=value.value if value else None, basis=value.basis if value else '',
+                    metric_available_at=value.available_at if value else None,
                     flags='|'.join(flags), source_ids='|'.join(source_ids),
                     component_checks_json=json.dumps(checks, ensure_ascii=False),
                     reason=issue.reason if issue else ''))
@@ -86,6 +110,7 @@ def main():
                         period_end=report.period_end, published_at=report.published_at,
                         currency=report.currency, unit_multiplier=report.unit_multiplier,
                         regime=evidence.regime, measurement_date=evidence.measurement_date,
+                        allowed_metrics='|'.join(evidence.allowed_metrics),
                         source_url=report.source_url, evidence='|'.join(evidence.source_ids), error=evidence.error)
                     if 'CROSS_RELEASE_TTM' in flags:
                         component_usage[key].add(cut.isoformat())
@@ -97,7 +122,8 @@ def main():
     write(OUTPUT/'metric_measurement_checks.csv', details)
     write(OUTPUT/'source_measurement_inventory.csv', list(reviews.values()))
     pending = [dict(row, affected_cut_count=len(component_usage[key])) for key,row in reviews.items()
-               if row['regime']=='unknown' and component_usage[key]]
+               if (row['regime']=='unknown' or row['regime']=='translated_historical'
+                   and not {'CFO_TTM','D_AND_A_TTM'}<=set(row['allowed_metrics'].split('|'))) and component_usage[key]]
     write(OUTPUT/'remaining_measurement_documents.csv', pending,
           fields=list(next(iter(reviews.values())))+['affected_cut_count'])
     write(OUTPUT/'company_scores.csv', decisions)
@@ -133,7 +159,12 @@ def main():
         source_inventory=len(reviews), reviewed_sources_in_use=sum(r['regime']!='unknown' for r in reviews.values()),
         missing_source_documents=len(pending), corrected_prior_warning_rows=len(prior_gaps),
         decision_statuses=dict(Counter(r['status'] for r in decisions)), selected=sum(r['selected'] for r in decisions),
-        weights_unchanged=weights_unchanged, purchasing_power_rescaling_performed=False,
+        weights_unchanged=weights_unchanged,
+        reconstruction_equations_verified=reconstruction_count,
+        purchasing_power_rescaling_performed=any(r['measurement_status']=='REBASED' for r in details),
+        price_index_review_sha256=hashlib.sha256((ROOT/'config/price_index_reviews.toml').read_bytes()).hexdigest(),
+        fx_measurement_review_sha256=hashlib.sha256((ROOT/'config/fx_measurement_reviews.json').read_bytes()).hexdigest(),
+        materiality_policy_sha256=hashlib.sha256((ROOT/'config/materiality_policy.toml').read_bytes()).hexdigest(),
         review_config_sha256=hashlib.sha256((ROOT/'config/report_measurement_reviews.toml').read_bytes()).hexdigest())
     (OUTPUT/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(summary))
