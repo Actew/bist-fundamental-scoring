@@ -131,6 +131,22 @@ observations = [{date="2026-06-30", index="129.99", index_token="129,99", factor
 
 [[reviews]]
 company_code="ASELS"
+report_id="1332647"
+published_at="2024-09-10T18:31:43+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c919f164a0191dc7aba063579"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1332647"
+pdf_path="outputs/financial_notes/ASELS/1332647/financial_report.pdf"
+parent_path="outputs/financial_notes/ASELS/1332647/notice.html"
+pages_path="outputs/financial_notes/ASELS/1332647/pages.json"
+sha256="bb9719b18c8f077608e2a3f7f28b173a60cb6dac0410caa8603a90c4aa73beab"
+parent_sha256="961872fe992e23096f6a175a9ade515795147566bcda4db3c612c6fb22e75cb2"
+pages_sha256="2be1459f538fad84e6a6140846b08e5041b2f01e9692eb4ba4307112c38b767d"
+index_page=13
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}, {date="2022-12-31", index="1128.45", index_token="1.128,45", factor_token="2,05529"}]
+
+[[reviews]]
+company_code="ASELS"
 report_id="1348854"
 published_at="2024-10-15T18:47:17+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328d919f184a019290cf89056b01"
@@ -387,6 +403,22 @@ observations = [{date="2026-06-30", index="4137.87", index_token="4.137,87", fac
 
 [[reviews]]
 company_code="BIMAS"
+report_id="1338185"
+published_at="2024-09-26T20:14:09+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c919f164b01922f3a7b637956"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1338185"
+pdf_path="outputs/financial_notes/BIMAS/1338185/financial_report.pdf"
+parent_path="outputs/financial_notes/BIMAS/1338185/notice.html"
+pages_path="outputs/financial_notes/BIMAS/1338185/pages.json"
+sha256="cd2e5e09aed99f66efc5c244ef831bc4819dd5707aaa56ec6a44de3b2c31cfd2"
+parent_sha256="f64ccdf556e3696962886bb79dea7f329c7fad1b87673e66d897b328f714f600"
+pages_sha256="02e6476c4a11f06c6142936a3fd6ed4fe527756ea45c1d9a982c62e300954345"
+index_page=11
+table_target="2024-06-30"
+observations = [{date="2004-12-31", index="113.86", index_token="113,86", factor_token=""}, {date="2005-12-31", index="122.65", index_token="122,65", factor_token=""}, {date="2006-12-31", index="134.49", index_token="134,49", factor_token=""}, {date="2007-12-31", index="145.77", index_token="145,77", factor_token=""}, {date="2008-12-31", index="160.44", index_token="160,44", factor_token=""}, {date="2009-12-31", index="170.91", index_token="170,91", factor_token=""}, {date="2010-12-31", index="181.85", index_token="181,85", factor_token=""}, {date="2011-12-31", index="200.85", index_token="200,85", factor_token=""}, {date="2012-12-31", index="213.23", index_token="213,23", factor_token=""}, {date="2013-12-31", index="229.01", index_token="229,01", factor_token=""}, {date="2014-12-31", index="247.72", index_token="247,72", factor_token=""}, {date="2015-12-31", index="269.54", index_token="269,54", factor_token=""}, {date="2016-12-31", index="292.54", index_token="292,54", factor_token=""}, {date="2017-12-31", index="327.41", index_token="327,41", factor_token=""}, {date="2018-12-31", index="393.88", index_token="393,88", factor_token=""}, {date="2019-12-31", index="440.50", index_token="440,50", factor_token=""}, {date="2020-12-31", index="504.81", index_token="504,81", factor_token=""}, {date="2021-12-31", index="686.95", index_token="686,95", factor_token=""}, {date="2022-12-31", index="1128.45", index_token="1.128,45", factor_token=""}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token=""}, {date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token=""}]
+
+[[reviews]]
+company_code="BIMAS"
 report_id="1356968"
 published_at="2024-11-11T22:21:32+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328d930ceaec01931c7685f465b0"
@@ -515,6 +547,22 @@ observations = [{date="2024-09-30", index="2526.16", index_token="2.526,16", fac
 
 [[reviews]]
 company_code="FROTO"
+report_id="1321752"
+published_at="2024-08-06T19:34:48+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c90effe4c019127996201139a"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1321752"
+pdf_path="outputs/financial_notes/FROTO/1321752/financial_report.pdf"
+parent_path="outputs/financial_notes/FROTO/1321752/notice.html"
+pages_path="outputs/financial_notes/FROTO/1321752/pages.json"
+sha256="2e1c02788ac11844a8da2fdce121d212711ccdecd36060cee01cc55cb7c3a52b"
+parent_sha256="1d99bbad3d17b9948defb739ae77b3107febd3ac01f533ba405992453e8a930c"
+pages_sha256="e186290affd5399dcfdf0fcd5a43e5905787da1a8a8dadac60fc87311ed0536a"
+index_page=12
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
+
+[[reviews]]
+company_code="FROTO"
 report_id="1353876"
 published_at="2024-11-05T20:41:37+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328c919f164b0192fd49b87932b8"
@@ -640,6 +688,22 @@ pages_sha256="b7d95404f50acd034936065686d996219ed166b8991b2e6cadc0aed19aa5a219"
 index_page=12
 table_target="2026-06-30"
 observations = [{date="2026-06-30", index="129.99", index_token="129,99", factor_token="1,00000"}, {date="2025-12-31", index="110.39", index_token="110,39", factor_token="1,17758"}, {date="2025-06-30", index="98.40", index_token="98,40", factor_token="1,32109"}]
+
+[[reviews]]
+company_code="GUBRF"
+report_id="1337868"
+published_at="2024-09-25T22:09:15+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c919f164b01922a7180de239d"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1337868"
+pdf_path="outputs/financial_notes/GUBRF/1337868/financial_report.pdf"
+parent_path="outputs/financial_notes/GUBRF/1337868/notice.html"
+pages_path="outputs/financial_notes/GUBRF/1337868/pages.json"
+sha256="f6b724ae085ba6a21c4b21b9169129066598dd9db557ebea2077e031423cb629"
+parent_sha256="5639c2857b17b9a9bbc85fd8bde10c5c3ef95be995b727c141743c53ca869625"
+pages_sha256="9ca70545c536b4688d72ab4a0173b95fc2f1402b50ce6e574d5319b9f7dac3a7"
+index_page=15
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
 
 [[reviews]]
 company_code="GUBRF"
@@ -803,6 +867,22 @@ observations = [{date="2025-12-31", index="3513.87", index_token="3.513,87", fac
 
 [[reviews]]
 company_code="KOZAL"
+report_id="1336616"
+published_at="2024-09-20T19:51:02+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328d919f184a01921035d96f7347"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1336616"
+pdf_path="outputs/financial_notes/KOZAL/1336616/financial_report.pdf"
+parent_path="outputs/financial_notes/KOZAL/1336616/notice.html"
+pages_path="outputs/financial_notes/KOZAL/1336616/pages.json"
+sha256="8895c493e9ca81326851696fe96e5bab5cd066058e19ecce7cc9d6400f27877b"
+parent_sha256="978126751e07871db0a6e07d50735e33d34d40c68e66a66da97a0d2e057d51dd"
+pages_sha256="dc095cd9f7491629415aaa1f2d071348dbad83721f2418e70fd57962f0f88d60"
+index_page=12
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24734"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
+
+[[reviews]]
+company_code="KOZAL"
 report_id="1359673"
 published_at="2024-11-21T18:11:23+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328d930ceaeb01934dec5b9d45db"
@@ -944,6 +1024,22 @@ pages_sha256="00f531177b8b6a08ca94228b10b3a826a677ea105445722eb922f3b1971124bb"
 index_page=14
 table_target="2026-06-30"
 observations = [{date="2026-06-30", index="129.99", index_token="129,99", factor_token="1,00000"}, {date="2025-12-31", index="110.39", index_token="110,39", factor_token="1,17758"}, {date="2025-06-30", index="98.40", index_token="98,40", factor_token="1,32109"}]
+
+[[reviews]]
+company_code="MGROS"
+report_id="1326522"
+published_at="2024-08-20T20:36:04+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c916b969d0191707cb8751f84"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1326522"
+pdf_path="outputs/financial_notes/MGROS/1326522/financial_report.pdf"
+parent_path="outputs/financial_notes/MGROS/1326522/notice.html"
+pages_path="outputs/financial_notes/MGROS/1326522/pages.json"
+sha256="63671e8241178062bc81acf932d2f99ea7d0a64b65ce57b9c68fad0480b19e37"
+parent_sha256="ca5aa21ca1c06a583df9319c97a58e72ba490c9ef106cb196a608a251d3bc07f"
+pages_sha256="3d9273a60dff0f4e2603fa9ce0f91d9f49db6a4d2ee02c57c21eca3f32a4111c"
+index_page=14
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
 
 [[reviews]]
 company_code="MGROS"
@@ -1139,6 +1235,22 @@ observations = [{date="2026-06-30", index="129.99", index_token="129,99", factor
 
 [[reviews]]
 company_code="SAHOL"
+report_id="1328670"
+published_at="2024-08-28T19:31:05+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c916b969d01919961cbda054d"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1328670"
+pdf_path="outputs/financial_notes/SAHOL/1328670/financial_report.pdf"
+parent_path="outputs/financial_notes/SAHOL/1328670/notice.html"
+pages_path="outputs/financial_notes/SAHOL/1328670/pages.json"
+sha256="8e0d721435bde6a4ca2b228d8d40024f2c22e8ed31003a3b6f874301e45d5e15"
+parent_sha256="fcd3f53e22af598abe9f7a76228253bb843102ce727341e4385f890168a03cb6"
+pages_sha256="a0f730bfab2323e5bf216044b8107d08448916050b3db39337c2c807742d720d"
+index_page=13
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
+
+[[reviews]]
+company_code="SAHOL"
 report_id="1354473"
 published_at="2024-11-06T18:25:11+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328c919f164b019301f66a5e586c"
@@ -1331,6 +1443,22 @@ observations = [{date="2026-06-30", index="129.99", index_token="129,99", factor
 
 [[reviews]]
 company_code="SISE"
+report_id="1329027"
+published_at="2024-08-29T19:19:27+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328d916b98a001919ebf38e7478c"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1329027"
+pdf_path="outputs/financial_notes/SISE/1329027/financial_report.pdf"
+parent_path="outputs/financial_notes/SISE/1329027/notice.html"
+pages_path="outputs/financial_notes/SISE/1329027/pages.json"
+sha256="b6ff0a8e2b84200691d9fa42ab8c047b89af317ee1f2cd163ac24b4922cc9433"
+parent_sha256="04d2a872cd60ebcfc9fd852cb7c6817c635b71246016a6017e332587e8549423"
+pages_sha256="df8c6004fe1a35b6fbd7ebfecd818c210980f657897d5be3b47cfa3928c00dfd"
+index_page=18
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
+
+[[reviews]]
+company_code="SISE"
 report_id="1396804"
 published_at="2025-02-27T19:34:03+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328c950ba8c70195480b7d8d023f"
@@ -1392,6 +1520,22 @@ pages_sha256="cd2153f880e111398a10958df7f3d8bbda165667e002d036db706a5cd6c96644"
 index_page=19
 table_target="2026-06-30"
 observations = [{date="2026-06-30", index="129.990", index_token="129,990", factor_token="1,00000"}, {date="2025-12-31", index="110.387", index_token="110,387", factor_token="1,17758"}, {date="2025-06-30", index="98.396", index_token="98,396", factor_token="1,32109"}]
+
+[[reviews]]
+company_code="TCELL"
+report_id="1333669"
+published_at="2024-09-12T19:10:27+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328d919f18490191e66d96630447"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1333669"
+pdf_path="outputs/financial_notes/TCELL/1333669/financial_report.pdf"
+parent_path="outputs/financial_notes/TCELL/1333669/notice.html"
+pages_path="outputs/financial_notes/TCELL/1333669/pages.json"
+sha256="ea451221e4bf6cc1e54603672f2964239c6f14f5aa4205ec11922ef728918bb2"
+parent_sha256="c5fdc095bcd859417dea7eea61c875800e303f334c1c9a12b943ce5c9a583abc"
+pages_sha256="fd7dd5db81b20d391cc604161dc8e0268c6fdc4481e478ee247a860f06f66c20"
+index_page=13
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
 
 [[reviews]]
 company_code="TCELL"
@@ -1536,6 +1680,22 @@ pages_sha256="980f6e02d9ef452f256f1b0cb47dce0cdb38607f6cfb9bab2ad0fcc23aa763a2"
 index_page=16
 table_target="2025-12-31"
 observations = [{date="2022-12-31", index="1128.45", index_token="1128,45", factor_token="3,11389"}, {date="2023-12-31", index="1859.38", index_token="1859,38", factor_token="1,88981"}, {date="2024-12-31", index="2684.55", index_token="2684,55", factor_token="1,30892"}, {date="2025-12-31", index="3513.87", index_token="3513,87", factor_token="1,00000"}]
+
+[[reviews]]
+company_code="TUPRS"
+report_id="1321133"
+published_at="2024-08-05T18:20:05+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328d90f000450191231061242fae"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1321133"
+pdf_path="outputs/financial_notes/TUPRS/1321133/financial_report.pdf"
+parent_path="outputs/financial_notes/TUPRS/1321133/notice.html"
+pages_path="outputs/financial_notes/TUPRS/1321133/pages.json"
+sha256="05dbb0b605bb63f97861e63fc5fedc1a69c103f158b981ff83b9e976f50e0a60"
+parent_sha256="6af0b509f796f20d27ef61c0abc5e062ffe89704b9c91b20e220d6da3824807b"
+pages_sha256="e4a0cceb7d17cd7760858c9e95aae0144080cb6836ae2b72445eaf31c10c90f2"
+index_page=11
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
 
 [[reviews]]
 company_code="TUPRS"
@@ -1747,6 +1907,22 @@ observations = [{date="2026-06-30", index="129.99", index_token="129,99", factor
 
 [[reviews]]
 company_code="ALARK"
+report_id="1338197"
+published_at="2024-09-26T21:02:01+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c919f164b01922f50cdfc5368"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1338197"
+pdf_path="outputs/financial_notes/ALARK/1338197/financial_report.pdf"
+parent_path="outputs/financial_notes/ALARK/1338197/notice.html"
+pages_path="outputs/financial_notes/ALARK/1338197/pages.json"
+sha256="186e6f903324548da73bbce338b6b566cf81938a8cf4fcb733cf7b178dfff028"
+parent_sha256="a49ab154d8798ed14c7ed568666cca7d7336b70594c09634611c9dad5dcad0cc"
+pages_sha256="6478f29dda7272b6c1f53a3dfe7bc35e057b9cb265de78287c5b3331499cc469"
+index_page=13
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
+
+[[reviews]]
+company_code="ALARK"
 report_id="1356071"
 published_at="2024-11-08T21:26:05+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328d930ceaec01930cf068f70048"
@@ -1859,6 +2035,22 @@ observations = [{date="2026-03-31", index="3866.67", index_token="3.866,67", fac
 
 [[reviews]]
 company_code="DOHOL"
+report_id="1338151"
+published_at="2024-09-26T19:19:45+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328d919f184a01922f095de44029"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1338151"
+pdf_path="outputs/financial_notes/DOHOL/1338151/financial_report.pdf"
+parent_path="outputs/financial_notes/DOHOL/1338151/notice.html"
+pages_path="outputs/financial_notes/DOHOL/1338151/pages.json"
+sha256="af260cd5df658e2487d322425fd4f3203131e9d3eea76215d041fb67b916a8a2"
+parent_sha256="586c3aa931c10bbcd9c092949d95fc02dc4454e0d574b66fc5b32ba624c3f65a"
+pages_sha256="29b9f430067f7920bc66be45083a879831cc3b01f9b13d4d8772855642dc1ffd"
+index_page=17
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24735"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
+
+[[reviews]]
+company_code="DOHOL"
 report_id="1355225"
 published_at="2024-11-07T20:08:53+03:00"
 source_url="https://www.kap.org.tr/tr/api/file/download/4028328d919f184901930796614b407f"
@@ -1936,6 +2128,22 @@ pages_sha256="4190f7edbb0628dcf21f90a058556b0d000801b3f457c40e3521b49c5847eeb8"
 index_page=15
 table_target="2026-03-31"
 observations = [{date="2026-03-31", index="3866.74", index_token="3.866,74", factor_token="1,00000"}, {date="2025-12-31", index="3513.87", index_token="3.513,87", factor_token="1,10042"}, {date="2025-03-31", index="2954.69", index_token="2.954,69", factor_token="1,30868"}]
+
+[[reviews]]
+company_code="KLGYO"
+report_id="1328330"
+published_at="2024-08-27T19:51:35+03:00"
+source_url="https://www.kap.org.tr/tr/api/file/download/4028328c916b969d019194ab4e2305c1"
+parent_url="https://www.kap.org.tr/tr/Bildirim/1328330"
+pdf_path="outputs/financial_notes/KLGYO/1328330/financial_report.pdf"
+parent_path="outputs/financial_notes/KLGYO/1328330/notice.html"
+pages_path="outputs/financial_notes/KLGYO/1328330/pages.json"
+sha256="6b787f0bb84dcd78518236efb95ddf4e76dd608014bee3645741d19658d95adf"
+parent_sha256="a2d9839590e791899221a671ee28b84d99238080a618eb1bcc9527770e881b2c"
+pages_sha256="3a84d49ef05af4e37c99e19c28e65e60bac5ee4ae6c455186cfc6c3ce1b68987"
+index_page=13
+table_target="2024-06-30"
+observations = [{date="2024-06-30", index="2319.29", index_token="2.319,29", factor_token="1,00000"}, {date="2023-12-31", index="1859.38", index_token="1.859,38", factor_token="1,24734"}, {date="2023-06-30", index="1351.59", index_token="1.351,59", factor_token="1,71597"}]
 
 [[reviews]]
 company_code="KLGYO"

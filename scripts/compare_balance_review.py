@@ -20,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--before', type=Path, default=BEFORE)
     parser.add_argument('--after', type=Path, default=AFTER)
+    parser.add_argument('--as-of', help='Compare one monthly date, YYYY-MM-DD')
     args = parser.parse_args()
     before_folder, after_folder = args.before, args.after
     changes = []
@@ -28,8 +29,12 @@ def main():
         ('company_scores.csv', ('company_code', 'as_of'), ('status', 'score', 'rank', 'selected')),
         ('ratio_score_components.csv', ('company_code', 'as_of', 'ratio_code'), ('status', 'raw_value')),
     ):
-        before = {tuple(r[k] for k in keys): r for r in read(before_folder / filename)}
-        after = {tuple(r[k] for k in keys): r for r in read(after_folder / filename)}
+        before = {tuple(r[k] for k in keys): r for r in read(before_folder / filename)
+                  if args.as_of is None or r['as_of'][:10]==args.as_of}
+        after = {tuple(r[k] for k in keys): r for r in read(after_folder / filename)
+                 if args.as_of is None or r['as_of'][:10]==args.as_of}
+        if not before or not after:
+            raise ValueError('No rows for the requested comparison date')
         if before.keys() != after.keys():
             raise ValueError('Comparison keys differ')
         counts[filename] = len(before)
@@ -45,6 +50,13 @@ def main():
         writer.writerows(changes)
     old_summary = json.loads((before_folder / 'summary.json').read_text(encoding='utf-8'))
     new_summary = json.loads((after_folder / 'summary.json').read_text(encoding='utf-8'))
+    if args.as_of:
+        for summary in (old_summary,new_summary):
+            summary['months']=[m for m in summary['months'] if m['as_of'][:10]==args.as_of]
+        old_summary['decision_counts']=dict(Counter(r['status'] for r in read(before_folder/'company_scores.csv')
+                                                    if r['as_of'][:10]==args.as_of))
+        new_summary['decision_counts']=dict(Counter(r['status'] for r in read(after_folder/'company_scores.csv')
+                                                    if r['as_of'][:10]==args.as_of))
     result = dict(compared_rows=counts, changes=dict(Counter(r['file'] + ':' + r['field'] for r in changes)),
         before_decisions=old_summary['decision_counts'], after_decisions=new_summary['decision_counts'],
         changed_selection_months=[n['as_of'] for o, n in zip(old_summary['months'], new_summary['months'])

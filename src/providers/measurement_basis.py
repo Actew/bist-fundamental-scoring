@@ -13,7 +13,7 @@ from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REVIEWS = ROOT / 'config/report_measurement_reviews.toml'
-POLICY_VERSION = '2.3.0'
+POLICY_VERSION = '2.3.1'
 MONTHS = ('ocak', 'subat', 'mart', 'nisan', 'mayis', 'haziran',
           'temmuz', 'agustos', 'eylul', 'ekim', 'kasim', 'aralik')
 
@@ -37,6 +37,22 @@ def header_proves_restated_date(text, period_end):
         if re.search(pattern, before) and 'tutar' in header[:at] and currency:
             return True
     return False
+
+
+def policy_proves_restated_date(text, period_end):
+    """Explicit own-period consolidation statement, not a generic TMS 29 rule."""
+    plain = ' '.join(''.join(c for c in unicodedata.normalize('NFKD', text.lower().replace('ı', 'i'))
+                            if not unicodedata.combining(c)).split())
+    when = rf'\b{period_end.day}\s+{MONTHS[period_end.month-1]}\s+{period_end.year}\b'
+    header = plain[:650]
+    if (not re.search(when, header) or 'finansal tablolar' not in header
+            or not re.search(r'turk\s*lirasi', header) or not re.search(r'tms\s*29', plain)):
+        return False
+    # The reporting entity says that THESE consolidated financial statements
+    # were presented in purchasing power at the exact current balance date.
+    return bool(re.search(r'(?:sirket|grup) bu nedenle,\s*[^.]{0,180}'
+        r'konsolide finansal tablolarini da,\s*'+when+
+        r'\s+tarihi itibariyla\s+(?:satin\s*alma|alim)\s+gucu esasina gore sunmustur\b', plain))
 
 
 def policy_proves_nominal_date(text, period_end):
@@ -129,7 +145,10 @@ def resolve_measurement_basis(report, *, reviews_path=DEFAULT_REVIEWS, archive_r
             raise ValueError('Measurement header extraction changed')
         page = next(p for p in json.loads(pages.read_text(encoding='utf-8')) if p['page'] == row['basis_page'])
         if row['regime'] == 'restated':
-            if not header_proves_restated_date(page['text'], report.period_end):
+            kind = row.get('basis_evidence_kind', 'header')
+            checker = {'header': header_proves_restated_date,
+                       'dated_policy': policy_proves_restated_date}.get(kind)
+            if checker is None or not checker(page['text'], report.period_end):
                 raise ValueError('Unverified purchasing-power date in report header')
             when = date.fromisoformat(row['measurement_date'])
             if when != report.period_end:

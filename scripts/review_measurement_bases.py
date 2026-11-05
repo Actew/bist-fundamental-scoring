@@ -3,7 +3,7 @@ from datetime import date, datetime
 import hashlib
 import json
 from pathlib import Path
-from src.providers.measurement_basis import header_proves_restated_date, policy_proves_nominal_date
+from src.providers.measurement_basis import header_proves_restated_date, policy_proves_nominal_date, policy_proves_restated_date
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,6 +47,11 @@ def main():
         match = next((p for p in extracted
                       if header_proves_restated_date(p['text'], report.period_end)), None)
         regime = 'restated'
+        evidence_kind = 'header'
+        if match is None:
+            match = next((p for p in extracted if policy_proves_restated_date(p['text'], report.period_end)), None)
+            if match is not None:
+                evidence_kind = 'dated_policy'
         if match is None:
             match = next((p for p in extracted if policy_proves_nominal_date(p['text'], report.period_end)), None)
             regime = 'nominal'
@@ -61,6 +66,8 @@ def main():
             pdf_path=pdf.relative_to(ROOT).as_posix(), parent_path=parent.relative_to(ROOT).as_posix(),
             pages_path=pages.relative_to(ROOT).as_posix(), sha256=sha, parent_sha256=parent_sha,
             pages_sha256=hashlib.sha256(pages.read_bytes()).hexdigest()))
+        if regime == 'restated' and evidence_kind == 'dated_policy':
+            rows[-1]['basis_evidence_kind'] = evidence_kind
     text = ['schema_version = 1', '# Explicit dated KAP purchasing-power captions/policies; no nominal default.']
     for row in rows:
         text.append('\n[[reviews]]')

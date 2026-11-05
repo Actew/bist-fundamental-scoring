@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import json
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from src.providers.kap_capital import ISTANBUL
@@ -28,11 +28,31 @@ def write(path, rows, *, fields=None):
         writer.writerows(rows)
 
 
+def monthly_cutoffs(as_of=None):
+    cutoffs=[]
+    for offset in range(13):
+        year,month=divmod(2025*12+9+offset,12)
+        cutoffs.append(datetime(year,month+1,23,23,59,59,tzinfo=ISTANBUL))
+    if as_of is None:
+        return tuple(cutoffs)
+    selected=tuple(cutoff for cutoff in cutoffs if cutoff.date()==as_of)
+    if not selected:
+        raise ValueError('Requested date is outside the 13 configured monthly cutoffs')
+    return selected
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--without-peers',action='store_true',help='Reproduce the original fixed-30-only baseline')
     parser.add_argument('--output', type=Path, help='Write a separate review run without replacing reference outputs')
+    parser.add_argument('--as-of', type=date.fromisoformat, help='Run one configured monthly cutoff, YYYY-MM-DD')
     args=parser.parse_args()
+    try:
+        cutoffs=monthly_cutoffs(args.as_of)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.as_of is not None and args.output is None:
+        parser.error('--as-of requires --output to protect full-history reference files')
     reports = load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
     sectors = load_sector_catalog()
     peer_catalog, approved, peer_reports = (sectors,(),()) if args.without_peers else load_peer_data(sectors)
@@ -44,9 +64,7 @@ def main():
     folder = args.output or Path('outputs/financial_scores_baseline' if args.without_peers else 'outputs/financial_scores_with_peers')
     folder.mkdir(parents=True, exist_ok=True)
     decisions, components, months = [], [], []
-    for offset in range(13):
-        year, month = divmod(2025*12 + 9 + offset, 12)
-        cutoff = datetime(year, month+1, 23, 23, 59, 59, tzinfo=ISTANBUL)
+    for cutoff in cutoffs:
         batch = calculate_raw_ratio_universe(reports, as_of=cutoff, sector_catalog=sectors)
         comparison=calculate_raw_ratio_universe(peer_reports,as_of=cutoff,sector_catalog=peer_catalog,
                                                company_codes=approved) if approved else None
