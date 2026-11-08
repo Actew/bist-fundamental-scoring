@@ -313,3 +313,7 @@ class FinancialItem(Base):
     comparative_period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
     comparative_basis: Mapped[str] = mapped_column(String(100), nullable=False, default="", server_default="")
     comparative_source_column: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+
+
+# Imported here so Alembic and Base.metadata see the DataStore tables too.
+from src.datastore_models import DataStoreSource, DataStoreMonthlyValuation, DataStoreDailyPrice  # noqa: E402,F401

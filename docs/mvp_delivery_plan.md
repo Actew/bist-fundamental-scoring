@@ -1,0 +1,116 @@
+# BIST Scoring — 7 günlük MVP teslim planı
+
+Plan tarihi: 8 Kasım 2026. Teslim hedefi: 15 Kasım 2026.
+
+## Teslim edilecek akış
+
+Kullanıcı sabit 30 şirketin Ekim 2025–Ekim 2026 dönemindeki aylık rasyo,
+finansal kalite skoru ve ilk beş seçimini görebilmeli; bu seçimlerden oluşturulan
+portföyün işlem ve maliyet varsayımları açık bir getiri raporunu üretebilmeli.
+Veri eksikleri ve doğrulama durumları sonuçların yanında görünmeli.
+
+MVP; her şirketin her rasyosunu tamamlama veya tüm tarihsel kaynak incelemelerini
+bitirme koşuluna bağlı değildir. Kaynaktan alınmış araştırma verileri kullanılabilir;
+bunlar mevcut doğrulanmış veriyle aynı statüye yükseltilmez.
+
+## Mevcut durum
+
+- Finansal rasyo, tarihsel bilgi seçimi, sektör karşılaştırması, skor ve aylık
+  seçim motorları mevcut.
+- Son doğrulanmış Ekim 2025 çalışması 16 uygun şirketten beş seçim üretiyor.
+  Diğer 12 ay bu son çalışmada yeniden hesaplanmadı.
+- DataStore Haziran 2025 örneğinde 589 pay kodu ve yatırım evreninin 30 kodu var.
+  Aylık/günlük kaynak aktarımı ve CSV/manifest hattı hazır; mevcut skor motoruna
+  veri statüsünü değiştirmeden ayrı tutuluyor. Bu örnek ana araştırma döneminden önce.
+- Masaüstü dosyaları ve sonradan paylaşılan iki ZIP'in aktarımıyla PostgreSQL'de
+  13 aya ait 390 aylık ve 7.560 günlük kayıt var; Haziran 2025 örnek kayıtları
+  kaldırıldı. Eksik ay kalmadı; KOZAL/TRALT eşleştirmesi 24 Kasım 2025 geçiş
+  tarihiyle tamamlandı. Her gözlenen tarihte 30 şirket var.
+  [Kimlik eşleştirmesi ve güncel veri](datastore_kozal_identity_2026-11-08.md).
+- Günlük fiyat adayları var; şirket işlemleriyle birlikte getiri hesabına
+  uygunlukları henüz tamamlanmış değil.
+- Getiri motoru ve kullanıcıya sunulan tek bir sonuç akışı eksik. Mevcut ana
+  giriş dosyası yalnız veritabanı bağlantısını kontrol ediyor.
+- PostgreSQL, mevcut 13 rasyolu motora bağlandı; net temettü verimi eklendi.
+  Kaynak kesiti araştırma hesapları ve tarihsel kullanım kapısı ayrı tutulur.
+  [Kullanım ve örnekler](database_ratio_engine.md).
+- 13 ayın tamamında ayrı dengeli araştırma stratejisiyle 5.070 rasyo sonucu,
+  390 şirket kararı ve 65 seçim üretildi. Ağırlıklar ve filtreler sabit kaldı;
+  önceki finansal kalite çıktıları korunur. [Sonuç ve strateji](research_balanced_strategy.md).
+
+## Günlük çalışma sırası
+
+| Gün | İş | Tamamlanma ölçütü |
+|---|---|---|
+| 1 | DataStore aylık dosya okuyucusu, kaynak/tarih/birim ve eksik değer işlemleri | Mevcut örnek yeniden üretilebilir biçimde okunur; yatırım evreni filtrelenir; hazır oranlar ve araştırma göstergeleri ayrı adlandırılır |
+| 2 | Günlük fiyat, işlem takvimi, temettü ve sermaye hareketi kapsamı | Ana dönem için şirket/tarih bazında kullanılabilir ve eksik kayıt listesi çıkar; getiri hesabını durduran eksikler açıkça belirlenir |
+| 3 | 13 aylık finansal skor ve seçim çıktısını aynı sürümle üretme | Her ayın adayları, dışlama nedenleri ve kaynak sürümü birlikte kaydedilir; mevcut finansal kalite stratejisinin ağırlıkları değişmez |
+| 4 | Portföy ve işlem simülasyonu | İşlem günü, fiyat türü, nakit, maliyet, temettü ve sermaye hareketleri açık kurallarla işlenir; olay temelli testler geçer |
+| 5 | Getiri ve risk raporu | Portföy değeri, toplam/dönem getirisi, azami düşüş, işlemler ve maliyetler üretilir; karşılaştırma serisi varsa aynı esasla gösterilir |
+| 6 | Tek çalıştırma akışı ve sonuç görünümü | Ay/şirket tabloları, seçimler, portföy grafiği, kaynak durumu ve CSV çıktıları tek yerden erişilir |
+| 7 | Uçtan uca kontrol ve teslim | Aynı girdiler aynı sonucu verir; temiz kurulum ve çalıştırma belgelenir; teslim sürümü GitHub'a gönderilir |
+
+## Veri kullanımı
+
+1. KAP mevcut finansal kalite stratejisinin kaynağıdır. DataStore aylık
+   değerlemeleri araştırma tablosuna eklenir; ayrı bir strateji tanımlamadan
+   finansal kalite skorunun içine yeni oran/ağırlık eklenmez.
+2. Aylık dosyanın tarihi korunur. Ay sonu değerleri aynı ayın 23'üne taşınmaz.
+   Tarihsel seçimde verinin o anda kullanılabilir olduğu gösterilmelidir.
+3. Eksik alan sıfır değildir. Zarar eden şirketin F/K'sı ucuzluk puanı değildir.
+   Net kâr/son özkaynak göstergesi ortalama özkaynak kullanan ROE ile karıştırılmaz.
+4. DataStore F/K ve kâr verimi aynı bilginin iki gösterimidir; bağımsız puan
+   bileşenleri gibi iki kez ağırlıklandırılmaz.
+5. Mevcut 30 yatırım şirketi ve beş onaylı emsal korunur. Yeni şirketler yalnız
+   dosyada bulunmaları nedeniyle yatırım veya emsal evrenine eklenmez.
+6. ASTOR'un ertelenmiş tarihsel araştırması yeniden başlatılmaz.
+
+## İşlem motoru için başlangıç taslağı
+
+Bu maddeler henüz uygulanmış portföy kuralları değildir; uygulama sırasında
+ayar dosyasında açıkça sürümlenecek başlangıç taslağıdır.
+
+- Ayın 23'ü gün sonundaki bilgi kesitinden sonraki ilk işlem seansında, o
+  seansta erişilebilir bir fiyatla işlem yapılır. Aynı kapanışta gerçekleşme
+  varsayılmaz.
+- En çok beş seçime eşit hedef pay ayrılır. Beşten az seçim varsa ayrılmayan
+  pay nakitte tutulur; bu davranış finansal skorun eksik veri kuralından ayrıdır.
+- Maliyetler ve kayma ayarlanabilir, raporda görünür olur. Sıfır maliyetli
+  çalıştırma varsa açıkça etiketlenir.
+- Fiyatın düzeltme türü ile temettü/sermaye hareketi işlemleri uyumlu olur;
+  aynı temettü veya bölünme iki kez hesaba katılmaz.
+- Açık pozisyonda fiyat/şirket işlemi eksiği varsa getiri sessizce doldurulmaz.
+  Etkilenen hesap durdurulur veya rapor açıkça eksik olarak işaretlenir.
+- Karşılaştırma endeksinin fiyat/getiri tanımı açıkça yazılır. Uygun seri
+  yoksa endekse göre başarı iddiası üretilmez.
+- Son kesitte seçilen hisseler için veri döneminin ötesinde getiri uydurulmaz.
+
+## İlk sürümün dışında
+
+Canlı alım-satım, kullanıcı hesapları, geniş ürün arayüzü, tüm BIST'e yatırım
+evrenini genişletme, ağırlık optimizasyonu, gün içi ITCH verisi ve her eksik
+finansal dipnotu kapatma ilk sürümün kapsamı değildir.
+
+## Kritik karar noktası ve teslim ölçütü
+
+İkinci gün sonunda günlük fiyat ve şirket işlemleri verisinin yeterliliği
+bilinmelidir. Kapsam yetersizse raporlama ve skor akışı üzerinde ilerlenir;
+eksik fiyatlar aylık piyasa değerleriyle doldurulmaz. Çözülemeyen getiri
+engelleri kullanıcıya o gün bildirilir. Getiri akışı tamamlanmadan asıl MVP
+hedefi tamamlandı sayılmaz; yalnız çalışan skor ekranı teslimi kısmi teslimdir.
+
+Tamamlanma ölçütü: yerel veri arşivi ve sürümlü ayarlarla tek girişten
+13 aylık skor/seçim, tanımlı dönem için işlem ve getiri raporu, veri kapsamı
+raporu ve dışa aktarılabilir sonuç üretilebilmesi. Kaynak arşivleri Git'te
+olmadığından kurulum belgesi gerekli yerel girdileri ayrıca tarif etmelidir.
+
+## İlerleme
+
+- [x] Mevcut durum ve teslim kapsamı incelendi; bu plan oluşturuldu.
+- [x] DataStore okuyucusu ve araştırma tablosu: yerel kaynak aktarımı ve CSV/manifest çıktıları; [kullanım](datastore_import.md).
+- [ ] Günlük fiyat/şirket işlemleri kapsamı ve engel listesi.
+- [x] Yeni dengeli araştırma stratejisinin aynı sürümüyle 13 aylık skor/seçim üretimi.
+- [ ] İşlem ve portföy motoru.
+- [ ] Getiri/risk raporu.
+- [ ] Tek çalıştırma akışı ve sonuç görünümü.
+- [ ] Uçtan uca kontrol, kurulum belgesi ve teslim gönderimi.

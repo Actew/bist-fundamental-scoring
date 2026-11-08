@@ -1,9 +1,12 @@
 # BIST Scoring Rasyo Metodolojisi
 
-Sürüm: 1.2.0
-Tarih: 31 Ekim 2026
+Sürüm: 1.3.0
+Tarih: 8 Kasım 2026
 
-Bu doküman ilk skorlama sürümünde kullanılacak 12 rasyonun kapsamını, veri ihtiyaçlarını ve sektör istisnalarını açıklar. Katalog tanımları `config/` altındaki TOML dosyalarında, yapısal doğrulama kodu ise `src/ratios/catalog.py` içindedir.
+Bu doküman 12 çekirdek rasyo ve eklenen net temettü veriminin kapsamını açıklar.
+Katalog toplam 13 rasyo içerir. PostgreSQL bağlantısı ve araştırma/tarihsel kullanım
+ayrımı [veritabanı rasyo motorunda](database_ratio_engine.md) açıklanır.
+Katalog tanımları `config/` altında, yapısal doğrulama `src/ratios/catalog.py` içindedir.
 
 ## Tasarım ilkeleri
 
@@ -17,7 +20,7 @@ Bu doküman ilk skorlama sürümünde kullanılacak 12 rasyonun kapsamını, ver
 - `percent` birimli ham sonuçlar yüzde puanı değil ondalık oran olarak saklanır: `0.25 = %25`.
 - Hesaplama katmanı hiçbir sonucu yuvarlamaz; CSV'ye `Decimal` metni kayıpsız yazılır.
 
-## Seçilen 12 rasyo
+## Seçilen 13 rasyo
 
 | Kod | Rasyo | Formül özeti | Yön | Hazırlık durumu |
 |---|---|---|---|---|
@@ -33,6 +36,7 @@ Bu doküman ilk skorlama sürümünde kullanılacak 12 rasyonun kapsamını, ver
 | `PRICE_TO_EARNINGS` | F/K | Piyasa değeri / TTM net kâr | Düşük | Piyasa verisi gerekli |
 | `PRICE_TO_BOOK` | PD/DD | Piyasa değeri / özkaynak | Bağlamsal düşük | Piyasa verisi gerekli |
 | `EV_TO_EBITDA` | FD/FAVÖK | Firma değeri / TTM FAVÖK yaklaşımı | Düşük | Piyasa verisi gerekli |
+| `DIVIDEND_YIELD` | Net temettü verimi | Kaynak net nakit temettüsü / aynı kesit piyasa değeri | Yüksek | DataStore araştırma kesiti bağlı |
 
 ## Veri kaynaklarının ayrılması
 

@@ -2,8 +2,8 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring çekirdek rasyo kataloğu"
-version = "1.2.2"
-expected_ratio_count = 12
+version = "1.3.0"
+expected_ratio_count = 13
 sector_groups = [
   "non_financial",
   "bank",
@@ -14,7 +14,7 @@ sector_groups = [
   "airline",
 ]
 default_peer_group = "sector_group"
-description = "İlk skorlama ve backtest sürümü için yaygın kullanılan 12 finansal rasyo."
+description = "12 çekirdek rasyo ve kaynak tanımı korunan net temettü verimi."
 official_references = [
   "https://www.cfainstitute.org/sites/default/files/-/media/documents/support/programs/cfa/cfa_program_level_ii_financial_ratio_list.pdf",
   "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/financial-analysis-techniques",
@@ -269,4 +269,25 @@ sector_notes = [
   "GYO'larda NAD iskontosu ve FFO çarpanları tercih edilir.",
   "Yatırım holdinglerinde konsolide firma değeri yerine solo net nakit ve NAD iskontosu kullanılır.",
   "Havayollarında standart oran devre dışıdır; kira borcu ve EBITDAR tanımı tutarlı şekilde düzeltilir.",
+]
+
+[[ratios]]
+code = "DIVIDEND_YIELD"
+name_tr = "Net temettü verimi"
+short_name = "DY (%)"
+category = "valuation"
+formula = "NET_CASH_DIVIDEND / MARKET_CAP"
+inputs = ["NET_CASH_DIVIDEND", "MARKET_CAP"]
+period_basis = "source_reported_dividend_over_snapshot_market_cap"
+unit = "percent"
+score_direction = "higher_is_better"
+availability = "datastore_source_snapshot"
+applicable_sector_groups = ["non_financial", "bank", "insurance", "financial_services", "reit", "holding", "airline"]
+excluded_sector_groups = []
+invalid_when = ["MARKET_CAP <= 0", "NET_CASH_DIVIDEND < 0"]
+sector_notes = [
+  "Kaynağın ilgili mali yıl için açıkladığı toplam net nakit temettü kullanılır; bu tutar önerilmiş veya kararlaştırılmış ödemeleri de içerebilir.",
+  "Diğer percent rasyolarıyla aynı ondalık oran birimi kullanılır: 0.025 = yüzde 2.5. Kaynak TV (%) alanı karşılaştırılırken 100'e bölünür.",
+  "Son 12 ayda fiilen ödenmiş temettü veya gerçekleşmiş toplam getiri sayılmaz. Sıfır temettü geçerlidir; eksik temettü sıfır değildir.",
+  "Mevcut financial_quality_v1 ağırlıklarına otomatik eklenmez.",
 ]

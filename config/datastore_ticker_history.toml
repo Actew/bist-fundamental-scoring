@@ -1,0 +1,12 @@
+version = "1.0.0"
+
+[[aliases]]
+source_code = "TRALT"
+company_code = "KOZAL"
+valid_from = 2025-11-24
+announcement_date = 2025-11-12
+source_url = "https://www.borsaistanbul.com/files/duyuru-41008-TR.pdf"
+evidence_path = "outputs/datastore_ticker_evidence/duyuru-41008-TR.pdf"
+evidence_sha256 = "365c3b5db7f6c8cf4b1e92134a73a578a7d2118c88ad5d80a381277544c5ec1b"
+confirmation_url = "https://www.kap.org.tr/tr/Bildirim/1518695"
+confirmation_published_at = "2025-11-21T09:31:07+03:00"

@@ -68,7 +68,7 @@ class RawRatioBatchTests(unittest.TestCase):
             max_report_age_days=None,
         )
 
-        self.assertEqual(len(batch.results), 12)
+        self.assertEqual(len(batch.results), 13)
         margin = next(
             result
             for result in batch.results
@@ -82,7 +82,7 @@ class RawRatioBatchTests(unittest.TestCase):
             with output_path.open("r", encoding="utf-8-sig", newline="") as file:
                 rows = list(csv.DictReader(file))
 
-        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), 13)
         margin_row = next(
             row for row in rows if row["ratio_code"] == "NET_PROFIT_MARGIN"
         )

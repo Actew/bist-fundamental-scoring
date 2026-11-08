@@ -298,3 +298,15 @@ notes = [
   "İlk sürüm azınlık payı ve imtiyazlı pay düzeltmelerini içermez.",
   "Firma değeri ve FAVÖK aynı para biriminde olmalıdır.",
 ]
+
+[[metrics]]
+code = "NET_CASH_DIVIDEND"
+name_tr = "Kaynakta bildirilen toplam net nakit temettü"
+kind = "reported"
+source = "datastore_valuations"
+period_basis = "source_reported_fiscal_year_dividend"
+unit = "currency"
+standard_item_codes = []
+formula = "NET_CASH_DIVIDEND_REPORTED_BY_SOURCE"
+availability = "source_reported_research"
+notes = ["İlgili mali yılda önerilen, kararlaştırılan veya dağıtılan net tutar; fiili ödeme olay serisi değildir."]

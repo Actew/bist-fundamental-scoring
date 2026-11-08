@@ -83,7 +83,7 @@ def calculate_raw_ratio_universe(
     max_report_age_days: int | None = 200,
     max_market_age_days: int = 7,
 ) -> RawRatioBatch:
-    """Sabit evren için point-in-time metrikleri ve 12 ham rasyoyu hesaplar."""
+    """Sabit evren için point-in-time metrikleri ve 13 ham rasyoyu hesaplar."""
     if as_of.tzinfo is None:
         raise ValueError("as_of saat dilimi içermeli")
     sectors = sector_catalog or load_sector_catalog()

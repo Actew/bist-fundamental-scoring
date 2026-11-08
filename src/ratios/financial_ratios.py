@@ -121,6 +121,14 @@ def _ev_to_ebitda(values: Mapping[str, Decimal]) -> _FormulaOutcome:
     return _FormulaOutcome(enterprise_value / ebitda, "Hesaplandı")
 
 
+def _dividend_yield(values: Mapping[str, Decimal]) -> _FormulaOutcome:
+    if values["MARKET_CAP"] <= 0:
+        return _invalid("Piyasa değeri sıfır veya negatif")
+    if values["NET_CASH_DIVIDEND"] < 0:
+        return _invalid("Net nakit temettü negatif")
+    return _FormulaOutcome(values["NET_CASH_DIVIDEND"] / values["MARKET_CAP"], "Hesaplandı")
+
+
 _FORMULAS: Mapping[str, Formula] = {
     "RETURN_ON_EQUITY": _return_on_equity,
     "RETURN_ON_ASSETS": _return_on_assets,
@@ -134,6 +142,7 @@ _FORMULAS: Mapping[str, Formula] = {
     "PRICE_TO_EARNINGS": _price_to_earnings,
     "PRICE_TO_BOOK": _price_to_book,
     "EV_TO_EBITDA": _ev_to_ebitda,
+    "DIVIDEND_YIELD": _dividend_yield,
 }
 
 _ISSUE_PRIORITY = {

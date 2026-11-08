@@ -48,7 +48,7 @@ class CompanyScoringTests(unittest.TestCase):
             if state == RatioStatus.OK:
                 continue
             with self.subTest(state=state):
-                rows = [replace(r, status=state, value=None) if r.company_code=='ASTOR'
+                rows = [replace(r, status=state, value=r.value if state is RatioStatus.RESEARCH_ONLY else None) if r.company_code=='ASTOR'
                         and r.ratio_code=='RETURN_ON_EQUITY' else r for r in original]
                 decision = next(r for r in self.score(rows)[0] if r['company_code']=='ASTOR')
                 self.assertEqual(decision['status'], 'EXCLUDED')

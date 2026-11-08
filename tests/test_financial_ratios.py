@@ -32,6 +32,7 @@ BASE_VALUES = {
     "CFO_TTM": Decimal("120"),
     "MARKET_CAP": Decimal("2000"),
     "ENTERPRISE_VALUE": Decimal("2200"),
+    "NET_CASH_DIVIDEND": Decimal("50"),
 }
 
 
@@ -57,7 +58,7 @@ class RawFinancialRatioEngineTests(unittest.TestCase):
             source_report_ids=("KAP-REPORT-1",),
         )
 
-    def test_all_twelve_formulas_return_exact_unrounded_decimals(self) -> None:
+    def test_all_thirteen_formulas_return_exact_unrounded_decimals(self) -> None:
         expected = {
             "RETURN_ON_EQUITY": Decimal("0.25"),
             "RETURN_ON_ASSETS": Decimal("0.1"),
@@ -71,6 +72,7 @@ class RawFinancialRatioEngineTests(unittest.TestCase):
             "PRICE_TO_EARNINGS": Decimal("20"),
             "PRICE_TO_BOOK": Decimal("4"),
             "EV_TO_EBITDA": Decimal("8.8"),
+            "DIVIDEND_YIELD": Decimal("0.025"),
         }
 
         results = {

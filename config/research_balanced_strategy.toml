@@ -1,0 +1,43 @@
+schema_version = 1
+
+[strategy]
+id = "balanced_quality_value_research_v1"
+version = "1.0.0"
+mode = "research_only"
+minimum_peers = 3
+minimum_coverage = "0.75"
+minimum_financial_ratios = 2
+max_valuation_age_days = 62
+top_n = 5
+coverage_penalty = "multiply_available_score_by_coverage"
+peer_policy = "same_sector_group_fixed_30"
+research_ratio_codes = ["PRICE_TO_EARNINGS", "PRICE_TO_BOOK", "DIVIDEND_YIELD"]
+
+[weights]
+RETURN_ON_EQUITY = "0.15"
+RETURN_ON_ASSETS = "0.10"
+NET_PROFIT_MARGIN = "0.10"
+REVENUE_GROWTH_YOY = "0.08"
+NET_INCOME_GROWTH_YOY = "0.07"
+CURRENT_RATIO = "0.05"
+DEBT_TO_EQUITY = "0.05"
+NET_DEBT_TO_EBITDA = "0.05"
+CFO_TO_NET_INCOME = "0.10"
+PRICE_TO_EARNINGS = "0.10"
+PRICE_TO_BOOK = "0.08"
+EV_TO_EBITDA = "0.04"
+DIVIDEND_YIELD = "0.03"
+
+[filters]
+positive_roe_required = true
+positive_pe_required = true
+positive_pb_required = true
+debt_to_equity_max_when_available = "2"
+net_debt_to_ebitda_max_when_available = "4"
+
+[caps.CURRENT_RATIO]
+maximum = "3"
+[caps.CFO_TO_NET_INCOME]
+maximum = "2"
+[caps.NET_DEBT_TO_EBITDA]
+minimum = "0"

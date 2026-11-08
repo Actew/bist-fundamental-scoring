@@ -93,6 +93,16 @@ notes = [
 official_references = ["https://www.kap.org.tr/", "https://www.borsaistanbul.com/"]
 
 [[sources]]
+id = "datastore_valuations"
+name_tr = "BIST DataStore aylık değerleme kesitleri"
+status = "source_reported_research"
+authority = "Borsa İstanbul"
+point_in_time_field = "available_at"
+fields = ["snapshot_date", "market_cap_try", "net_income_ttm_try", "equity_try", "net_cash_dividend_try", "available_at"]
+notes = ["Kaynak tarihi yayımlanma tarihi değildir. Kullanılabilirliği bilinmeyen kesitler tarihsel seçimde kullanılmaz."]
+official_references = ["https://datastore.borsaistanbul.com/"]
+
+[[sources]]
 id = "sector_classification"
 name_tr = "Tarihsel sektör sınıflandırması"
 status = "active"

@@ -10,6 +10,7 @@ from typing import Mapping
 
 class RatioStatus(str, Enum):
     OK = "OK"
+    RESEARCH_ONLY = "RESEARCH_ONLY"
     NOT_APPLICABLE = "NOT_APPLICABLE"
     MISSING_INPUT = "MISSING_INPUT"
     UNVERIFIED_INPUT = "UNVERIFIED_INPUT"
@@ -72,9 +73,9 @@ class RatioResult:
             tuple(dict.fromkeys(self.source_report_ids)),
         )
         object.__setattr__(self, "flags", tuple(dict.fromkeys(self.flags)))
-        if self.status is RatioStatus.OK and self.value is None:
-            raise ValueError("OK durumundaki rasyo sonucu değer içermeli")
-        if self.status is not RatioStatus.OK and self.value is not None:
+        if self.status in {RatioStatus.OK, RatioStatus.RESEARCH_ONLY} and self.value is None:
+            raise ValueError("Hesaplanan rasyo sonucu değer içermeli")
+        if self.status not in {RatioStatus.OK, RatioStatus.RESEARCH_ONLY} and self.value is not None:
             raise ValueError("Başarısız rasyo sonucu sayısal değer içeremez")
         if self.value is not None and (
             not isinstance(self.value, Decimal) or not self.value.is_finite()
@@ -90,7 +91,7 @@ class RatioResult:
 
     @property
     def is_calculated(self) -> bool:
-        return self.status is RatioStatus.OK
+        return self.status in {RatioStatus.OK, RatioStatus.RESEARCH_ONLY}
 
     def to_record(self) -> dict[str, object]:
         """Pandas DataFrame'e doğrudan verilebilen, ham değeri koruyan kayıt."""

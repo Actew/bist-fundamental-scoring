@@ -17,6 +17,7 @@ EXPECTED_RATIO_CODES = {
     "PRICE_TO_EARNINGS",
     "PRICE_TO_BOOK",
     "EV_TO_EBITDA",
+    "DIVIDEND_YIELD",
 }
 
 
@@ -25,8 +26,8 @@ class RatioCatalogTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.catalog = load_ratio_catalog()
 
-    def test_catalog_contains_exactly_the_twelve_core_ratios(self) -> None:
-        self.assertEqual(self.catalog.expected_ratio_count, 12)
+    def test_catalog_contains_thirteen_ratios(self) -> None:
+        self.assertEqual(self.catalog.expected_ratio_count, 13)
         self.assertEqual(set(self.catalog.ratios), EXPECTED_RATIO_CODES)
 
     def test_every_ratio_has_sector_notes_and_invalidity_rules(self) -> None:

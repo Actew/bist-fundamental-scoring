@@ -2,7 +2,7 @@ schema_version = 1
 
 [catalog]
 name = "BIST Scoring sektör rasyo profilleri"
-version = "1.0.0"
+version = "1.1.0"
 default_profile = "non_financial"
 expected_company_count = 30
 expected_profile_count = 7
@@ -20,6 +20,7 @@ status = "active"
 statement_scope_policy = "consolidated_preferred"
 peer_universe = "all_bist_same_subsector"
 enabled_ratios = [
+  "DIVIDEND_YIELD",
   "RETURN_ON_EQUITY",
   "RETURN_ON_ASSETS",
   "NET_PROFIT_MARGIN",
@@ -37,7 +38,7 @@ disabled_ratios = []
 caution_ratios = []
 replacement_ratios = []
 notes = [
-  "Çekirdek 12 rasyo ekonomik geçerlilik ve veri kontrollerinden sonra uygulanır.",
+  "Çekirdek 13 rasyo ekonomik geçerlilik ve veri kontrollerinden sonra uygulanır.",
 ]
 
 [[profiles]]
@@ -48,6 +49,7 @@ status = "active_core"
 statement_scope_policy = "consolidated_preferred"
 peer_universe = "all_bist_banks"
 enabled_ratios = [
+  "DIVIDEND_YIELD",
   "RETURN_ON_EQUITY",
   "RETURN_ON_ASSETS",
   "NET_INCOME_GROWTH_YOY",
@@ -84,6 +86,7 @@ status = "active_without_current_constituent"
 statement_scope_policy = "consolidated_preferred"
 peer_universe = "all_bist_insurers"
 enabled_ratios = [
+  "DIVIDEND_YIELD",
   "RETURN_ON_EQUITY",
   "RETURN_ON_ASSETS",
   "NET_INCOME_GROWTH_YOY",
@@ -118,6 +121,7 @@ status = "active_core"
 statement_scope_policy = "consolidated_preferred"
 peer_universe = "all_bist_same_subsector"
 enabled_ratios = [
+  "DIVIDEND_YIELD",
   "RETURN_ON_EQUITY",
   "RETURN_ON_ASSETS",
   "NET_INCOME_GROWTH_YOY",
@@ -152,6 +156,7 @@ status = "active_core_sector_extension_required"
 statement_scope_policy = "consolidated_preferred"
 peer_universe = "all_bist_reits"
 enabled_ratios = [
+  "DIVIDEND_YIELD",
   "RETURN_ON_EQUITY",
   "RETURN_ON_ASSETS",
   "NET_PROFIT_MARGIN",
@@ -191,6 +196,7 @@ status = "active_core_sector_extension_required"
 statement_scope_policy = "consolidated_profitability_parent_solo_valuation"
 peer_universe = "all_bist_investment_holdings"
 enabled_ratios = [
+  "DIVIDEND_YIELD",
   "RETURN_ON_EQUITY",
   "RETURN_ON_ASSETS",
   "NET_INCOME_GROWTH_YOY",
@@ -229,6 +235,7 @@ status = "active_core_sector_extension_required"
 statement_scope_policy = "consolidated_required"
 peer_universe = "all_bist_air_transport"
 enabled_ratios = [
+  "DIVIDEND_YIELD",
   "RETURN_ON_EQUITY",
   "RETURN_ON_ASSETS",
   "NET_PROFIT_MARGIN",
