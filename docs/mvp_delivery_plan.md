@@ -26,7 +26,7 @@ bunlar mevcut doğrulanmış veriyle aynı statüye yükseltilmez.
   13 aya ait 390 aylık ve 7.560 günlük kayıt var; Haziran 2025 örnek kayıtları
   kaldırıldı. Eksik ay kalmadı; KOZAL/TRALT eşleştirmesi 24 Kasım 2025 geçiş
   tarihiyle tamamlandı. Her gözlenen tarihte 30 şirket var.
-  [Kimlik eşleştirmesi ve güncel veri](datastore_kozal_identity_2026-11-08.md).
+  [Kimlik eşleştirmesi ve güncel veri](research/datastore_kozal_identity_2026-11-08.md).
 - Günlük fiyat adayları var; şirket işlemleriyle birlikte getiri hesabına
   uygunlukları henüz tamamlanmış değil.
 - Getiri motoru ve kullanıcıya sunulan tek bir sonuç akışı eksik. Mevcut ana
@@ -108,9 +108,16 @@ olmadığından kurulum belgesi gerekli yerel girdileri ayrıca tarif etmelidir.
 
 - [x] Mevcut durum ve teslim kapsamı incelendi; bu plan oluşturuldu.
 - [x] DataStore okuyucusu ve araştırma tablosu: yerel kaynak aktarımı ve CSV/manifest çıktıları; [kullanım](datastore_import.md).
-- [ ] Günlük fiyat/şirket işlemleri kapsamı ve engel listesi.
+- [x] Günlük fiyat/şirket işlemleri kapsamı ve engel listesi: [12 Kasım denetimi](portfolio_data_readiness_2026-11-12.md).
 - [x] Yeni dengeli araştırma stratejisinin aynı sürümüyle 13 aylık skor/seçim üretimi.
 - [ ] İşlem ve portföy motoru.
 - [ ] Getiri/risk raporu.
 - [ ] Tek çalıştırma akışı ve sonuç görünümü.
 - [ ] Uçtan uca kontrol, kurulum belgesi ve teslim gönderimi.
+
+12 Kasım denetiminde 30 şirket × 252 seansın fiyatları, ham kaynaklar ve
+PostgreSQL kayıtları eşleşti. Bu adım veri incelemesini tamamlar; getiri motorunu
+tamamlamaz. 30 temettü ve 1 bedelsiz işaretinin uygulanabilir tutar/lot kayıtları,
+üç SASA sermaye olayının portföy anlamı ve fiyat düzeltme türü açık. Mevcut
+araştırma seçimlerinin olası elde tutma aralıklarında öncelikli 7 temettü var.
+Son sinyalin sonraki seansı 26 Ekim 2026, mevcut fiyat arşivinin dışındadır.

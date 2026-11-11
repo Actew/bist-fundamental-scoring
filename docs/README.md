@@ -1,0 +1,32 @@
+# Belgeler
+
+## Günlük çalışma ve kullanım
+
+- [MVP ve öğrenme yol haritası](mvp_ve_ogrenme_yol_haritasi.md)
+- [MVP teslim planı](mvp_delivery_plan.md)
+- [Kod sahipliği planı](bistscoring_kod_sahipligi_plani.md)
+- [Dosya bazlı öğrenme takibi](kod_sahipligi_takibi.md)
+- [Veritabanından rasyo hesaplama](database_ratio_engine.md)
+- [DataStore aktarımı](datastore_import.md)
+- [Dengeli araştırma stratejisi](research_balanced_strategy.md)
+- [Portföy için fiyat ve şirket işlemleri kapsamı](portfolio_data_readiness_2026-11-12.md)
+
+## Yöntem
+
+- [Rasyo metodolojisi](ratio_methodology.md)
+- [Finansal kalite skorlama kuralları](scoring_rules_v1.md)
+- [Sektör profilleri](sector_profiles.md)
+- [Karşılaştırmalı dönem sütunları](kap_comparatives.md)
+- [Piyasa veri hattı](market_data_pipeline.md)
+- [Sermaye tarihçesi ve çok sınıflı değerleme](capital_timeline_and_multiclass.md)
+
+## Araştırma geçmişi
+
+[research/](research/) klasöründe tarihli kaynak incelemeleri, veri kapsamı ve
+duyarlılık raporları bulunur. Bunlar yazıldıkları tarihin sonucudur; güncel
+çalışma sonucu olarak otomatik kullanılmamalıdır. Kaynak kanıtı oldukları için
+silinmemiştir.
+
+[Düzenleme raporu ve onay bekleyen silme adayları](dosya_duzeni_2026-11-12.md)
+
+[Ortak araçlar ve eski dosyaların birleştirilmesi](arac_birlestirme_2026-11-12.md)

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import csv
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -106,9 +106,233 @@ def _write(path: Path, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+# Calendar manually checked against BIST's 2025/2026 equity-market tables.
+# Deliberately bounded; this is not an inferred calendar for arbitrary years.
+CALENDAR_START = date(2025, 10, 23)
+CALENDAR_END = date(2026, 10, 31)
+CLOSED = frozenset(date.fromisoformat(s) for s in (
+    '2025-10-29', '2026-01-01', '2026-03-20', '2026-04-23', '2026-05-01',
+    '2026-05-19', '2026-05-27', '2026-05-28', '2026-05-29', '2026-07-15', '2026-10-29'))
+HALF_DAYS = frozenset(date.fromisoformat(s) for s in (
+    '2025-10-28', '2026-03-19', '2026-05-26', '2026-10-28'))
+ACTION_CODES = {'01':'RIGHTS_ISSUE', '02':'RESTRICTED_RIGHTS_ISSUE', '03':'BONUS_ISSUE',
+                '04':'CAPITAL_REDUCTION', '05':'MERGER', '06':'CASH_DIVIDEND', '99':'OTHER'}
+
+
+def expected_sessions(start, end):
+    from datetime import timedelta
+    if start < CALENDAR_START or end > CALENDAR_END or end < start:
+        raise ValueError('Outside the reviewed calendar interval')
+    return tuple(day for i in range((end-start).days+1)
+                 if (day := start+timedelta(days=i)).weekday()<5 and day not in CLOSED)
+
+
+def corporate_actions(code):
+    """Blank is NO_FLAG, not independently certified absence of an event."""
+    values = code.strip().split('-') if code.strip() else []
+    return tuple(ACTION_CODES.get(value, 'UNKNOWN_CODE:'+value) for value in values if value!='00')
+
+
+def holding_event_eligible(entry, event, exit_or_terminal):
+    """Ex-date rights belong to the position held before that day's opening."""
+    return entry < event <= exit_or_terminal
+
+
+def price_issues(row):
+    issues, numbers = [], {}
+    for key in ('open','high','low','close','traded_volume','traded_value_try'):
+        try:
+            value = Decimal(row[key])
+            if not value.is_finite(): raise ValueError('nonfinite')
+            numbers[key] = value
+            if value < 0 or (key in {'open','high','low','close'} and value==0):
+                issues.append('NONPOSITIVE_PRICE' if key in {'open','high','low','close'} else 'NEGATIVE_ACTIVITY')
+        except (KeyError, ValueError, ArithmeticError):
+            issues.append('INVALID_'+key.upper())
+    if all(k in numbers for k in ('open','high','low','close')):
+        if numbers['high']<max(numbers[k] for k in ('open','low','close')) or numbers['low']>min(numbers[k] for k in ('open','high','close')):
+            issues.append('INCONSISTENT_OHLC')
+    if numbers.get('traded_volume')==0: issues.append('ZERO_TRADED_VOLUME')
+    if row.get('suspended_code') not in {'','0'}: issues.append('SUSPENSION_FLAG')
+    return tuple(dict.fromkeys(issues))
+
+
+def audit_portfolio_inputs(dataset, output, *, with_database=False):
+    """Read-only input audit; does not approve source prices or calculate returns."""
+    import hashlib
+    import json
+    from collections import defaultdict
+    from datetime import timedelta
+    from src.providers.datastore import read_daily_prices
+    from src.providers.datastore_identity import load_datastore_ticker_history
+
+    project = Path(__file__).resolve().parents[1]
+    dataset, output = dataset.resolve(), output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    def read(path):
+        with path.open(encoding='utf-8-sig',newline='') as stream: return list(csv.DictReader(stream))
+    def write(name, rows, fields):
+        with (output/name).open('w',encoding='utf-8-sig',newline='') as stream:
+            writer=csv.DictWriter(stream,fieldnames=fields)
+            writer.writeheader();writer.writerows(rows)
+    manifest=json.loads((dataset/'manifest.json').read_text(encoding='utf-8'))
+    rows=read(dataset/'datastore_daily_prices.csv')
+    companies=load_sector_catalog().company_codes
+    start,end=date(2025,10,23),date(2026,10,23)
+    sessions=expected_sessions(start,end)
+    keyed=defaultdict(list)
+    for row in rows: keyed[row['company_code'],row['session_date']].append(row)
+    issues=[]
+    for company in companies:
+        for day in sessions:
+            records=keyed.get((company,str(day)),[])
+            if len(records)!=1: issues.append(dict(company_code=company,session_date=day,issue='MISSING_BAR' if not records else 'DUPLICATE_BAR'))
+    for row in rows:
+        for issue in price_issues(row): issues.append(dict(company_code=row['company_code'],session_date=row['session_date'],issue=issue))
+        if date.fromisoformat(row['session_date']) not in sessions or row['company_code'] not in companies:
+            issues.append(dict(company_code=row['company_code'],session_date=row['session_date'],issue='OUTSIDE_EXPECTED_GRID'))
+    # Reparse archived daily source bytes and compare all normalized fields.
+    history=load_datastore_ticker_history()
+    parsed={};source_checks=[]
+    def normalized(value): return '' if value is None else str(value)
+    for source in manifest['sources']:
+        path=dataset/source['archived_path']
+        ok=path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==source['source_sha256']
+        source_checks.append(dict(source_id=source['source_id'],kind=source['kind'],hash_matches=ok))
+        if not ok: raise ValueError('Archived source hash mismatch')
+        if source['kind']!='daily_prices': continue
+        for record in read_daily_prices(path).records:
+            record=history.apply(record,record['session_date'])
+            if record['company_code'] not in companies or not start<=record['session_date']<=end: continue
+            key=(record['source_id'],record['instrument_code'],str(record['session_date']))
+            if key in parsed: raise ValueError('Duplicate reparsed source key')
+            parsed[key]=record
+    source_mismatches=[]
+    for row in rows:
+        key=(row['source_id'],row['instrument_code'],row['session_date'])
+        original=parsed.pop(key,None)
+        if original is None or any(normalized(original.get(field))!=value for field,value in row.items()):
+            source_mismatches.append(dict(company_code=row['company_code'],session_date=row['session_date']))
+    if parsed: raise ValueError('Daily export omitted retained source rows')
+    # Compare secondary prices as a diagnostic, without promoting either source.
+    secondary={(r['company_code'],r['session_date']):r for r in read(project/'outputs/market_data/daily_prices.csv')}
+    secondary_missing=secondary_differences=0
+    for row in rows:
+        other=secondary.get((row['company_code'],row['session_date']))
+        if not other: secondary_missing+=1;continue
+        if abs(Decimal(row['close'])-Decimal(other['raw_close']))>Decimal('0.00000001')*abs(Decimal(row['close'])):
+            secondary_differences+=1
+    # Event terms are not supplied by the daily flags or aggregate dividend yields.
+    events=[]
+    for row in rows:
+        for kind in corporate_actions(row['corporate_action_code']):
+            events.append(dict(company_code=row['company_code'],session_date=row['session_date'],
+                instrument_code=row['instrument_code'],action_code=row['corporate_action_code'],kind=kind,
+                source_id=row['source_id'],source_row=row['source_row'],source_url=row['source_url'],
+                cash_per_quoted_unit='',payment_date='',share_multiplier='',subscription_price='',
+                status='EVENT_TERMS_MISSING'))
+    timeline=read(project/'outputs/kap_capital_evidence/capital_timeline.csv')
+    capital=[dict(r,portfolio_treatment='UNREVIEWED_DO_NOT_INFER_HOLDER_SHARE_CHANGE') for r in timeline
+             if r['kind']=='COMPLETED_ISSUE' and str(start)<=r['effective_date']<=str(end)]
+    scores=json.loads((project/'outputs/research_balanced_scores_20261108/summary.json').read_text(encoding='utf-8'))
+    cuts=scores['months'];entries=[];exposure=[]
+    for i,month in enumerate(cuts):
+        cutoff=date.fromisoformat(month['as_of'][:10])
+        day=expected_sessions(cutoff+timedelta(days=1),min(CALENDAR_END,cutoff+timedelta(days=7)))[0]
+        entries.append(dict(as_of=month['as_of'],next_session=day,
+            status='ENTRY_OHLC_PRESENT' if all(keyed.get((c,str(day))) and not price_issues(keyed[c,str(day)][0]) for c in month['selected']) else 'BEYOND_DATA_END' if day>end else 'ENTRY_INPUT_INVALID',
+            selected='|'.join(month['selected']),research_only=scores['research_only']))
+        if day>end: continue
+        nextcut=date.fromisoformat(cuts[i+1]['as_of'][:10]) if i+1<len(cuts) else end
+        nextsessions=expected_sessions(nextcut+timedelta(days=1),min(CALENDAR_END,nextcut+timedelta(days=7)))
+        exitday=min(nextsessions[0],end)
+        for event in events:
+            if event['company_code'] in month['selected'] and holding_event_eligible(day,date.fromisoformat(event['session_date']),exitday):
+                exposure.append(dict(as_of=month['as_of'],entry_session=day,exit_or_terminal_session=exitday,
+                                     **event))
+    company_summary=[]
+    for company in companies:
+        selected=[r for r in rows if r['company_code']==company]
+        company_summary.append(dict(company_code=company,price_rows=len(selected),
+            expected_sessions=len(sessions),missing_sessions=sum(not keyed.get((company,str(d))) for d in sessions),
+            price_issues=sum(r['company_code']==company for r in issues),
+            dividend_flags=sum(r['company_code']==company and r['kind']=='CASH_DIVIDEND' for r in events),
+            bonus_flags=sum(r['company_code']==company and r['kind']=='BONUS_ISSUE' for r in events),
+            selected_holding_events=sum(r['company_code']==company for r in exposure),
+            unknown_adjustment_rows=sum(r['price_adjustment']=='UNKNOWN' for r in selected),
+            capital_events_needing_treatment=sum(r['company_code']==company for r in capital),
+            readiness='BLOCKED_UNREVIEWED_PRICE_BASIS_AND_ACTION_COVERAGE'))
+    db=dict(status='NOT_REQUESTED')
+    if with_database:
+        from sqlalchemy import select,text
+        from src.database import engine
+        from src.datastore_models import DataStoreDailyPrice
+        try:
+            with engine.connect() as connection:
+                connection.execute(text('SET TRANSACTION READ ONLY'))
+                connection.execute(text('SET LOCAL statement_timeout = 15000'))
+                stored=connection.execute(select(DataStoreDailyPrice.record_data)).scalars().all()
+                connection.rollback()
+            disk={(r['source_id'],r['instrument_code'],r['session_date']):r for r in rows}
+            mismatches=0
+            for record in stored:
+                key=(record['source_id'],record['instrument_code'],record['session_date'])
+                counterpart=disk.pop(key,None)
+                if counterpart is None or any(normalized(record.get(k))!=v for k,v in counterpart.items()): mismatches+=1
+            db=dict(status='MATCH' if not mismatches and not disk else 'MISMATCH',rows=len(stored),
+                    row_mismatches=mismatches,missing_rows=len(disk))
+        except Exception as error:
+            db=dict(status='UNAVAILABLE',error_type=type(error).__name__)
+    summary=dict(audit_date='2026-11-12',start=str(start),end=str(end),companies=len(companies),
+        expected_sessions=len(sessions),observed_sessions=len({r['session_date'] for r in rows}),
+        price_rows=len(rows),price_issue_rows=len(issues),source_count=len(source_checks),
+        sources_hash_match=all(r['hash_matches'] for r in source_checks),source_row_mismatches=len(source_mismatches),
+        duplicate_keys=sum(len(v)>1 for v in keyed.values()),database=db,
+        adjustment_statuses=dict(Counter(r['price_adjustment'] for r in rows)),
+        verification_statuses=dict(Counter(r['verification_status'] for r in rows)),
+        missing_availability_rows=sum(not r['available_at'] for r in rows),
+        missing_previous_close=[dict(company_code=r['company_code'],session_date=r['session_date']) for r in rows if not r['previous_close']],
+        corporate_action_flags=dict(Counter(e['kind'] for e in events)),missing_event_terms=len(events),
+        capital_events_needing_treatment=len(capital),selected_holding_events=len(exposure),
+        entry_statuses=dict(Counter(r['status'] for r in entries)),
+        secondary_close_comparison=dict(compared=len(rows)-secondary_missing,missing=secondary_missing,
+                                        differences=secondary_differences,relative_tolerance='0.00000001'),
+        returns_ready=False,historical_validated=False,
+        blockers=['PRICE_ADJUSTMENT_UNREVIEWED','ACTION_TERMS_AND_COMPLETENESS_UNREVIEWED',
+                  'SIGNAL_SOURCE_HISTORICAL_AVAILABILITY_UNVERIFIED','TERMINAL_SIGNAL_HAS_NO_EXECUTION_BAR'],
+        notes=['Opening price is the first traded price, not a guaranteed auction fill.',
+               'Blank action flags do not certify an independently complete corporate-action ledger.',
+               'Corporate-action effective date does not establish cash payment date.',
+               'Last signal is terminal within this archive; future prices are not fabricated.'])
+    outputs=[('company_readiness.csv',company_summary,list(company_summary[0])),
+             ('price_issues.csv',issues,['company_code','session_date','issue']),
+             ('corporate_action_gaps.csv',events,list(events[0]) if events else ['company_code','session_date','kind','status']),
+             ('capital_event_review.csv',capital,list(capital[0]) if capital else ['company_code','effective_date','portfolio_treatment']),
+             ('rebalance_inputs.csv',entries,list(entries[0])),
+             ('selected_holding_event_gaps.csv',exposure,list(exposure[0]) if exposure else ['as_of','company_code','session_date']),
+             ('source_integrity.csv',source_checks,list(source_checks[0])),
+             ('source_row_mismatches.csv',source_mismatches,['company_code','session_date'])]
+    for name,records,fields in outputs: write(name,records,fields)
+    summary['input_sha256']={str(p.relative_to(project)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (
+        dataset/'manifest.json',dataset/'datastore_daily_prices.csv',
+        project/'outputs/kap_capital_evidence/capital_timeline.csv',
+        project/'outputs/research_balanced_scores_20261108/summary.json',
+        project/'config/datastore_ticker_history.toml')}
+    (output/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps({k:v for k,v in summary.items() if k!='input_sha256'},ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    audit(
-        Path("outputs/market_data"),
-        Path("outputs/BIST30_KAP_2025-10-23_asof_2026-10-23"),
-        Path("outputs/market_validation"),
-    )
+    import argparse
+    parser=argparse.ArgumentParser(description='Piyasa verisi ve portföy girdileri denetimi')
+    parser.add_argument('--portfolio-readiness',action='store_true')
+    parser.add_argument('--dataset',type=Path,default=Path('outputs/datastore_identity_complete_20261108'))
+    parser.add_argument('--output',type=Path)
+    parser.add_argument('--with-database',action='store_true',help='PostgreSQL ile salt okunur karşılaştırma')
+    args=parser.parse_args()
+    if args.portfolio_readiness:
+        audit_portfolio_inputs(args.dataset,args.output or Path('outputs/portfolio_data_review_20261112'),
+                               with_database=args.with_database)
+    else:
+        audit(Path("outputs/market_data"),Path("outputs/BIST30_KAP_2025-10-23_asof_2026-10-23"),
+              args.output or Path("outputs/market_validation"))

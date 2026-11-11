@@ -1,6 +1,6 @@
 # Sermaye zaman çizelgesi ve ISCTR çok sınıflı değerleme
 
-**Güncelleme — 2 Kasım 2026:** Aşağıdaki 31 Ekim incelemesindeki 172 eksik belgenin 100'ü indirildi. [Yeni rapor](kap_capital_progress_2026-11-02.md), 191/263 kapsamı ve MKK kaynaklarıyla düzeltilen sermaye zamanlarını açıklar. Mayıs/Haziran kayıtları artık 12 Mayıs/9 Haziran kaydi ihraç tarihleriyle ve o gün yayımlanan MKK kaynaklarıyla yüklenir; eski şirket tamamlama tarihleri yalnızca ayrı karşılaştırma kanıtlarıdır. Bu dosyanın aşağıdaki sonuçları önceki çalışma anını belgeler.
+**Güncelleme — 2 Kasım 2026:** Aşağıdaki 31 Ekim incelemesindeki 172 eksik belgenin 100'ü indirildi. [Yeni rapor](research/kap_capital_progress_2026-11-02.md), 191/263 kapsamı ve MKK kaynaklarıyla düzeltilen sermaye zamanlarını açıklar. Mayıs/Haziran kayıtları artık 12 Mayıs/9 Haziran kaydi ihraç tarihleriyle ve o gün yayımlanan MKK kaynaklarıyla yüklenir; eski şirket tamamlama tarihleri yalnızca ayrı karşılaştırma kanıtlarıdır. Bu dosyanın aşağıdaki sonuçları önceki çalışma anını belgeler.
 
 31 Ekim 2026. Katalog sürümü 1.2.0. Backtest kapsamı 23 Ekim 2025–23 Ekim 2026.
 

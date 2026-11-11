@@ -398,5 +398,45 @@ class MarketDatasetTests(unittest.TestCase):
         self.assertIn("source unavailable", dataset.manifest[1].price_error)
 
 
+class PortfolioInputAuditTests(unittest.TestCase):
+    def test_ex_date_on_entry_is_excluded_and_on_exit_belongs_to_old_holder(self):
+        from scripts.audit_market_data import holding_event_eligible
+        entry,exitday=date(2026,3,24),date(2026,4,24)
+        self.assertFalse(holding_event_eligible(entry,entry,exitday))
+        self.assertTrue(holding_event_eligible(entry,exitday,exitday))
+        self.assertFalse(holding_event_eligible(entry,date(2026,4,25),exitday))
+
+    def test_reviewed_calendar_matches_full_period_and_half_days(self):
+        from scripts.audit_market_data import expected_sessions, HALF_DAYS
+        sessions=expected_sessions(date(2025,10,23),date(2026,10,23))
+        self.assertEqual(len(sessions),252)
+        self.assertIn(date(2025,10,28),sessions)
+        self.assertIn(date(2026,3,19),sessions)
+        self.assertIn(date(2026,5,26),sessions)
+        self.assertIn(date(2026,5,26),HALF_DAYS)
+        for day in (date(2025,10,29),date(2026,3,20),date(2026,5,27),date(2026,5,28),date(2026,5,29)):
+            self.assertNotIn(day,sessions)
+        with self.assertRaises(ValueError): expected_sessions(date(2027,1,1),date(2027,1,2))
+
+    def test_cash_and_bonus_events_remain_distinct_and_multi_codes_supported(self):
+        from scripts.audit_market_data import corporate_actions
+        self.assertEqual(corporate_actions('03-06'),('BONUS_ISSUE','CASH_DIVIDEND'))
+        self.assertEqual(corporate_actions(''),())
+        self.assertEqual(corporate_actions('00'),())
+        self.assertEqual(corporate_actions('77'),('UNKNOWN_CODE:77',))
+
+    def test_price_checks_do_not_approve_missing_or_invalid_execution_values(self):
+        from scripts.audit_market_data import price_issues
+        row=dict(open='10',high='11',low='9',close='10.5',traded_volume='100',
+                 traded_value_try='1050',suspended_code='0')
+        self.assertEqual(price_issues(row),())
+        for field,value,issue in [('open','','INVALID_OPEN'),('close','0','NONPOSITIVE_PRICE'),
+                                  ('close','NaN','INVALID_CLOSE'),('low','10.4','INCONSISTENT_OHLC'),
+                                  ('traded_volume','0','ZERO_TRADED_VOLUME'),
+                                  ('suspended_code','1','SUSPENSION_FLAG')]:
+            with self.subTest(field=field,value=value):
+                self.assertIn(issue,price_issues(dict(row,**{field:value})))
+
+
 if __name__ == "__main__":
     unittest.main()

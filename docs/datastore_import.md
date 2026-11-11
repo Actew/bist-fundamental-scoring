@@ -167,12 +167,12 @@ Veritabanı testleri dahil **257 test ve 168 alt test geçti**.
 Sonraki masaüstü toplu aktarımında Haziran örneği kaldırıldı. Kod eşleştirmesinden
 önce kapsam 379 aylık ve 7.329 günlük kayıttı; 13 aylık dosya aralığı
 tamamlanmıştı. Ayrıntılar
-[8 Kasım toplu aktarım raporunda](datastore_desktop_import_2026-11-08.md).
+[8 Kasım toplu aktarım raporunda](research/datastore_desktop_import_2026-11-08.md).
 Yeni biçim uyarlamaları dahil 259 test ve 170 alt test geçti.
 
 KOZAL/TRALT tarihli eşleştirmesiyle güncel toplam **390 aylık ve 7.560 günlük**
 kayıttır. Her ay ve her gözlenen işlem tarihinde sabit 30 şirket de bulunur.
-265 test ve 170 alt test geçti. [Kimlik eşleştirme raporu](datastore_kozal_identity_2026-11-08.md).
+265 test ve 170 alt test geçti. [Kimlik eşleştirme raporu](research/datastore_kozal_identity_2026-11-08.md).
 
 Kimlik politikası, resmî Borsa İstanbul PDF'sinin `outputs/datastore_ticker_evidence/`
 altındaki kopyasını kullanıldığı anda SHA-256 ile kontrol eder. Bu arşiv Git dışında

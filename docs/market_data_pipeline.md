@@ -1,5 +1,9 @@
 # BIST Scoring Piyasa Verisi Hattı
 
+Güncel DataStore günlük fiyatları ve şirket işlemlerinin getiri hesabına
+uygunluğu için [12 Kasım portföy veri denetimini](portfolio_data_readiness_2026-11-12.md)
+okuyun. Aşağıdaki prototip hattının veri statüleri ayrı tutulur.
+
 Sürüm: 1.0.0  
 Tarih: 30 Ekim 2026
 
