@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "review_date": "2026-11-12",
+  "ohlc_basis": "RAW_TRADED",
+  "scope": "Only pinned DataStore daily OHLC; previous_close is last traded close, not theoretical ex-date base. No historical-availability certification.",
+  "dataset_sha256": {
+    "manifest.json": "cf53a6359c45c2c6bcfcfa9a7e9cb5af33e8ee7795920fd38cc4dd9a4fab76f8",
+    "datastore_daily_prices.csv": "20dc0248e2e53edb46151a91b92de1d4c8a3fab67c7a841f57297d85ae79a7b4"
+  },
+  "daily_source_sha256": [
+    "080a8e43ccde6478c5ffc10e48484df7cb2981031d6ce3ce968b72852237c0b5",
+    "15db8115b347bdd047a4dfd25be472fee0f78c115d50f8d89aa4a501a70ca7a2",
+    "2a3152bfa04de48bf243bf108fca4eaef118d9956824e77dc9e5444fabf6ec8a",
+    "43e5e6f5da966d34eb2b88deb13371e668dc658cc33442cdba3dfcdd26af8c89",
+    "47c11eed8cc017108ab4333014913c2a92b6423b630e309240bb0a554b62bc17",
+    "4fb87e2b4b406dee46c737d4e3248360dcfb2dd58cf016867956e42ebd123777",
+    "5c3e722455b32ee13afb124f6cc34dbc605189727a72d16026fd037b4944ad92",
+    "77565fa6186d743e8bff09f39afc95bcc9c4e75d5c3dd53d68bc5ce1531a37f2",
+    "9119cf7c8e28794562c4574221f24b1c6a6ebed7284564b77aca30655208449f",
+    "a0fa87c880af5f0ec6cb1f9a07995a561c0224024de64c57aafe8af2a3e284f4",
+    "ae7842a2674f78758074c970d55532059a236d0010c5a6bfb441dfa5c273cb78",
+    "d4adc84a776391944e45c915b97820c5b5190ec4a3917dd2feed0bd3497abd93",
+    "db881ae97bb833c3f3d64ebce42b32c3fe7986cbadc5879762baef7be9dc3126",
+    "dd04b44396e7352ec430bce23d182c0cafc894371ee596185ab8b3730bed0a08"
+  ],
+  "evidence": [
+    {
+      "source_path": "outputs/price_basis_review_20261112/sources/technical_documents.html",
+      "source_url": "https://www.borsaistanbul.com/teknik-kaynaklar/teknik-dokumanlar",
+      "source_sha256": "9eca2ef481cd52ff33b87f886454992abad9581a287b9359c559376e6087893a",
+      "retrieved_at": "2026-11-12T08:03:06.997602+00:00"
+    },
+    {
+      "source_path": "outputs/price_basis_review_20261112/sources/equity_bulletin_format_v1_14.pdf",
+      "source_url": "https://www.borsaistanbul.com/files/pay-piyasasi-veri-bildirim-ve-kabul-formatlari.pdf",
+      "source_sha256": "84d25d9af2bdc14cd37ef30d4e6b82c39c0a0aba91f05ccd6a34e14829d19b9f",
+      "retrieved_at": "2026-11-12T08:03:10.574992+00:00"
+    },
+    {
+      "source_path": "outputs/price_basis_review_20261112/sources/theoretical_prices_2025.pdf",
+      "source_url": "https://www.borsaistanbul.com/files/Ek-ozsermaye-hallerinde-paylar%C4%B1n-teorik-referans-fiyatlar%C4%B1n%C4%B1n-belirlenmesi-prosed%C3%BCr%C3%BC.pdf",
+      "source_sha256": "128d1df6803f417f0451404df3983f3ccfbe0549657db390851a9da0fc23e1d7",
+      "retrieved_at": "2026-11-12T08:03:14.791382+00:00"
+    },
+    {
+      "source_path": "outputs/price_basis_review_20261112/sources/theoretical_prices_2026.pdf",
+      "source_url": "https://www.borsaistanbul.com/files/teorik-fiyatlarin-belirlenmesi-03-04-2026.pdf",
+      "source_sha256": "befa8aeadbde486e9b9eb708f0cbd627a37e8b90a560c18fafa701de9d4eeb72",
+      "retrieved_at": "2026-11-12T08:03:18.389671+00:00"
+    }
+  ],
+  "review_notes": [
+    "Exchange bulletin specification v1.14 section2.1.4 pages8-10: open=first price of session; close=last price of session; previous_close=last close before report date.",
+    "Header variation is preserved: DataStore monthly pack has52 columns; specification has added/renamed fields. Exact field names and archived records were inspected.",
+    "Official2025 and2026 theoretical-price procedures section6.1 subtract gross cash from pre-event last close for theoretical price. This does not back-adjust prior traded OHLC.",
+    "All31 DataStore flagged action dates retain prior traded close; seven source-reviewed dividends and BIMAS2026-05-14 bonus discontinuity corroborate unadjusted OHLC.",
+    "Review made now; neither downloaded time nor this metadata establishes historical publication or complete corporate actions."
+  ]
+}

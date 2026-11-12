@@ -93,6 +93,38 @@ notes = [
 official_references = ["https://www.kap.org.tr/", "https://www.borsaistanbul.com/"]
 
 [[sources]]
+id = "kap_cash_dividend_schedules"
+name_tr = "Kaynakla doğrulanmış KAP nakit temettü takvimleri"
+status = "active_reviewed_subset"
+authority = "Kamuyu Aydınlatma Platformu"
+point_in_time_field = "available_at"
+fields = ["security_code", "isin", "ex_date", "record_date", "payment_date", "gross_per_unit", "net_per_unit", "quoted_nominal_unit_try", "source_id", "source_sha256"]
+notes = [
+  "Yalnız kaynak HTML hash'i, şirket kimliği, işlem gören pay grubu ve kesinleşen taksiti doğrulanan kayıtlar kullanılır.",
+  "Ödeme tarihi KAP'ta ilan edilen hesaba giriş takvimidir; fiili banka ödeme dekontu onayı değildir.",
+  "Brüt ve net tutar birlikte saklanır; yatırımcıya özgü vergi politikası otomatik seçilmez.",
+  "Portföyün ayrı sürümlü politikası ana araştırma senaryosunda KAP netini, karşılaştırmada brütü kullanır; kaynak tutarları değiştirilmez.",
+  "Kaynak yayımlanma zamanından önce temettü takvimi görünür değildir; sonradan öğrenilen olay sinyal tarihine taşınmaz.",
+]
+official_references = ["https://www.kap.org.tr/"]
+
+[[sources]]
+id = "datastore_reviewed_daily_ohlc"
+name_tr = "BIST DataStore incelenmiş günlük işlem fiyatları"
+status = "active_reviewed_subset"
+authority = "Borsa İstanbul"
+point_in_time_field = "available_at"
+fields = ["source_id", "session_date", "open", "high", "low", "close", "source_reported_basis", "effective_ohlc_basis", "available_at"]
+notes = [
+  "Yalnız price_basis_reviews.json ile hash'i sabitlenmiş kaynak ve veri setinde OHLC anlamı RAW_TRADED olarak onaylanmıştır.",
+  "İnceleme tarihi geçmişteki yayımlanma saati değildir; tarihsel kullanılabilirlik ayrıca doğrulanır.",
+  "Ham CSV ve veritabanındaki UNKNOWN alanı korunur; doğrulama ayrı katmanda uygulanır.",
+  "Önceki kapanış, son gerçekleşmiş kapanıştır; temettüsüz günün teorik baz fiyatı değildir.",
+  "İkincil borsapy serisi ve gelecekte indirilecek dosyalar bu onayı otomatik devralmaz.",
+]
+official_references = ["https://www.borsaistanbul.com/files/pay-piyasasi-veri-bildirim-ve-kabul-formatlari.pdf"]
+
+[[sources]]
 id = "datastore_valuations"
 name_tr = "BIST DataStore aylık değerleme kesitleri"
 status = "source_reported_research"

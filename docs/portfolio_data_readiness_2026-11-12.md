@@ -1,5 +1,9 @@
 # Portföy ve getiri motoru: fiyat ve şirket işlemleri denetimi
 
+**Takip çalışması:** Seçili yedi temettü takvimi daha sonra tamamlandı.
+[KAP tutarları ve yeni denetim sonucu](cash_dividend_review_2026-11-12.md).
+Aşağıdaki tablolar ilk kapsam denetiminin korunmuş başlangıç durumudur.
+
 **Denetim:** 12 Kasım 2026. **İncelenen dönem:** 23 Ekim 2025–23 Ekim 2026.
 **Sonuç:** Günlük fiyat kapsamı tamam. Temettü ve sermaye hareketlerinin
 portföy etkisi tamamlanmadığı için toplam getiri hesabı henüz hazır değil.

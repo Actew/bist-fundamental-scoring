@@ -17,6 +17,8 @@ okuyun. Bazı araçların varsayılan çıktı klasörleri tarihli ve sabittir.
 | `calculate_database_ratios` | Veritabanı bağlantılı rasyo hesabı |
 | `build_financial_scores` | Finansal kalite stratejisinin skor ve seçimleri |
 | `build_research_scores` | Ayrı dengeli araştırma stratejisinin skor ve seçimleri |
+| `run_portfolio` | Mevcut sıralı seçimlerle ayrı net/brüt portföy, işlem, temettü ve getiri raporu; rasyo ağırlıklarını değiştirmez |
+| `compare_strategies` | Ana stratejiyi koruyarak aynı rasyo kesitinde farklı ağırlık/filtrelerden ilk beşi yeniden üretir; net/brüt sonuçları karşılaştırır |
 | `audit_dataset_coverage` | Şirket/dönem kalem kapsamı ve eksik girdi raporu |
 | `audit_market_data` | Fiyat/pay adedi adayları; `--portfolio-readiness` ile DataStore portföy girdi denetimi |
 | `validate_growth_ratios` | Karşılaştırmalı dönem ve büyüme kontrolü |
@@ -24,6 +26,37 @@ okuyun. Bazı araçların varsayılan çıktı klasörleri tarihli ve sabittir.
 Bir aracın burada bulunması otomatik çalıştırılacağı veya çıktısının tarihsel
 olarak doğrulanmış olduğu anlamına gelmez. Araştırma skoru ve veri statüleri
 korunmuştur.
+
+Portföy raporunu mevcut yerel kanıt arşiviyle üretmek için yeni bir çıktı
+klasörü seçin. Aynı klasörün üzerine yazılmaz:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_portfolio --output outputs/portfolio_new
+```
+
+Varsayılan başlangıç 1.000.000 TL, 1 nominal işlem birimi lot ve sıfır
+komisyon/kaymadır. `--initial-cash`, `--commission-bps`, `--slippage-bps`,
+`--lot-size` ayarlanabilir. 1 baz puan %0,01'dir; maliyet oranları alış ve
+satışın her birine uygulanır. `net/` ve `gross/` ayrı çıktılardır.
+[Uygulama, testler ve araştırma sınırları](../docs/portfolio_engine_2026-11-12.md).
+
+Ayrı örnek stratejileri aynı veri, dönem ve maliyetle karşılaştırmak için:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.compare_strategies --output outputs/strategy_comparison_new
+```
+
+Varsayılan deneme dosyaları `config/strategy_variants/` altındadır. Kendi TOML
+dosyalarını `--strategies yol1.toml yol2.toml` ile verebilirsin; mevcut ana
+strateji her zaman ayrıca referans olarak eklenir. Dosyaların farklı `id`
+değerleri olmalı. Ağırlıklar 1'e toplamlanır; 0 ağırlık puanlamayı kapatır,
+bağımsız filtreyi kapatmaz. `--commission-bps`, `--slippage-bps`,
+`--initial-cash`, `--lot-size` bütün stratejilere aynı uygulanır.
+[Kullanım ve gerçek karşılaştırma raporu](../docs/strategy_comparison_2026-11-12.md).
+
+Tek bir varyantın üretilmiş seçimlerini ayrıca çalıştırırken `run_portfolio`
+için `--scores <skor_klasörü> --strategy <aynı_klasör/strategy.toml>` birlikte
+verilir. Seçimin ait olduğu tam strateji kopyası doğrulanır; ana dosya değiştirilmez.
 
 ## Uzman incelemeleri: research klasörü
 

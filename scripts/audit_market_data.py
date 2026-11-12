@@ -158,13 +158,15 @@ def price_issues(row):
 
 
 def audit_portfolio_inputs(dataset, output, *, with_database=False):
-    """Read-only input audit; does not approve source prices or calculate returns."""
+    """Read-only source/basis audit; does not certify history or calculate returns."""
     import hashlib
     import json
     from collections import defaultdict
     from datetime import timedelta
-    from src.providers.datastore import read_daily_prices
+    from src.providers.datastore import read_daily_prices, load_reviewed_price_bases
     from src.providers.datastore_identity import load_datastore_ticker_history
+    from src.providers.dividends import load_reviewed_dividends, DEFAULT_REVIEWS as DIVIDEND_REVIEWS
+    from src.services.portfolio_policy import load_portfolio_policy, dividend_cash_per_unit, DEFAULT_POLICY
 
     project = Path(__file__).resolve().parents[1]
     dataset, output = dataset.resolve(), output.resolve()
@@ -177,6 +179,10 @@ def audit_portfolio_inputs(dataset, output, *, with_database=False):
             writer.writeheader();writer.writerows(rows)
     manifest=json.loads((dataset/'manifest.json').read_text(encoding='utf-8'))
     rows=read(dataset/'datastore_daily_prices.csv')
+    price_bases=load_reviewed_price_bases(dataset)
+    policy=load_portfolio_policy()
+    effective_basis=lambda row:price_bases.get(row['source_id'],'UNKNOWN')
+    basis_ready=bool(rows) and all(effective_basis(r)=='RAW_TRADED' for r in rows)
     companies=load_sector_catalog().company_codes
     start,end=date(2025,10,23),date(2026,10,23)
     sessions=expected_sessions(start,end)
@@ -222,15 +228,35 @@ def audit_portfolio_inputs(dataset, output, *, with_database=False):
         if not other: secondary_missing+=1;continue
         if abs(Decimal(row['close'])-Decimal(other['raw_close']))>Decimal('0.00000001')*abs(Decimal(row['close'])):
             secondary_differences+=1
-    # Event terms are not supplied by the daily flags or aggregate dividend yields.
+    # Join only source-locked schedules. Daily flags and annual yields are not terms.
+    dividends={(e.company_code,str(e.ex_date)):e for e in load_reviewed_dividends(
+        as_of=datetime(2026,10,23,23,59,59,tzinfo=ZoneInfo('Europe/Istanbul')))}
     events=[]
     for row in rows:
         for kind in corporate_actions(row['corporate_action_code']):
-            events.append(dict(company_code=row['company_code'],session_date=row['session_date'],
+            event=dict(company_code=row['company_code'],session_date=row['session_date'],
                 instrument_code=row['instrument_code'],action_code=row['corporate_action_code'],kind=kind,
                 source_id=row['source_id'],source_row=row['source_row'],source_url=row['source_url'],
                 cash_per_quoted_unit='',payment_date='',share_multiplier='',subscription_price='',
-                status='EVENT_TERMS_MISSING'))
+                gross_cash_per_quoted_unit='',net_cash_per_quoted_unit='',cash_basis='NOT_SELECTED',
+                record_date='',quoted_nominal_unit_try='',withholding_pct='',dividend_source_id='',
+                dividend_source_url='',dividend_source_sha256='',dividend_available_at='',installment='',
+                status='EVENT_TERMS_MISSING')
+            reviewed=dividends.get((row['company_code'],row['session_date'])) if kind=='CASH_DIVIDEND' else None
+            if reviewed:
+                if row['instrument_code']!=reviewed.security_code+'.E':
+                    raise ValueError('Dividend share class and daily instrument disagree')
+                event.update(gross_cash_per_quoted_unit=reviewed.gross_per_unit,
+                    net_cash_per_quoted_unit=reviewed.net_per_unit,payment_date=reviewed.payment_date,
+                    record_date=reviewed.record_date,quoted_nominal_unit_try=reviewed.quoted_nominal_unit_try,
+                    withholding_pct=reviewed.withholding_pct,dividend_source_id=reviewed.source_id,
+                    dividend_source_url=reviewed.source_url,dividend_source_sha256=reviewed.source_sha256,
+                    dividend_available_at=reviewed.available_at,installment=reviewed.installment,
+                    status='VERIFIED_KAP_SCHEDULE')
+                if effective_basis(row)=='RAW_TRADED':
+                    event.update(cash_per_quoted_unit=dividend_cash_per_unit(reviewed,policy,price_basis=effective_basis(row)),
+                                 cash_basis=policy.dividend_basis)
+            events.append(event)
     timeline=read(project/'outputs/kap_capital_evidence/capital_timeline.csv')
     capital=[dict(r,portfolio_treatment='UNREVIEWED_DO_NOT_INFER_HOLDER_SHARE_CHANGE') for r in timeline
              if r['kind']=='COMPLETED_ISSUE' and str(start)<=r['effective_date']<=str(end)]
@@ -259,9 +285,11 @@ def audit_portfolio_inputs(dataset, output, *, with_database=False):
             dividend_flags=sum(r['company_code']==company and r['kind']=='CASH_DIVIDEND' for r in events),
             bonus_flags=sum(r['company_code']==company and r['kind']=='BONUS_ISSUE' for r in events),
             selected_holding_events=sum(r['company_code']==company for r in exposure),
-            unknown_adjustment_rows=sum(r['price_adjustment']=='UNKNOWN' for r in selected),
+            selected_holding_unresolved_events=sum(r['company_code']==company and r['status']!='VERIFIED_KAP_SCHEDULE' for r in exposure),
+            unknown_adjustment_rows=sum(effective_basis(r)=='UNKNOWN' for r in selected),
+            source_reported_unknown_adjustment_rows=sum(r['price_adjustment']=='UNKNOWN' for r in selected),
             capital_events_needing_treatment=sum(r['company_code']==company for r in capital),
-            readiness='BLOCKED_UNREVIEWED_PRICE_BASIS_AND_ACTION_COVERAGE'))
+            readiness='BLOCKED_ACTION_COVERAGE_AND_HISTORY' if basis_ready else 'BLOCKED_UNREVIEWED_PRICE_BASIS_AND_ACTION_COVERAGE'))
     db=dict(status='NOT_REQUESTED')
     if with_database:
         from sqlalchemy import select,text
@@ -289,27 +317,44 @@ def audit_portfolio_inputs(dataset, output, *, with_database=False):
         sources_hash_match=all(r['hash_matches'] for r in source_checks),source_row_mismatches=len(source_mismatches),
         duplicate_keys=sum(len(v)>1 for v in keyed.values()),database=db,
         adjustment_statuses=dict(Counter(r['price_adjustment'] for r in rows)),
+        effective_adjustment_statuses=dict(Counter(effective_basis(r) for r in rows)),
+        price_basis_review_status='VERIFIED_RAW_TRADED' if basis_ready and not source_mismatches and not issues else 'BLOCKED',
         verification_statuses=dict(Counter(r['verification_status'] for r in rows)),
         missing_availability_rows=sum(not r['available_at'] for r in rows),
         missing_previous_close=[dict(company_code=r['company_code'],session_date=r['session_date']) for r in rows if not r['previous_close']],
-        corporate_action_flags=dict(Counter(e['kind'] for e in events)),missing_event_terms=len(events),
+        corporate_action_flags=dict(Counter(e['kind'] for e in events)),
+        verified_dividend_schedules=sum(e['status']=='VERIFIED_KAP_SCHEDULE' for e in events),
+        missing_event_terms=sum(e['status']!='VERIFIED_KAP_SCHEDULE' for e in events),
         capital_events_needing_treatment=len(capital),selected_holding_events=len(exposure),
+        selected_holding_event_gaps=sum(e['status']!='VERIFIED_KAP_SCHEDULE' for e in exposure),
+        cash_policy='KAP_REPORTED_'+policy.dividend_basis+'_PRIMARY_GROSS_COMPARISON',
+        portfolio_policy_version=policy.version,
+        dividend_receivable_recognition='EX_DATE_POSITION_BEFORE_OPEN',
+        dividend_cash_recognition='PAYMENT_DATE_END_OF_DAY',
+        dividend_reinvestment='NEXT_REBALANCE_STRICTLY_AFTER_PAYMENT_DATE',
+        portfolio_cash_calculated=False,
         entry_statuses=dict(Counter(r['status'] for r in entries)),
         secondary_close_comparison=dict(compared=len(rows)-secondary_missing,missing=secondary_missing,
                                         differences=secondary_differences,relative_tolerance='0.00000001'),
         returns_ready=False,historical_validated=False,
-        blockers=['PRICE_ADJUSTMENT_UNREVIEWED','ACTION_TERMS_AND_COMPLETENESS_UNREVIEWED',
+        blockers=([] if basis_ready and not source_mismatches and not issues else ['PRICE_ADJUSTMENT_UNREVIEWED'])+['ACTION_TERMS_AND_COMPLETENESS_UNREVIEWED',
                   'SIGNAL_SOURCE_HISTORICAL_AVAILABILITY_UNVERIFIED','TERMINAL_SIGNAL_HAS_NO_EXECUTION_BAR'],
         notes=['Opening price is the first traded price, not a guaranteed auction fill.',
                'Blank action flags do not certify an independently complete corporate-action ledger.',
                'Corporate-action effective date does not establish cash payment date.',
                'Last signal is terminal within this archive; future prices are not fabricated.'])
     outputs=[('company_readiness.csv',company_summary,list(company_summary[0])),
+             ('price_basis.csv',[dict(company_code=r['company_code'],session_date=r['session_date'],
+                 instrument_code=r['instrument_code'],source_id=r['source_id'],source_row=r['source_row'],
+                 source_reported_basis=r['price_adjustment'],effective_ohlc_basis=effective_basis(r)) for r in rows],
+                 ['company_code','session_date','instrument_code','source_id','source_row','source_reported_basis','effective_ohlc_basis']),
              ('price_issues.csv',issues,['company_code','session_date','issue']),
-             ('corporate_action_gaps.csv',events,list(events[0]) if events else ['company_code','session_date','kind','status']),
+             ('corporate_actions.csv',events,list(events[0]) if events else ['company_code','session_date','kind','status']),
+             ('corporate_action_gaps.csv',[e for e in events if e['status']!='VERIFIED_KAP_SCHEDULE'],list(events[0]) if events else ['company_code','session_date','kind','status']),
              ('capital_event_review.csv',capital,list(capital[0]) if capital else ['company_code','effective_date','portfolio_treatment']),
              ('rebalance_inputs.csv',entries,list(entries[0])),
-             ('selected_holding_event_gaps.csv',exposure,list(exposure[0]) if exposure else ['as_of','company_code','session_date']),
+             ('selected_holding_events.csv',exposure,list(exposure[0]) if exposure else ['as_of','company_code','session_date']),
+             ('selected_holding_event_gaps.csv',[e for e in exposure if e['status']!='VERIFIED_KAP_SCHEDULE'],list(exposure[0]) if exposure else ['as_of','company_code','session_date']),
              ('source_integrity.csv',source_checks,list(source_checks[0])),
              ('source_row_mismatches.csv',source_mismatches,['company_code','session_date'])]
     for name,records,fields in outputs: write(name,records,fields)
@@ -317,7 +362,12 @@ def audit_portfolio_inputs(dataset, output, *, with_database=False):
         dataset/'manifest.json',dataset/'datastore_daily_prices.csv',
         project/'outputs/kap_capital_evidence/capital_timeline.csv',
         project/'outputs/research_balanced_scores_20261108/summary.json',
-        project/'config/datastore_ticker_history.toml')}
+        project/'config/datastore_ticker_history.toml',DEFAULT_POLICY)}
+    if DIVIDEND_REVIEWS.exists():
+        summary['input_sha256'][str(DIVIDEND_REVIEWS.relative_to(project))]=hashlib.sha256(DIVIDEND_REVIEWS.read_bytes()).hexdigest()
+    basis_review=project/'config/price_basis_reviews.json'
+    if basis_review.exists():
+        summary['input_sha256'][str(basis_review.relative_to(project))]=hashlib.sha256(basis_review.read_bytes()).hexdigest()
     (output/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in summary.items() if k!='input_sha256'},ensure_ascii=False))
 

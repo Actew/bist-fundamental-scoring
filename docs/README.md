@@ -10,6 +10,10 @@
 - [DataStore aktarımı](datastore_import.md)
 - [Dengeli araştırma stratejisi](research_balanced_strategy.md)
 - [Portföy için fiyat ve şirket işlemleri kapsamı](portfolio_data_readiness_2026-11-12.md)
+- [Seçili yedi temettünün tutar ve ödeme tarihi doğrulaması](cash_dividend_review_2026-11-12.md)
+- [Fiyat düzeltme türü ve portföy temettü politikası](portfolio_price_dividend_policy_2026-11-12.md)
+- [Portföy/getiri motoru ve ayrı net–brüt sonuçları](portfolio_engine_2026-11-12.md)
+- [Değişken rasyo ağırlıkları ve filtrelerle strateji karşılaştırması](strategy_comparison_2026-11-12.md)
 
 ## Yöntem
 

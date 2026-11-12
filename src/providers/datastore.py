@@ -302,3 +302,51 @@ def read_daily_prices(path: str | Path) -> ParsedDataStoreSource:
     metadata.update(source_records=total, equity_records=len(records),
                     excluded_non_equity_records=skipped, observed_dates=sorted(all_dates))
     return ParsedDataStoreSource("daily_prices", metadata, tuple(records))
+
+
+def load_reviewed_price_bases(dataset, *, reviews_path=None, archive_root=None):
+    """Overlay a reviewed OHLC meaning on exact bytes; never rewrite source rows.
+
+    This certifies the price *basis*, not historical publication, action-ledger
+    completeness, guaranteed fills or the separate secondary price provider.
+    """
+    root = Path(archive_root or Path(__file__).resolve().parents[2]).resolve()
+    review_path = Path(reviews_path or root / "config/price_basis_reviews.json")
+    if not review_path.exists():
+        return {}
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    if review.get("schema_version") != 1 or review.get("ohlc_basis") != "RAW_TRADED":
+        raise DataStoreValidationError("Unsupported price-basis review")
+    dataset = Path(dataset)
+    for filename, expected in review["dataset_sha256"].items():
+        if filename not in {"manifest.json", "datastore_daily_prices.csv"}:
+            raise DataStoreValidationError("Invalid reviewed dataset file")
+        if hashlib.sha256((dataset / filename).read_bytes()).hexdigest() != expected:
+            raise DataStoreValidationError("Reviewed price dataset changed")
+    if set(review["dataset_sha256"]) != {"manifest.json", "datastore_daily_prices.csv"}:
+        raise DataStoreValidationError("Incomplete reviewed dataset identity")
+    for evidence in review["evidence"]:
+        path = (root / evidence["source_path"]).resolve()
+        if not path.is_relative_to(root):
+            raise DataStoreValidationError("Evidence path escapes archive")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != evidence["source_sha256"]:
+            raise DataStoreValidationError("Price-basis evidence changed")
+        if not evidence["source_url"].startswith("https://www.borsaistanbul.com/"):
+            raise DataStoreValidationError("Non-exchange price-basis evidence")
+    if not review["evidence"]:
+        raise DataStoreValidationError("Missing price-basis evidence")
+    manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
+    reviewed = review["daily_source_sha256"]
+    if not reviewed or len(set(reviewed)) != len(reviewed):
+        raise DataStoreValidationError("Missing or duplicate reviewed daily sources")
+    sources = [s for s in manifest["sources"] if s["kind"] == "daily_prices"]
+    if len(sources) != len(reviewed) or {s["source_id"] for s in sources} != set(reviewed):
+        raise DataStoreValidationError("Unreviewed daily source set")
+    for source in sources:
+        path = (dataset / source["archived_path"]).resolve()
+        if not path.is_relative_to(dataset.resolve()):
+            raise DataStoreValidationError("Daily source path escapes dataset")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != source["source_id"] or digest != source["source_sha256"]:
+            raise DataStoreValidationError("Reviewed daily source changed")
+    return {source_id: "RAW_TRADED" for source_id in reviewed}

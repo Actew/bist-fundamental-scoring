@@ -29,8 +29,10 @@ bunlar mevcut doğrulanmış veriyle aynı statüye yükseltilmez.
   [Kimlik eşleştirmesi ve güncel veri](research/datastore_kozal_identity_2026-11-08.md).
 - Günlük fiyat adayları var; şirket işlemleriyle birlikte getiri hesabına
   uygunlukları henüz tamamlanmış değil.
-- Getiri motoru ve kullanıcıya sunulan tek bir sonuç akışı eksik. Mevcut ana
-  giriş dosyası yalnız veritabanı bağlantısını kontrol ediyor.
+- Portföy/getiri motoru 12 Kasım'da mevcut seçimlerden ayrı net/brüt araştırma
+  simülasyonu üretecek şekilde tamamlandı. `scripts.run_portfolio` tek komutla
+  günlük değer, işlem, temettü ve aylık getiri CSV'lerini üretir. Kullanıcıya
+  sunulan birleşik sonuç görünümü ve tarihsel kaynak onayları henüz eksik.
 - PostgreSQL, mevcut 13 rasyolu motora bağlandı; net temettü verimi eklendi.
   Kaynak kesiti araştırma hesapları ve tarihsel kullanım kapısı ayrı tutulur.
   [Kullanım ve örnekler](database_ratio_engine.md).
@@ -67,8 +69,11 @@ bunlar mevcut doğrulanmış veriyle aynı statüye yükseltilmez.
 
 ## İşlem motoru için başlangıç taslağı
 
-Bu maddeler henüz uygulanmış portföy kuralları değildir; uygulama sırasında
-ayar dosyasında açıkça sürümlenecek başlangıç taslağıdır.
+Bu taslak 12 Kasım'da [sürümlü portföy motoruna](portfolio_engine_2026-11-12.md)
+uygulandı. Temettü sözleşmesi `portfolio_policy.toml`, işlem/maliyet seçenekleri
+komut parametreleri ve çıktı manifestinde açıkça saklanır. Genel sermaye
+işlemi uygulaması henüz yoktur; elde tutulan payda desteklenmeyen olay hesabı
+durdurur.
 
 - Ayın 23'ü gün sonundaki bilgi kesitinden sonraki ilk işlem seansında, o
   seansta erişilebilir bir fiyatla işlem yapılır. Aynı kapanışta gerçekleşme
@@ -121,3 +126,31 @@ tamamlamaz. 30 temettü ve 1 bedelsiz işaretinin uygulanabilir tutar/lot kayıt
 üç SASA sermaye olayının portföy anlamı ve fiyat düzeltme türü açık. Mevcut
 araştırma seçimlerinin olası elde tutma aralıklarında öncelikli 7 temettü var.
 Son sinyalin sonraki seansı 26 Ekim 2026, mevcut fiyat arşivinin dışındadır.
+
+12 Kasım takip çalışması: [mevcut seçimleri etkileyen 7 temettünün KAP tutar ve
+ödeme takvimleri](cash_dividend_review_2026-11-12.md) kaynak siciline bağlandı.
+Seçili elde tutma aralıklarında eksik temettü takvimi kalmadı. Tam evrendeki
+diğer 24 olay, fiyat düzeltme türü ve getiri motoru işleri ayrıca açık kaldı.
+
+Aynı günün [fiyat ve temettü politikası incelemesinde](portfolio_price_dividend_policy_2026-11-12.md)
+7.560 DataStore OHLC kaydı için `RAW_TRADED` anlamı kaynakla doğrulandı.
+Ana senaryo KAP net temettüsü, ayrı karşılaştırma brüt temettü olarak belirlendi;
+alacak hak kullanımında, nakit ödeme günü sonunda tanınır. Yeniden kullanım
+ödeme tarihinden sonraki ilk planlı dengelemede mümkündür. Fiyat türü engeli
+kalktı. Sıradaki iş bu sözleşmeyle portföy motorunu uygulamak; olay kapsamı,
+sinyallerin tarihsel kullanılabilirliği ve son sinyalin dönem sonu kuralı açık.
+
+12 Kasım motor teslimi: mevcut 13 sıralı seçim kesiti ve tüm rasyo ağırlıkları
+korunarak net ve brüt senaryolar 252 seansı tamamladı. 12 dengeleme, senaryo
+başına 73 işlem ve 7 temettü hakkı işlendi. Son sinyal beklemede bırakılıp
+mevcut pozisyonlar 23 Ekim kapanışından değerlendi. 413 test ve 185 alt test
+geçti; kaynak/işlem defterinden bağımsız tekrar hesaplama da eşleşti.
+[Sonuçlar ve devam eden kaynak sınırlamaları](portfolio_engine_2026-11-12.md).
+
+12 Kasım strateji deneyleri: `scripts.compare_strategies` aynı 5.070 rasyo
+kesitinde ayrı TOML ağırlık/filtre dosyalarından skor ve ilk beşi yeniden
+üretir; ana strateji referans olarak korunur. Örnek üç stratejinin altı
+senaryosundan dördü tamamlandı; kalite ağırlıklı iki senaryo eksik GUBRF
+temettüsü nedeniyle açık gerekçeyle engellendi. En iyi strateji otomatik
+seçilmez. 451 test ve 185 alt test geçti.
+[Parametreler, kullanım ve karşılaştırma](strategy_comparison_2026-11-12.md).

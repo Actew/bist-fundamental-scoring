@@ -95,6 +95,12 @@ Kapsam, dosyada gözlenen tarihlere göredir; henüz resmi işlem
 takvimiyle tamlık onayı değildir.
 
 Tüm kayıtlar `SOURCE_REPORTED`, fiyat düzeltme türü `UNKNOWN` durumundadır.
+
+12 Kasım takip incelemesinde mevcut 7.560 günlük OHLC kaydının türü, resmî
+bülten tanımları ve kaynak hash'leriyle ayrı bir katmanda `RAW_TRADED` olarak
+onaylandı. Orijinal `UNKNOWN` alanı değiştirilmedi. Bu onay tarihsel yayımlanma
+saatini veya başka bir dosyayı kapsamaz.
+[Fiyat ve temettü politikası raporu](portfolio_price_dividend_policy_2026-11-12.md).
 `published_at` ve `available_at` bilinmiyorsa boştur; finansal rapor dönemi ve
 solo/konsolide kapsamı tahmin edilmez. Düzeltilmiş fiyat sütunu yaratılmaz.
 Bu nedenle çıktı mevcut `DailyPriceBar` dosya biçimi gibi davranmaz ve mevcut
