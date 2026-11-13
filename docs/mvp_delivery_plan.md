@@ -154,3 +154,12 @@ senaryosundan dördü tamamlandı; kalite ağırlıklı iki senaryo eksik GUBRF
 temettüsü nedeniyle açık gerekçeyle engellendi. En iyi strateji otomatik
 seçilmez. 451 test ve 185 alt test geçti.
 [Parametreler, kullanım ve karşılaştırma](strategy_comparison_2026-11-12.md).
+
+13 Kasım GUBRF tamamlaması: 14 Ekim hak kullanımı için pay başına brüt
+4,4910179 TL, net 3,8173652 TL ve 16 Ekim ödeme tarihi KAP ihraççı,
+Borsa İstanbul ve MKK kayıtlarıyla eşleştirildi. Kalite varyantı 252 seansı
+net %2,4940 / brüt %2,9934 getiriyle tamamladı; altı senaryonun tamamı
+çalışıyor. Ağırlıklar, filtreler, seçimler ve diğer stratejilerin sonuçları
+korundu. 475 test ve 185 alt test geçti. Araştırma niteliği ve tarihsel kaynak
+doğrulamasındaki sınırlar sürüyor.
+[Kaynaklar, bağımsız kontrol ve güncel sonuçlar](research/gubrf_dividend_2026-11-13.md).

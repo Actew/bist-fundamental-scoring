@@ -2,6 +2,12 @@
 
 Plan tarihi: **11 Kasım 2026**.
 
+**12 Kasım durum notu:** Buradaki başlangıç değerlendirmesi ve öğrenme adımları
+tarihsel plan olarak korunuyor. Portföy/getiri motoru ve strateji karşılaştırması
+daha sonra eklendi. Güncel uygulama durumu için [teslim planını](mvp_delivery_plan.md),
+çalıştırma için [proje rehberini](../README.md) kullanın. Başlangıçta eksik görülen
+işler bugünün durum listesi değildir.
+
 **Kişisel çalışma düzeni güncellemesi:** Syntax değerlendirmesi ve haftada 7 gün,
 günde 2 saat çalışma tercihi sonrasında öğrenme planı
 [Kod sahipliği planı](bistscoring_kod_sahipligi_plani.md) ile ayrıntılandırıldı.

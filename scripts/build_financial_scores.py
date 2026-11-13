@@ -1,11 +1,12 @@
 """Financial-only ranking audit, not a return or trade-execution backtest."""
-import csv
 import argparse
-import hashlib
 import json
 from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
+
+from src.file_io import write_csv, digest
+from src.market_sessions import monthly_cutoffs
 
 from src.providers.kap_capital import ISTANBUL
 from src.providers.kap_dataset import load_financial_reports
@@ -21,24 +22,8 @@ from src.providers.balance_measurement import POLICY_VERSION as BALANCE_POLICY_V
 from src.providers.equity_table_reviews import REVIEWS as EQUITY_TABLE_REVIEWS
 
 
-def write(path, rows, *, fields=None):
-    with path.open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields or list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+write = write_csv
 
-
-def monthly_cutoffs(as_of=None):
-    cutoffs=[]
-    for offset in range(13):
-        year,month=divmod(2025*12+9+offset,12)
-        cutoffs.append(datetime(year,month+1,23,23,59,59,tzinfo=ISTANBUL))
-    if as_of is None:
-        return tuple(cutoffs)
-    selected=tuple(cutoff for cutoff in cutoffs if cutoff.date()==as_of)
-    if not selected:
-        raise ValueError('Requested date is outside the 13 configured monthly cutoffs')
-    return selected
 
 
 def main():
@@ -56,11 +41,11 @@ def main():
     reports = load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
     sectors = load_sector_catalog()
     peer_catalog, approved, peer_reports = (sectors,(),()) if args.without_peers else load_peer_data(sectors)
-    peer_digest=None if args.without_peers else hashlib.sha256(REVIEWS.read_bytes()).hexdigest()
-    measurement_digest=hashlib.sha256(MEASUREMENT_REVIEWS.read_bytes()).hexdigest()
-    index_digest=hashlib.sha256(PRICE_INDEX_REVIEWS.read_bytes()).hexdigest()
-    fx_digest=hashlib.sha256(FX_REVIEWS.read_bytes()).hexdigest()
-    materiality_digest=hashlib.sha256(MATERIALITY_POLICY.read_bytes()).hexdigest()
+    peer_digest=None if args.without_peers else digest(REVIEWS)
+    measurement_digest=digest(MEASUREMENT_REVIEWS)
+    index_digest=digest(PRICE_INDEX_REVIEWS)
+    fx_digest=digest(FX_REVIEWS)
+    materiality_digest=digest(MATERIALITY_POLICY)
     folder = args.output or Path('outputs/financial_scores_baseline' if args.without_peers else 'outputs/financial_scores_with_peers')
     folder.mkdir(parents=True, exist_ok=True)
     decisions, components, months = [], [], []
@@ -79,7 +64,7 @@ def main():
             row['fx_measurement_review_sha256']=fx_digest
             row['materiality_policy_sha256']=materiality_digest
             row['balance_policy_version']=BALANCE_POLICY_VERSION
-            row['equity_table_review_sha256']=hashlib.sha256(EQUITY_TABLE_REVIEWS.read_bytes()).hexdigest()
+            row['equity_table_review_sha256']=digest(EQUITY_TABLE_REVIEWS)
         decisions.extend(company_rows)
         components.extend(metric_rows)
         selected = sorted((r for r in company_rows if r['selected']), key=lambda r: r['rank'])
@@ -98,8 +83,8 @@ def main():
                    fx_measurement_review_sha256=fx_digest,
                    materiality_policy_sha256=materiality_digest,
                    balance_policy_version=BALANCE_POLICY_VERSION,
-                   equity_table_review_sha256=hashlib.sha256(EQUITY_TABLE_REVIEWS.read_bytes()).hexdigest(),
-                   financial_item_mapping_sha256=hashlib.sha256(Path('config/financial_item_mappings.csv').read_bytes()).hexdigest(),
+                   equity_table_review_sha256=digest(EQUITY_TABLE_REVIEWS),
+                   financial_item_mapping_sha256=digest(Path('config/financial_item_mappings.csv')),
                    decision_counts=dict(Counter(r['status'] for r in decisions)), months=months)
     (folder/'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print(json.dumps(summary), flush=True)

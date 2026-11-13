@@ -84,6 +84,16 @@ def test_ambiguous_share_class_installment_is_not_first_match():
     with pytest.raises(ValueError,match='ambiguous traded'): parse(duplicated.encode())
 
 
+def test_source_rounded_net_is_retained_instead_of_recomputed_from_tax_rate():
+    # GUBRF-like source precision: the published seven-place net is authoritative.
+    original='<td>3,0000000</td><td>300</td><td>15</td><td>2,5500000</td><td>255</td>'
+    reported='<td>4,4910179</td><td>449,10179</td><td>15</td><td>3,8173652</td><td>381,73652</td>'
+    result=parse(notice().decode().replace(original,reported).encode())
+    assert result['gross_per_unit']==Decimal('4.4910179')
+    assert result['net_per_unit']==Decimal('3.8173652')
+    assert result['net_per_unit']!=result['gross_per_unit']*Decimal('0.85')
+
+
 def test_wrong_issuer_is_rejected():
     with pytest.raises(ValueError,match='Issuer identity'):
         parse_cash_dividend(notice(),security_code='DEMO',ex_date=date(2026,9,30),issuer_profile_id='999')

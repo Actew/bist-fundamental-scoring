@@ -1,6 +1,5 @@
 """13 monthly fixed-universe research rankings, never a return backtest."""
 import argparse
-import csv
 from collections import Counter
 from dataclasses import asdict
 import hashlib
@@ -8,20 +7,17 @@ import json
 from pathlib import Path
 import shutil
 
+from src.file_io import write_csv, digest
+
 from src.database import SessionLocal
 from src.providers.database_ratios import load_database_ratio_inputs
 from src.sectors import load_sector_catalog
 from src.services.database_ratios import calculate_database_ratios
 from src.services.research_scoring import DEFAULT_STRATEGY,load_research_strategy,score_research_companies
-from scripts.build_financial_scores import monthly_cutoffs
+from src.market_sessions import monthly_cutoffs
 
 
-def write(path,rows,fields=None):
-    with path.open('w',encoding='utf-8-sig',newline='') as stream:
-        writer=csv.DictWriter(stream,fieldnames=fields or list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
-
+write = write_csv
 
 def main():
     parser=argparse.ArgumentParser(description='13 ayın 30 şirket × 13 rasyo araştırma skorları')
@@ -43,8 +39,8 @@ def main():
         financial_reports=report_ids,financial_mapping_sha256=data.mapping_sha256,
         valuation_sources=sorted({r.source_id for r in data.valuations}),
         daily_sources=sorted({r.source_id for r in data.prices}),
-        sector_profiles_sha256=hashlib.sha256(Path('config/sector_ratio_profiles.toml').read_bytes()).hexdigest(),
-        sector_history_sha256=hashlib.sha256(Path('config/company_sector_history.csv').read_bytes()).hexdigest(),
+        sector_profiles_sha256=digest(Path('config/sector_ratio_profiles.toml')),
+        sector_history_sha256=digest(Path('config/company_sector_history.csv')),
         scoring_strategy_sha256=digest),ensure_ascii=False,indent=2),encoding='utf-8')
     decisions,components,months=[],[],[]
     total_comparisons=Counter()

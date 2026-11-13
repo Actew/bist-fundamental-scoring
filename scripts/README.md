@@ -4,6 +4,16 @@ Komutlar proje kökünde `python -m scripts.<ad>` biçiminde çalıştırılır.
 Çalıştırma öncesinde ilgili aracın seçeneklerini ve kaynak/çıktı gereksinimini
 okuyun. Bazı araçların varsayılan çıktı klasörleri tarihli ve sabittir.
 
+Portföy, strateji karşılaştırması ve piyasa denetiminin çalışma yolları/dönemi
+`config/run_settings.toml` dosyasındadır. Üçü de `--run-settings başka.toml`
+seçeneğini kabul eder. Açık komut seçenekleri profil değerlerini geçersiz kılar;
+örneğin `--commission-bps 0` profildeki ücret yerine sıfır kullanır. Göreli
+profil yolları proje köküne göre çözülür.
+
+Bu komutlar `src/services/` içindeki iş akışlarını başlatır. CSV/hash araçları
+`src/file_io.py`, incelenmiş takvim `src/market_sessions.py` içindedir.
+[Düzenleme ve birebir sonuç kontrolü](../docs/research/runtime_refactor_2026-11-12.md).
+
 ## Rutin akış: bu klasör
 
 | Modül | İş |

@@ -1,0 +1,31 @@
+schema_version = 1
+
+[period]
+start = "2025-10-23"
+end = "2026-10-23"
+
+[paths]
+dataset = "outputs/datastore_identity_complete_20261108"
+scores = "outputs/research_balanced_scores_20261108"
+strategy = "config/research_balanced_strategy.toml"
+portfolio_policy = "config/portfolio_policy.toml"
+capital_timeline = "outputs/kap_capital_evidence/capital_timeline.csv"
+dividend_reviews = "config/dividend_event_reviews.json"
+price_basis_reviews = "config/price_basis_reviews.json"
+evidence_root = "."
+secondary_market_data = "outputs/market_data"
+kap_dataset = "outputs/BIST30_KAP_2025-10-23_asof_2026-10-23"
+portfolio_audit_output = "outputs/portfolio_data_review_20261112"
+market_audit_output = "outputs/market_validation"
+
+[portfolio]
+initial_cash = "1000000"
+commission_bps = "0"
+slippage_bps = "0"
+lot_size = "1"
+
+[comparison]
+variants = [
+  "config/strategy_variants/quality_focus_v1.toml",
+  "config/strategy_variants/stricter_filters_v1.toml",
+]

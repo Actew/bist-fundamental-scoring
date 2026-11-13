@@ -2,6 +2,7 @@
 
 ## Günlük çalışma ve kullanım
 
+- [Çalışma ayarları ve komut/motor düzeni](research/runtime_refactor_2026-11-12.md)
 - [MVP ve öğrenme yol haritası](mvp_ve_ogrenme_yol_haritasi.md)
 - [MVP teslim planı](mvp_delivery_plan.md)
 - [Kod sahipliği planı](bistscoring_kod_sahipligi_plani.md)
@@ -14,6 +15,7 @@
 - [Fiyat düzeltme türü ve portföy temettü politikası](portfolio_price_dividend_policy_2026-11-12.md)
 - [Portföy/getiri motoru ve ayrı net–brüt sonuçları](portfolio_engine_2026-11-12.md)
 - [Değişken rasyo ağırlıkları ve filtrelerle strateji karşılaştırması](strategy_comparison_2026-11-12.md)
+- [GUBRF temettüsü ve tamamlanan kalite stratejisinin net/brüt sonuçları](research/gubrf_dividend_2026-11-13.md)
 
 ## Yöntem
 
