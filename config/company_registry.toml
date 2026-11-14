@@ -1,0 +1,227 @@
+# Şirket sicili yatırım evreninden ayrıdır; yeni kayıt varsayılan evrene girmez.
+# active yalnız kimlik kaydının hazır olduğunu belirtir; finansal veri/emsal onayı değildir.
+# Sektör ve profil geçmişi company_sector_history.csv üzerinden seçilir.
+schema_version = 1
+
+[registry]
+version = "1.0.0"
+default_universe = "bist30_2025_10_23"
+
+[universes.bist30_2025_10_23]
+name = "BIST 30 2025-10-23 sabit evreni"
+kind = "fixed_snapshot"
+snapshot_date = "2025-10-23"
+expected_company_count = 30
+company_codes = ["AEFES", "AKBNK", "ASELS", "ASTOR", "BIMAS", "DSTKF", "EKGYO", "ENKAI", "EREGL", "FROTO", "GARAN", "GUBRF", "ISCTR", "KCHOL", "KOZAL", "KRDMD", "MGROS", "PETKM", "PGSUS", "SAHOL", "SASA", "SISE", "TAVHL", "TCELL", "THYAO", "TOASO", "TTKOM", "TUPRS", "ULKER", "YKBNK"]
+source_name = "Borsa İstanbul; mevcut doğrulanmış veri arşivinden korunan üyelik"
+source_url = "https://www.borsaistanbul.com/en/announcement/15220/borsa-istanbul-announces-the-constituent-changes-to-the-bist-stock-indices-fourth-quarter-2025"
+
+[[companies]]
+company_code = "AEFES"
+company_name = "ANADOLU EFES BİRACILIK VE MALT SANAYİİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140e95bea0140ed2fde10009d"
+
+[[companies]]
+company_code = "AKBNK"
+company_name = "AKBANK T.A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240e8d1830140e905edcd0006"
+
+[[companies]]
+company_code = "ASELS"
+company_name = "ASELSAN ELEKTRONİK SANAYİ VE TİCARET A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a1413b7ef401413bc2251e0047"
+
+[[companies]]
+company_code = "ASTOR"
+company_name = "ASTOR ENERJİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/8acae2c562329bd10164405fe6c17996"
+
+[[companies]]
+company_code = "BIMAS"
+company_name = "BİM BİRLEŞİK MAĞAZALAR A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140e95be70140ee1b7b030119"
+
+[[companies]]
+company_code = "DSTKF"
+company_name = "DESTEK FİNANS FAKTORİNG A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a1415f4d9b01415fe0caa830df"
+
+[[companies]]
+company_code = "EKGYO"
+company_name = "EMLAK KONUT GAYRİMENKUL YATIRIM ORTAKLIĞI A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a2422d9a780142513cda5b232e"
+
+[[companies]]
+company_code = "ENKAI"
+company_name = "ENKA İNŞAAT VE SANAYİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240e95dc90140ed3883fe0093"
+
+[[companies]]
+company_code = "EREGL"
+company_name = "EREĞLİ DEMİR VE ÇELİK FABRİKALARI T.A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240e95dc90140ede4c12a0133"
+
+[[companies]]
+company_code = "FROTO"
+company_name = "FORD OTOMOTİV SANAYİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed71014106890fae0138"
+
+[[companies]]
+company_code = "GARAN"
+company_name = "TÜRKİYE GARANTİ BANKASI A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed720140f37cb2a601b7"
+
+[[companies]]
+company_code = "GUBRF"
+company_name = "GÜBRE FABRİKALARI T.A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a241733d4a01417989f3760a4d"
+
+[[companies]]
+company_code = "ISCTR"
+company_name = "TÜRKİYE İŞ BANKASI A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed7201411682b0cb05c6"
+
+[[companies]]
+company_code = "KCHOL"
+company_name = "KOÇ HOLDİNG A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed710140f2f4d6c70039"
+
+[[companies]]
+company_code = "KOZAL"
+company_name = "TÜRK ALTIN İŞLETMELERİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a2422d9a6e0142bd91d3687a69"
+
+[[companies]]
+company_code = "KRDMD"
+company_name = "KARDEMİR KARABÜK DEMİR ÇELİK SANAYİ VE TİCARET A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed7201412ace3ada0707"
+
+[[companies]]
+company_code = "MGROS"
+company_name = "MİGROS TİCARET A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a141462df2014150162e1c3424"
+
+[[companies]]
+company_code = "PETKM"
+company_name = "PETKİM PETROKİMYA HOLDİNG A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240f2ef470141165c566a03e4"
+
+[[companies]]
+company_code = "PGSUS"
+company_name = "PEGASUS HAVA TAŞIMACILIĞI A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a2422d9a78014232e751bc22a4"
+
+[[companies]]
+company_code = "SAHOL"
+company_name = "HACI ÖMER SABANCI HOLDİNG A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240ee37a90140ee50087e000b"
+
+[[companies]]
+company_code = "SASA"
+company_name = "SASA POLYESTER SANAYİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240ee866c0140f20abd9500cc"
+
+[[companies]]
+company_code = "SISE"
+company_name = "TÜRKİYE ŞİŞE VE CAM FABRİKALARI A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed710140f385d5690102"
+
+[[companies]]
+company_code = "TAVHL"
+company_name = "TAV HAVALİMANLARI HOLDİNG A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed720140f31195ef010e"
+
+[[companies]]
+company_code = "TCELL"
+company_name = "TURKCELL İLETİŞİM HİZMETLERİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a1486ec80a0148c55510d71d31"
+
+[[companies]]
+company_code = "THYAO"
+company_name = "TÜRK HAVA YOLLARI A.O."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed720140f376bebb01a7"
+
+[[companies]]
+company_code = "TOASO"
+company_name = "TOFAŞ TÜRK OTOMOBİL FABRİKASI A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed710140f328bed700a5"
+
+[[companies]]
+company_code = "TTKOM"
+company_name = "TÜRK TELEKOMÜNİKASYON A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a241e538ab0141ea9c96912c8b"
+
+[[companies]]
+company_code = "TUPRS"
+company_name = "TÜPRAŞ-TÜRKİYE PETROL RAFİNERİLERİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a140f2ed720140f37f139c01bc"
+
+[[companies]]
+company_code = "ULKER"
+company_name = "ÜLKER BİSKÜVİ SANAYİ A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a14184e9c901419801438a422b"
+
+[[companies]]
+company_code = "YKBNK"
+company_name = "YAPI VE KREDİ BANKASI A.Ş."
+status = "active"
+source_name = "KAP şirket bilgileri"
+source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240f2ef4c01412ae6d6630538"

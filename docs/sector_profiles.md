@@ -5,9 +5,15 @@ Başlangıç tarihi: 23 Ekim 2025
 
 Bu doküman, sabit BIST 30 aday evrenindeki şirketlerin tarihsel sektör sınıflandırmasını ve çekirdek rasyoların hangi profillerde uygulanacağını açıklar.
 
+14 Kasım 2026 güncellemesi: şirket havuzu ve açık sabit yatırım evreni merkezi
+sicilde ayrıldı. Yeni şirketler ortak ek tarihçeye yazılır; mevcut 30 şirketin
+kayıtları ve yedi profil kuralı korundu. [Sicil ve ekleme rehberi](company_registry.md).
+
 ## Veri yapısı
 
 - `config/company_sector_history.csv`: Şirket, sektör grubu, alt sektör, geçerlilik tarihleri ve KAP kaynak bağlantısını saklar.
+- `config/company_registry.toml`: Kimlik/kayıt durumları ve sabit evrenlerin açık üyelik listeleri.
+- `config/company_sector_extensions.csv`: Yeni şirketlerin tek ortak tarihçe dosyası; korunmuş geçmişi geçersiz kılamaz.
 - `config/sector_ratio_profiles.toml`: Her sektör için açık, kapalı, dikkat gerektiren ve ileride eklenecek rasyoları tanımlar.
 - `finance.company_sector_history`: Aynı tarihçeyi PostgreSQL'de point-in-time sorgulanabilir biçimde saklar.
 - `finance.companies.sector`: Yalnızca güncel grubu kolay erişim için taşır; tarihsel backtest bu alanı kullanmaz.
@@ -46,8 +52,9 @@ Tarih aralıkları `[valid_from, valid_to)` biçimindedir. `valid_to` boşsa kay
 | F/K | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | PD/DD | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | FD/FAVÖK | ✓ | — | — | — | — | — | — |
+| Net temettü verimi | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-Profil dosyası her sektör için 12 çekirdek rasyonun tamamını açık veya kapalı olarak sınıflandırmak zorundadır. Eksik, mükerrer ya da rasyo kataloğuyla çelişen tanım uygulama başlatılırken hata üretir.
+Güncel profil dosyası her sektör için 12 çekirdek rasyo ve net temettü verimi dahil 13 rasyonun tamamını açık veya kapalı olarak sınıflandırmak zorundadır. Eksik, mükerrer ya da rasyo kataloğuyla çelişen tanım uygulama başlatılırken hata üretir.
 
 ## Durum kodları
 
@@ -69,6 +76,13 @@ Profil dosyası her sektör için 12 çekirdek rasyonun tamamını açık veya k
 - Havayolu: Standart borç çarpanlarının yerine kira borcuyla tutarlı Net Borç/EBITDAR ve FD/EBITDAR eklenir. Toplam borçlanma kira yükümlülüğünü zaten içeriyorsa ikinci kez eklenmez.
 
 ## İşletim
+
+Önce veritabanına bağlanmadan kayıt ve profil kontrolü yapılabilir:
+
+```powershell
+python -m scripts.import_company_sectors --list-registered
+python -m scripts.import_company_sectors --validate-only --as-of 2026-10-23
+```
 
 Migration sonrasında tarihçeyi idempotent olarak aktarmak için:
 

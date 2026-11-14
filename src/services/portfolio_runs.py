@@ -110,6 +110,8 @@ def run(args: PortfolioRunRequest, *, quiet=False):
         ROOT/'src/file_io.py',ROOT/'src/run_settings.py',ROOT/'src/market_sessions.py',ROOT/'src/services/portfolio_runs.py',
         ROOT/'src/services/research_scoring.py', ROOT/'src/services/portfolio.py',
         ROOT/'src/services/portfolio_policy.py', ROOT/'scripts/run_portfolio.py', ROOT/'config/data_sources.toml']
+    evidence_paths.extend([ROOT/'config/company_registry.toml',ROOT/'config/company_sector_extensions.csv',
+                           ROOT/'src/sectors/registry.py',ROOT/'src/sectors/catalog.py'])
     review=json.loads(settings.path('price_basis_reviews').read_text(encoding='utf-8'))
     evidence_paths.extend(settings.path('evidence_root')/e['source_path'] for e in review['evidence'])
     dividend_review=json.loads(settings.path('dividend_reviews').read_text(encoding='utf-8'))

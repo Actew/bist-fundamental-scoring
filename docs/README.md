@@ -16,12 +16,16 @@
 - [Portföy/getiri motoru ve ayrı net–brüt sonuçları](portfolio_engine_2026-11-12.md)
 - [Değişken rasyo ağırlıkları ve filtrelerle strateji karşılaştırması](strategy_comparison_2026-11-12.md)
 - [GUBRF temettüsü ve tamamlanan kalite stratejisinin net/brüt sonuçları](research/gubrf_dividend_2026-11-13.md)
+- [Tek MVP akışı ve birleşik sonuç raporu](research/mvp_workflow_2026-11-14.md)
+- [Birleşik rapor kontrolü ve komisyon/kayma karşılaştırması](research/mvp_cost_comparison_2026-11-14.md)
+- [Ayrı stratejiyle uçtan uca deneme ve sade frontend örnekleri](research/strategy_trial_2026-11-14.md)
 
 ## Yöntem
 
 - [Rasyo metodolojisi](ratio_methodology.md)
 - [Finansal kalite skorlama kuralları](scoring_rules_v1.md)
 - [Sektör profilleri](sector_profiles.md)
+- [Merkezi şirket sicili, ekleme rehberi ve sonuç koruma raporu](company_registry.md)
 - [Karşılaştırmalı dönem sütunları](kap_comparatives.md)
 - [Piyasa veri hattı](market_data_pipeline.md)
 - [Sermaye tarihçesi ve çok sınıflı değerleme](capital_timeline_and_multiclass.md)

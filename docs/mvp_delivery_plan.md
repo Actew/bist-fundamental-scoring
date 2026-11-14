@@ -2,6 +2,38 @@
 
 Plan tarihi: 8 Kasım 2026. Teslim hedefi: 15 Kasım 2026.
 
+**14 Kasım güncellemesi:** Aşağıdaki ilk durum kayıtlarına ek olarak tek
+çalıştırma ve birleşik sonuç görünümü tamamlandı. `scripts.compare_strategies`
+mevcut motorların ardından `report.html`, `report.json` ve `workflow.json`
+üretir. Strateji/ay/şirket incelemesi, ilk beş, net/brüt grafik ve aylık
+getiriler, kaynak uyarıları ve CSV erişimi aynı rapordadır. Hesaplama
+tamamlanması tarihsel doğrulama onayı anlamına gelmez.
+[Uygulama, test ve sonuç koruma raporu](research/mvp_workflow_2026-11-14.md).
+
+**14 Kasım maliyet kontrolü:** Aynı üç strateji 10 bp komisyon ve 5 bp aleyhe
+fiyat kaymasıyla yeniden çalıştırıldı. Altı senaryo da 252 seansı tamamladı;
+skorlar ve seçimler korundu. Net getiriler dengeli/kalite/sıkı filtrelide
+%5,1020 / %1,6253 / %10,6836 oldu. İlgili 103 test ve bağımsız günlük
+hesap kontrolü geçti. Birleşik raporun veri/JS kontrolleri yapıldı; gerçek
+tarayıcıda görsel kontrol ve bağımsız temiz kurulum kontrolü açık kaldı.
+[Maliyet ve sıfır senaryo karşılaştırması](research/mvp_cost_comparison_2026-11-14.md).
+
+**14 Kasım ayrı strateji denemesi:** Ana strateji korunarak
+`cashflow_screen_demo_v1` dosyasında iki ağırlık ve iki borç filtresi değiştirildi.
+Ana + deneme stratejisinin dört senaryosu 252 seansı tamamladı; 8 kesitte
+ilk beşin şirketleri değişti. Denemenin net/brüt getirisi −%8,3386 / −%7,8877;
+ana stratejinin sonuçları aynı kaldı. 73 ilgili test ve bağımsız hesap geçti.
+Frontend geliştirmesi kullanıcıya bırakıldı; yalnız tek sade HTML içinde JSON
+okuma ve aylık ilk beşi gösterme örnekleri eklendi.
+[Deneme, sonuçlar ve frontend başlangıcı](research/strategy_trial_2026-11-14.md).
+
+**14 Kasım merkezi sicil:** Şirket kimlik havuzu ile açık sabit BIST 30 listesi
+ayrıldı. Yeni şirketler tek ortak ek sektör tarihçesi ve mevcut yedi profille
+seçilir; varsayılan hesap evreni büyümez. Tam paket 510 test + 185 alt testle
+geçti. Dört stratejinin sekiz senaryosu tamamlandı; 76 finansal CSV aynı kaldı.
+Yeni gerçek şirket/veri eklenmedi, DB'ye yazılmadı; kaynak ve yeni evrenli
+backtest kapsamı ayrıca doğrulanmalıdır. [Sicil, ekleme ve test raporu](company_registry.md).
+
 ## Teslim edilecek akış
 
 Kullanıcı sabit 30 şirketin Ekim 2025–Ekim 2026 dönemindeki aylık rasyo,

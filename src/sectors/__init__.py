@@ -7,6 +7,10 @@ from src.sectors.catalog import (
     load_sector_catalog,
 )
 from src.ratios.results import RatioStatus
+from src.sectors.registry import (
+    CompanyRegistry, CompanyRegistryValidationError, CompanyUniverse,
+    RegisteredCompany, load_company_registry,
+)
 
 __all__ = [
     "CompanySectorRecord",
@@ -16,4 +20,9 @@ __all__ = [
     "SectorCatalogValidationError",
     "SectorRatioProfile",
     "load_sector_catalog",
+    "CompanyRegistry",
+    "CompanyRegistryValidationError",
+    "CompanyUniverse",
+    "RegisteredCompany",
+    "load_company_registry",
 ]

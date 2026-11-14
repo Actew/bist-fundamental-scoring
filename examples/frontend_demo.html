@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BIST Scoring · Basit JSON okuma örnekleri</title>
+  <style>
+    body { font-family: sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 16px; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    select, input { margin: 8px; max-width: 100%; }
+    #message { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Frontend öğrenme örnekleri</h1>
+  <p>Bu sayfa yalnız üretilmiş raporu okur. Strateji çalıştırmaz veya dosyaları değiştirmez.</p>
+  <label>Çıktı klasöründen <code>report.json</code> seç:
+    <input id="file" type="file" accept=".json,application/json">
+  </label>
+  <p id="message" role="status">Henüz rapor yüklenmedi.</p>
+
+  <h2>Örnek 1: Stratejilerin net/brüt sonuçları</h2>
+  <p>Net/brüt ayrımı temettüye aittir. İşlem maliyetleri her ikisine aynı uygulanır.</p>
+  <table id="comparison"></table>
+
+  <h2>Örnek 2: Strateji ve ay seçerek ilk beşi gösterme</h2>
+  <label>Strateji <select id="strategy" disabled></select></label>
+  <label>Bilgi kesiti <select id="month" disabled></select></label>
+  <p>Buradaki seçiciler görünümü değiştirir. Son kesitte seçilen hisseler henüz alınmış olmayabilir;
+    gerçekleşme durumu tam raporun dengeleme kayıtlarındadır.</p>
+  <table id="selected"></table>
+
+  <script>
+    'use strict';
+    let report;
+    const byId = id => document.getElementById(id);
+    const number = value => value === null || value === undefined || value === ''
+      ? '—' : Number(value).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+    const percent = value => value === null || value === undefined || value === ''
+      ? '—' : '%' + (Number(value) * 100).toLocaleString('tr-TR', { maximumFractionDigits: 4 });
+
+    // Metni HTML olarak çalıştırmak yerine textContent ile gösteriyoruz.
+    function drawTable(id, headers, rows) {
+      const table = byId(id);
+      table.replaceChildren();
+      const head = document.createElement('tr');
+      for (const text of headers) {
+        const cell = document.createElement('th');
+        cell.textContent = text;
+        head.append(cell);
+      }
+      table.append(head);
+      for (const values of rows) {
+        const row = document.createElement('tr');
+        for (const value of values) {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.append(cell);
+        }
+        table.append(row);
+      }
+    }
+
+    function fillOptions(id, pairs) {
+      const select = byId(id);
+      select.replaceChildren();
+      for (const [value, label] of pairs) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        select.append(option);
+      }
+      select.disabled = false;
+    }
+
+    // Örnek 1: Motorun verdiği hazır sonuçlar gösterilir; getiri tekrar hesaplanmaz.
+    function loadReport(data) {
+      if (data.schema_version !== 1 || data.research_only !== true
+          || !Array.isArray(data.comparison) || !data.strategies?.length) {
+        throw new Error('Beklenen birleşik araştırma raporu değil. report.json dosyasını seç.');
+      }
+      report = data;
+      const costs = data.common_cost_settings;
+      byId('message').textContent = `${data.start_date} — ${data.end_date} | Araştırma simülasyonu; tarihsel doğrulama tamamlanmış değil.\n`
+        + `Komisyon: ${costs.commission_bps} bp | Kayma: ${costs.slippage_bps} bp`;
+      drawTable('comparison', ['Strateji', 'Temettü', 'Durum', 'Getiri', 'Son değer (TL)'],
+        data.comparison.map(row => [row.strategy_id, row.dividend_basis === 'NET' ? 'Net' : 'Brüt',
+          row.status === 'COMPLETE' ? 'Tamamlandı' : 'Engellendi',
+          row.status === 'COMPLETE' ? percent(row.total_return) : '—',
+          row.status === 'COMPLETE' ? number(row.final_nav) : '—']));
+      fillOptions('strategy', data.strategies.map(s => [s.id, s.id]));
+      chooseStrategy();
+    }
+
+    // Örnek 2: Aynı JSON'dan seçilen strateji ve bilgi kesitinin hisseleri süzülür.
+    function chooseStrategy() {
+      const strategy = report.strategies.find(s => s.id === byId('strategy').value);
+      fillOptions('month', strategy.months.map(m => [m.as_of, m.as_of.slice(0, 10)]));
+      chooseMonth();
+    }
+
+    function chooseMonth() {
+      const strategy = report.strategies.find(s => s.id === byId('strategy').value);
+      const rows = strategy.selected.filter(r => r.as_of === byId('month').value)
+        .sort((a, b) => Number(a.rank) - Number(b.rank));
+      drawTable('selected', ['Sıra', 'Hisse', 'Skor', 'Veri kapsaması'],
+        rows.map(r => [r.rank, r.company_code, number(r.score), percent(r.coverage)]));
+      if (!rows.length) drawTable('selected', ['Seçim'], [['Bu kesitte seçilmiş hisse yok.']]);
+    }
+
+    byId('strategy').addEventListener('change', chooseStrategy);
+    byId('month').addEventListener('change', chooseMonth);
+    byId('file').addEventListener('change', async event => {
+      if (!event.target.files.length) return;
+      try {
+        // Dosyayı kullanıcı seçtiği için yerel sunucuya veya fetch'e ihtiyaç yok.
+        loadReport(JSON.parse(await event.target.files[0].text()));
+      } catch (error) {
+        report = undefined;
+        for (const id of ['comparison', 'selected', 'strategy', 'month']) byId(id).replaceChildren();
+        byId('strategy').disabled = byId('month').disabled = true;
+        byId('message').textContent = 'Yükleme hatası: ' + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

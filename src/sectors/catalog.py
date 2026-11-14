@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import json
 import tomllib
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -10,11 +12,15 @@ from typing import Any, Mapping
 
 from src.ratios.catalog import RatioCatalog, load_ratio_catalog
 from src.ratios.results import RatioStatus
+from src.sectors.registry import (
+    CompanyRegistry, DEFAULT_COMPANY_REGISTRY_PATH, load_company_registry,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_COMPANY_SECTORS_PATH = PROJECT_ROOT / "config" / "company_sector_history.csv"
 DEFAULT_SECTOR_PROFILES_PATH = PROJECT_ROOT / "config" / "sector_ratio_profiles.toml"
+DEFAULT_ADDITIONAL_SECTORS_PATH = PROJECT_ROOT / "config" / "company_sector_extensions.csv"
 
 REQUIRED_HISTORY_COLUMNS = frozenset(
     {
@@ -97,6 +103,10 @@ class SectorCatalog:
     profiles: Mapping[str, SectorRatioProfile]
     profile_by_sector_group: Mapping[str, SectorRatioProfile]
     ratio_catalog: RatioCatalog
+    company_registry: CompanyRegistry | None = None
+    universe_id: str | None = None
+    selection_registry_sha256: str = ''
+    selection_sector_history_sha256: str = ''
 
     @property
     def company_codes(self) -> tuple[str, ...]:
@@ -367,7 +377,7 @@ def _load_profiles(
 def _load_history(
     path: Path,
     profile_by_sector: Mapping[str, SectorRatioProfile],
-    expected_company_count: int,
+    expected_company_count: int | None,
 ) -> dict[str, tuple[CompanySectorRecord, ...]]:
     if not path.is_file():
         raise FileNotFoundError(f"Şirket sektör tarihçesi bulunamadı: {path}")
@@ -422,7 +432,7 @@ def _load_history(
             )
             grouped[ticker].append(record)
 
-    if len(grouped) != expected_company_count:
+    if expected_company_count is not None and len(grouped) != expected_company_count:
         raise SectorCatalogValidationError(
             f"{path}: {expected_company_count} şirket bekleniyor, {len(grouped)} bulundu"
         )
@@ -448,8 +458,15 @@ def load_sector_catalog(
     company_sectors_path: str | Path = DEFAULT_COMPANY_SECTORS_PATH,
     sector_profiles_path: str | Path = DEFAULT_SECTOR_PROFILES_PATH,
     ratio_catalog: RatioCatalog | None = None,
+    company_registry_path: str | Path = DEFAULT_COMPANY_REGISTRY_PATH,
+    universe_id: str | None = None,
+    company_codes: tuple[str, ...] | None = None,
+    additional_company_sectors_path: str | Path | None = DEFAULT_ADDITIONAL_SECTORS_PATH,
 ) -> SectorCatalog:
-    """Sektör tarihçesini, profil kurallarını ve rasyo kataloğunu birlikte doğrula."""
+    """Default selection stays fixed; registered additions require explicit selection."""
+    if universe_id is not None and company_codes is not None:
+        raise SectorCatalogValidationError('Choose an explicit universe or company list, not both')
+    registry = load_company_registry(company_registry_path)
     ratios = ratio_catalog or load_ratio_catalog()
     (
         version,
@@ -460,11 +477,35 @@ def load_sector_catalog(
         profile_by_sector,
         expected_company_count,
     ) = _load_profiles(Path(sector_profiles_path), ratios)
-    history = _load_history(
+    all_history = _load_history(
         Path(company_sectors_path),
         profile_by_sector,
-        expected_company_count,
+        None,
     )
+    if additional_company_sectors_path is not None:
+        extra = _load_history(Path(additional_company_sectors_path), profile_by_sector, None)
+        overlap = set(extra) & set(all_history)
+        if overlap:
+            raise SectorCatalogValidationError('Additional history must not override preserved companies: ' + ', '.join(sorted(overlap)))
+        all_history.update(extra)
+    unknown = set(all_history) - set(registry.companies)
+    if unknown:
+        raise SectorCatalogValidationError('Sector history contains unregistered companies: ' + ', '.join(sorted(unknown)))
+    selected_universe = None
+    if company_codes is None:
+        selected_universe = registry.universe(universe_id)
+        codes = registry.require_active(selected_universe.company_codes)
+        if selected_universe.id == registry.default_universe and (
+                len(codes) != expected_company_count or selected_universe.name != selection_universe):
+            raise SectorCatalogValidationError('Default universe differs from the preserved sector profile contract')
+        selection_universe = selected_universe.name
+    else:
+        codes = registry.require_active(company_codes)
+        selection_universe = 'Explicit registered company selection'
+    missing = set(codes) - set(all_history)
+    if missing:
+        raise SectorCatalogValidationError('Registered company needs reviewed sector history: ' + ', '.join(sorted(missing)))
+    history = {code: all_history[code] for code in codes}
     return SectorCatalog(
         version=version,
         selection_universe=selection_universe,
@@ -474,4 +515,11 @@ def load_sector_catalog(
         profiles=profiles,
         profile_by_sector_group=profile_by_sector,
         ratio_catalog=ratios,
+        company_registry=registry,
+        universe_id=selected_universe.id if selected_universe else None,
+        selection_registry_sha256=registry.selection_fingerprint(codes,
+            universe_id=selected_universe.id if selected_universe else None),
+        selection_sector_history_sha256=hashlib.sha256(json.dumps(
+            {code: [vars(row) for row in history[code]] for code in codes},
+            sort_keys=True, ensure_ascii=False, default=str).encode('utf-8')).hexdigest(),
     )

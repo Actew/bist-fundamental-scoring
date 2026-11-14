@@ -71,12 +71,14 @@ def main() -> None:
                         help='Additional raw class-price CSV, e.g. ISATR/ISBTR')
     parser.add_argument('--issuer-class-inputs', type=Path,
                         help='Evidence-tagged issuer class sets and capital JSON')
+    parser.add_argument('--companies', nargs='+', help='Açıkça seçilen kayıtlı şirketler; verilmezse sabit BIST 30')
     arguments = parser.parse_args()
     if (arguments.prices is None) != (arguments.share_counts is None):
         parser.error("--prices ve --share-counts birlikte verilmelidir")
     if (arguments.additional_prices or arguments.issuer_class_inputs) and arguments.prices is None:
         parser.error('Class inputs require --prices and --share-counts')
 
+    sector_catalog = load_sector_catalog(company_codes=tuple(arguments.companies) if arguments.companies else None)
     reports = load_financial_reports(arguments.dataset_root)
     market_data_by_company = {}
     if arguments.prices is not None and arguments.share_counts is not None:
@@ -84,7 +86,6 @@ def main() -> None:
         for path in arguments.additional_prices:
             prices += load_daily_prices(path)
         share_counts = load_share_counts(arguments.share_counts)
-        sector_catalog = load_sector_catalog()
         market_data_by_company = {
             ticker: point
             for ticker in sector_catalog.company_codes
@@ -113,6 +114,7 @@ def main() -> None:
         as_of=arguments.as_of,
         market_data_by_company=market_data_by_company,
         max_report_age_days=arguments.max_report_age_days,
+        sector_catalog=sector_catalog,
     )
     output_path = batch.write_csv(arguments.output)
 

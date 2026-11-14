@@ -14,13 +14,27 @@ Bu komutlar `src/services/` içindeki iş akışlarını başlatır. CSV/hash ar
 `src/file_io.py`, incelenmiş takvim `src/market_sessions.py` içindedir.
 [Düzenleme ve birebir sonuç kontrolü](../docs/research/runtime_refactor_2026-11-12.md).
 
+Merkezi şirket sicili, veri havuzunu sabit BIST 30 yatırım evreninden ayrı
+tutar. Yeni şirket başına komut veya Python dosyası gerekmez:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.import_company_sectors --list-registered
+.\.venv\Scripts\python.exe -m scripts.import_company_sectors --validate-only --as-of 2026-10-23
+```
+
+Kontrol için `--companies KOD` veya `--universe KIMLIK` açık seçimdir.
+`calculate_raw_ratios --companies KOD` kayıtlı şirketin mevcut raporlarından
+hesaplar. `import_kap_dataset --registered-companies` daha geniş veri setini
+sicille doğrulayıp **DB'ye aktarır**; varsayılan evreni değiştirmez.
+[Yeni şirket ekleme ve güvenlik sınırları](../docs/company_registry.md).
+
 ## Rutin akış: bu klasör
 
 | Modül | İş |
 |---|---|
 | `build_bist30_kap_dataset` | KAP arşivini oluşturma; internet erişimi ve hız kuralları gerektirir |
 | `import_kap_dataset` | Yerel KAP arşivini veritabanına aktarma |
-| `import_company_sectors` | Tarihsel sektör sınıflandırmasını aktarma |
+| `import_company_sectors` | Merkezi sicil/profil kontrolü (`--validate-only`, `--list-registered`) ve tarihsel sektör aktarımı |
 | `import_datastore` | DataStore dosyalarını okuma ve isteğe bağlı veritabanına aktarma |
 | `download_market_data` | İkincil piyasa verisi adaylarını indirme |
 | `calculate_raw_ratios` | Yerel raporlardan ham rasyo hesabı |
@@ -63,6 +77,28 @@ değerleri olmalı. Ağırlıklar 1'e toplamlanır; 0 ağırlık puanlamayı kap
 bağımsız filtreyi kapatmaz. `--commission-bps`, `--slippage-bps`,
 `--initial-cash`, `--lot-size` bütün stratejilere aynı uygulanır.
 [Kullanım ve gerçek karşılaştırma raporu](../docs/strategy_comparison_2026-11-12.md).
+
+Bu komut artık birleşik MVP raporunu da üretir: çıktı klasöründeki
+`report.html` dosyasını tarayıcıda açın. Strateji/ay/şirket seçimi; ilk beş,
+rasyo ve dışlama ayrıntıları; net/brüt değer grafiği ve aylık getiriler aynı
+yerdedir. Filtre seçicileri rapor görünümünü değiştirir; ağırlık/filtre TOML
+dosyasını değiştirdikten sonra yeni çıktı klasörüyle tekrar çalıştırmak gerekir.
+`report.json` tam hassasiyetli birleşik veriyi, `workflow.json` kaynak/çıktı
+özetlerini ve tamamlanma durumunu taşır. Ham rasyo kesiti yeniden hesaplanmaz.
+[Tek akışın kapsamı ve yerel arşiv gereksinimleri](../docs/research/mvp_workflow_2026-11-14.md).
+
+Ana stratejiye dokunmadan ağırlık ve filtre değişikliği denemek için ayrı
+eğitici varyant hazırdır:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.compare_strategies --strategies config/strategy_variants/cashflow_screen_demo_v1.toml --output outputs/cashflow_trial_yeni
+```
+
+Bu seçenek varsayılan varyant listesini dosyada değiştirmez; yalnız bu çağrıda
+ana strateji + verilen varyantı çalıştırır. Frontend'i kendin geliştirmek için
+`examples/frontend_demo.html` dosyası, üretilen `report.json` üzerinden sonuç
+tablosu ve aylık ilk beş için iki basit örnek içerir.
+[Deneme sonucu, JSON alanları ve örnek kullanımı](../docs/research/strategy_trial_2026-11-14.md).
 
 Tek bir varyantın üretilmiş seçimlerini ayrıca çalıştırırken `run_portfolio`
 için `--scores <skor_klasörü> --strategy <aynı_klasör/strategy.toml>` birlikte

@@ -41,6 +41,12 @@ def load_saved_batches(folder, *, sector_catalog=None):
                            ('sector_history_sha256','company_sector_history.csv')]:
         if manifest[name]!=digest(ROOT/'config'/filename):
             raise ValueError('Sector history/profile changed since the ratio snapshot')
+    if (manifest.get('selection_registry_sha256') is not None
+            and manifest['selection_registry_sha256'] != sectors.selection_registry_sha256):
+        raise ValueError('Selected company registry projection changed since the ratio snapshot')
+    if (manifest.get('selection_sector_history_sha256') is not None
+            and manifest['selection_sector_history_sha256'] != sectors.selection_sector_history_sha256):
+        raise ValueError('Selected sector history changed since the ratio snapshot')
     batches=[];seen=set()
     for month in summary['months']:
         as_of=datetime.fromisoformat(month['as_of'])
@@ -179,6 +185,8 @@ def compare_strategy_runs(args: StrategyComparisonRequest, *, portfolio_runner=r
         raise ValueError('Each strategy needs a distinct safe id (lowercase letters, digits, underscores)')
     protected=[p for p in snapshot.rglob('*') if p.is_file()]+strategies+[
         ROOT/'config/sector_ratio_profiles.toml',ROOT/'config/company_sector_history.csv',
+        ROOT/'config/company_registry.toml',ROOT/'src/sectors/registry.py',ROOT/'src/sectors/catalog.py',
+        ROOT/'config/company_sector_extensions.csv',
         ROOT/'config/ratio_definitions.toml',ROOT/'config/data_sources.toml',
         ROOT/'src/services/research_scoring.py',ROOT/'src/services/strategy_experiments.py',
         ROOT/'scripts/compare_strategies.py',settings.source_path,

@@ -24,6 +24,11 @@ ayrı tutulur. Sonuçların araştırma/doğrulama statüsü korunur.
 [Komut rehberi](scripts/README.md) · [Belge rehberi](docs/README.md) ·
 [Dosya düzenleme ve silme adayları](docs/dosya_duzeni_2026-11-12.md)
 
+Şirket havuzu `config/company_registry.toml` içinde tutulur; varsayılan BIST 30
+üyeliği ayrı ve açıktır. Yeni şirketlerin tarihli sınıflandırmaları tek ortak
+`config/company_sector_extensions.csv` dosyasına eklenir. Şirket eklemek mevcut
+backtest evrenini büyütmez. [Kayıt ve profil kontrolü rehberi](docs/company_registry.md).
+
 ## Temel kullanım
 
 Komutları proje kökünden, `.venv` içindeki Python ile çalıştırın:
@@ -39,6 +44,15 @@ GitHub kodunu indirmek arşivi de indirmez. Veri yolları, dönem ve varsayılan
 maliyetler [config/run_settings.toml](config/run_settings.toml) içindedir.
 Başka profil `--run-settings dosya.toml` ile seçilir; açık komut seçenekleri
 profil değerlerinin önüne geçer. Çıktı için yeni bir klasör seçin.
+
+**Tek MVP akışı:** `compare_strategies` aynı çalıştırmada kayıtlı rasyo kesitini
+okur, mevcut skor/ilk beş ve net/brüt portföy motorlarını çalıştırır; çıktı
+klasörüne **`report.html`** üretir. Bu dosyayı tarayıcıda açarak strateji,
+bilgi kesiti ve şirket seçebilir; rasyo ayrıntıları, portföy grafiği, aylık
+getiri ve veri uyarılarına tek yerden ulaşabilirsiniz. `report.json` birleşik
+veriyi, `workflow.json` aşamaları ve dosya özetlerini saklar. İnternet veya
+veritabanı gerekmez; gerekli yerel kaynak arşivi bulunmalıdır.
+[Kullanım, yerel girdiler ve sonuçların korunması](docs/research/mvp_workflow_2026-11-14.md).
 
 Veritabanı aktarım/hesaplama komutlarının bağlantısı `.env.example` üzerinden
 hazırlanır; parolaları paylaşmayın. `main.py` mevcut veritabanı bağlantı kontrolü

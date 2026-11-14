@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--strategy',type=Path,default=DEFAULT_STRATEGY)
     args=parser.parse_args()
     sectors=load_sector_catalog()
-    config,weights,digest=load_research_strategy(args.strategy)
+    config,weights,strategy_digest=load_research_strategy(args.strategy)
     cutoffs=monthly_cutoffs()
     args.output.mkdir(parents=True,exist_ok=False)
     shutil.copyfile(args.strategy,args.output/'strategy.toml')
@@ -41,7 +41,9 @@ def main():
         daily_sources=sorted({r.source_id for r in data.prices}),
         sector_profiles_sha256=digest(Path('config/sector_ratio_profiles.toml')),
         sector_history_sha256=digest(Path('config/company_sector_history.csv')),
-        scoring_strategy_sha256=digest),ensure_ascii=False,indent=2),encoding='utf-8')
+        selection_registry_sha256=sectors.selection_registry_sha256,
+        selection_sector_history_sha256=sectors.selection_sector_history_sha256,
+        scoring_strategy_sha256=strategy_digest),ensure_ascii=False,indent=2),encoding='utf-8')
     decisions,components,months=[],[],[]
     total_comparisons=Counter()
     for cutoff in cutoffs:
@@ -66,7 +68,7 @@ def main():
               key=lambda r:(r['as_of'],r['rank'])),fields=list(decisions[0]))
         print(cutoff.date(),'eligible',months[-1]['eligible'],'selected',','.join(months[-1]['selected']),flush=True)
     summary=dict(strategy=config['strategy']['id'],strategy_version=config['strategy']['version'],
-        strategy_sha256=digest,research_only=True,historical_validated=False,returns_backtest=False,
+        strategy_sha256=strategy_digest,research_only=True,historical_validated=False,returns_backtest=False,
         selection_universe=list(sectors.company_codes),comparison_universe='same_sector_group_within_fixed_30',
         weights={k:str(v) for k,v in weights.items()},filters=config['filters'],
         minimum_coverage=config['strategy']['minimum_coverage'],
