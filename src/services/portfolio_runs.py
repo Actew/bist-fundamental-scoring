@@ -11,6 +11,7 @@ from src.file_io import read_csv, write_csv, digest
 from src.run_settings import RunSettings, load_run_settings
 from src.providers.datastore import load_reviewed_price_bases
 from src.providers.dividends import load_reviewed_dividends
+from src.providers.datastore_identity import DEFAULT_TICKER_HISTORY, load_datastore_ticker_history
 from src.services.portfolio import PortfolioBar, SelectionSignal, ActionFlag, PortfolioSettings, run_portfolio
 from src.services.portfolio_policy import load_portfolio_policy
 from src.services.research_scoring import DEFAULT_STRATEGY, load_research_strategy
@@ -112,6 +113,12 @@ def run(args: PortfolioRunRequest, *, quiet=False):
         ROOT/'src/services/portfolio_policy.py', ROOT/'scripts/run_portfolio.py', ROOT/'config/data_sources.toml']
     evidence_paths.extend([ROOT/'config/company_registry.toml',ROOT/'config/company_sector_extensions.csv',
                            ROOT/'src/sectors/registry.py',ROOT/'src/sectors/catalog.py'])
+    evidence_paths.extend([DEFAULT_TICKER_HISTORY, ROOT/'src/providers/datastore_identity.py', ROOT/'src/providers/dividends.py'])
+    if any(event.company_code != event.security_code for event in dividends):
+        identity = load_datastore_ticker_history(archive_root=settings.path('evidence_root'))
+        evidence_paths.extend(alias.evidence_path for alias in identity.aliases
+                              if any(event.security_code == alias.source_code and alias.effective_on(event.ex_date)
+                                     for event in dividends))
     review=json.loads(settings.path('price_basis_reviews').read_text(encoding='utf-8'))
     evidence_paths.extend(settings.path('evidence_root')/e['source_path'] for e in review['evidence'])
     dividend_review=json.loads(settings.path('dividend_reviews').read_text(encoding='utf-8'))

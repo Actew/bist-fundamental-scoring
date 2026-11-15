@@ -70,7 +70,8 @@ class DataStoreTickerHistory:
                 "identity_mapping_json": json.dumps(mapping, ensure_ascii=False, sort_keys=True)}
 
 
-def load_datastore_ticker_history(path: str | Path = DEFAULT_TICKER_HISTORY) -> DataStoreTickerHistory:
+def load_datastore_ticker_history(path: str | Path = DEFAULT_TICKER_HISTORY,
+                                 *, archive_root: str | Path = PROJECT_ROOT) -> DataStoreTickerHistory:
     content = Path(path).read_bytes()
     data = tomllib.loads(content.decode("utf-8"))
     if not isinstance(data.get("version"), str) or not data["version"].strip():
@@ -84,7 +85,7 @@ def load_datastore_ticker_history(path: str | Path = DEFAULT_TICKER_HISTORY) -> 
                 source_code=value["source_code"], company_code=value["company_code"],
                 valid_from=value["valid_from"], valid_to=value.get("valid_to"),
                 announcement_date=value["announcement_date"], source_url=value["source_url"],
-                evidence_path=evidence_path if evidence_path.is_absolute() else PROJECT_ROOT / evidence_path,
+                evidence_path=evidence_path if evidence_path.is_absolute() else Path(archive_root) / evidence_path,
                 evidence_sha256=value["evidence_sha256"], confirmation_url=value["confirmation_url"],
                 confirmation_published_at=confirmed)
             valid = (

@@ -53,6 +53,18 @@ confirmation_published_at="2025-11-21T09:31:07+03:00"
         original = {'company_code':'KOZAL','instrument_code':'KOZAL.E'}
         self.assertIs(load_datastore_ticker_history(self.policy).apply(original,date(2025,11,21)),original)
 
+    def test_relative_identity_evidence_respects_explicit_archive_root_without_fallback(self):
+        archive = self.root / 'separate_archive'
+        archive.mkdir()
+        (archive/'identity.pdf').write_bytes(self.evidence.read_bytes())
+        self.policy.write_text(('version="test-1"\n'+self.rule).replace(
+            json.dumps(self.evidence.as_posix()), '"identity.pdf"'), encoding='utf-8')
+        history = load_datastore_ticker_history(self.policy, archive_root=archive)
+        self.assertEqual(history.apply({'company_code':'TRALT'}, date(2026,1,1))['company_code'], 'KOZAL')
+        with self.assertRaisesRegex(DataStoreValidationError, 'unavailable'):
+            load_datastore_ticker_history(self.policy, archive_root=self.root/'missing_archive').apply(
+                {'company_code':'TRALT'}, date(2026,1,1))
+
     def test_missing_changed_evidence_and_overlapping_rules_fail(self):
         for content in (b'changed',None):
             if content is None:

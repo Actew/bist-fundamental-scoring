@@ -7,6 +7,10 @@ ayrı tutulur. Sonuçların araştırma/doğrulama statüsü korunur.
 [Güncel durum](docs/mvp_delivery_plan.md) ·
 [Çalıştırma düzeni ve sonuç kontrolü](docs/research/runtime_refactor_2026-11-12.md).
 
+[Kurulum ve temiz ortam doğrulaması](docs/installation.md): ayrı Python
+ortamında 514 test ve 185 alt test geçti; sekiz senaryo ve önceki 79 CSV aynı
+sonucu verdi. Yerel veri arşivi koddan ayrı bir çalışma profiliyle kullanılabilir.
+
 ## Dosyaları nerede bulurum?
 
 | Klasör | İçerik |

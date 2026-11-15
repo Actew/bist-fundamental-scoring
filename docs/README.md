@@ -2,6 +2,7 @@
 
 ## Günlük çalışma ve kullanım
 
+- [Kurulum, yerel veri arşivi ve temiz ortam kontrolü](installation.md)
 - [Çalışma ayarları ve komut/motor düzeni](research/runtime_refactor_2026-11-12.md)
 - [MVP ve öğrenme yol haritası](mvp_ve_ogrenme_yol_haritasi.md)
 - [MVP teslim planı](mvp_delivery_plan.md)

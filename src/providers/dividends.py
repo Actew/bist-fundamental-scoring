@@ -113,7 +113,8 @@ class CashDividendEvent:
     installment: str
 
 
-def load_reviewed_dividends(*, reviews_path=DEFAULT_REVIEWS, archive_root=ROOT, as_of=None):
+def load_reviewed_dividends(*, reviews_path=DEFAULT_REVIEWS, archive_root=ROOT, as_of=None,
+                            ticker_history_path=None):
     """Fail closed on changed evidence; knowledge time is never inferred from download."""
     if as_of is not None and as_of.tzinfo is None: raise ValueError('Aware as_of required')
     reviews_path=Path(reviews_path)
@@ -142,8 +143,9 @@ def load_reviewed_dividends(*, reviews_path=DEFAULT_REVIEWS, archive_root=ROOT, 
         if parsed['published_at'].isoformat()!=row['published_at']:
             raise ValueError('Publication timestamp mismatch')
         if row['company_code']!=row['security_code']:
-            from src.providers.datastore_identity import load_datastore_ticker_history
-            history=load_datastore_ticker_history()
+            from src.providers.datastore_identity import DEFAULT_TICKER_HISTORY, load_datastore_ticker_history
+            history=load_datastore_ticker_history(ticker_history_path or DEFAULT_TICKER_HISTORY,
+                                                 archive_root=archive_root)
             identity=history.apply(dict(company_code=row['security_code']),parsed['ex_date'])
             if identity['company_code']!=row['company_code']: raise ValueError('Unproved dividend ticker alias')
         if as_of is not None and parsed['published_at']>as_of: continue

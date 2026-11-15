@@ -1,5 +1,9 @@
 # Tek MVP çalışma akışı ve birleşik sonuç raporu
 
+15 Kasım takip notu: [temiz kurulum kontrolü](../installation.md) tamamlandı.
+Ayrı kod/arşiv kökünde TRALT/KOZAL kanıtının yolu düzeltildi; arşiv gereksinimleri
+kod eşleştirme PDF'sini de içerir. Aşağıdaki rapor 14 Kasım çalışma kaydıdır.
+
 14 Kasım 2026
 
 Mevcut `scripts.compare_strategies` komutu birleşik sonuç raporuyla tamamlandı.

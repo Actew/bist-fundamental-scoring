@@ -119,3 +119,35 @@ def test_schedule_is_hidden_before_publication_and_payment_date_is_not_ex_date(t
     assert event.ex_date!=event.payment_date
     with pytest.raises(ValueError):load_reviewed_dividends(reviews_path=review,archive_root=tmp_path,
                                                          as_of=datetime(2026,2,1))
+
+
+@pytest.mark.parametrize('evidence_state', ['verified', 'missing', 'changed'])
+def test_dividend_alias_proof_uses_same_archive_root_and_keeps_source_gate(tmp_path,evidence_state):
+    archive=tmp_path/'archive';archive.mkdir()
+    review,_,row=registry(archive)
+    row['company_code']='CANON'
+    review.write_text(json.dumps(dict(schema_version=1,events=[row])),encoding='utf-8')
+    proof=b'%PDF-synthetic-identity-proof'
+    if evidence_state!='missing':
+        (archive/'identity.pdf').write_bytes(proof if evidence_state=='verified' else b'%PDF-changed')
+    policy=tmp_path/'separate_code_policy.toml'
+    policy.write_text('''version="test-identity"
+[[aliases]]
+source_code="DEMO"
+company_code="CANON"
+valid_from=2026-02-01
+announcement_date=2026-01-30
+source_url="https://www.borsaistanbul.com/files/example.pdf"
+evidence_path="identity.pdf"
+evidence_sha256="'''+hashlib.sha256(proof).hexdigest()+'''"
+confirmation_url="https://www.kap.org.tr/tr/Bildirim/example"
+confirmation_published_at="2026-02-01T09:00:00+03:00"
+''',encoding='utf-8')
+    if evidence_state!='verified':
+        with pytest.raises(ValueError):
+            load_reviewed_dividends(reviews_path=review,archive_root=archive,ticker_history_path=policy)
+        return
+    event,=load_reviewed_dividends(reviews_path=review,archive_root=archive,ticker_history_path=policy)
+    assert event.company_code=='CANON' and event.security_code=='DEMO'
+    assert event.gross_per_unit==Decimal(3) and event.net_per_unit==Decimal('2.55')
+    assert event.payment_date==date(2026,10,2)

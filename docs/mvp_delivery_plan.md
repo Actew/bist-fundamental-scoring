@@ -2,6 +2,15 @@
 
 Plan tarihi: 8 Kasım 2026. Teslim hedefi: 15 Kasım 2026.
 
+**15 Kasım temiz kurulum kontrolü:** Ayrı kaynak kopyası ve yeni Python
+ortamında gereksinimler kuruldu. Paket kontrolü, 514 test + 185 alt test ve
+dört stratejinin sekiz senaryosu geçti. Önceki 79 CSV ile HTML/JSON raporları
+birebir aynı kaldı. Ayrı arşiv kökünde kod eşleştirme kanıtını bulmayı engelleyen
+yol aktarımı düzeltildi; kaynak doğrulaması ve hesap kuralları korundu.
+Frontend'in kullanıcı tarafından geliştirilmesi ve normal tarayıcıda görsel
+son kontrol açık; tarihsel kaynak onayı sınırları sürüyor.
+[Kurulum, kapsam ve kanıtlar](installation.md).
+
 **14 Kasım güncellemesi:** Aşağıdaki ilk durum kayıtlarına ek olarak tek
 çalıştırma ve birleşik sonuç görünümü tamamlandı. `scripts.compare_strategies`
 mevcut motorların ardından `report.html`, `report.json` ve `workflow.json`
