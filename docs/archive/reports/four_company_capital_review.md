@@ -77,8 +77,8 @@ Tekrar üretme:
 
 ```powershell
 python -m pip install -r requirements-capital-evidence.txt
-python -m scripts.archive_capital_support
-python -m scripts.review_capital_discrepancies
+python -m scripts.research.collect_kap_capital_evidence support
+python -m scripts.research.build_capital_timeline discrepancies
 python -m pytest -q
 ```
 

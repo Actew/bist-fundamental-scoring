@@ -115,7 +115,7 @@ Aktif planda bu şirketlerin her birinin altışar kaydı açık: **ENKAI 6, ERE
 | `config/report_measurement_reviews.toml` | Ölçüm bazı incelemeleri ve kaynak dosya özetleri |
 | `config/price_index_reviews.toml` | Kabul edilmiş endeks tabloları ve kanıtları |
 | `scripts/research/source_plans.py` | Aktif stratejinin gerçekten ihtiyaç duyduğu kaynak bağımlılıkları |
-| `scripts/research/collect_ttm_sources.py` | KAP eklerini bekleme kurallarına uyarak arşivleme |
+| `scripts.research.collect_financial_notes ttm` | KAP eklerini bekleme kurallarına uyarak arşivleme |
 | `scripts/research/review_price_indices.py` | Kabul/ret endeks incelemesi |
 | `scripts/research/audit_ttm_source_completion.py` | Kaynak kapsamı ve açık incelemeler |
 | `outputs/ttm_source_completion/required_source_coverage.csv` | Her gerekli rapor/kapsamın bağlantısı ve inceleme durumu |

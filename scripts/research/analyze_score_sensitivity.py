@@ -1,5 +1,8 @@
-"""Reproducible offline financial-score robustness study, with no return optimization."""
+"""Shared score research: sensitivity, invariant audit, materiality and balance comparison."""
+import argparse
 import csv
+import sys
+import tomllib
 import hashlib
 import json
 import random
@@ -7,6 +10,10 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
+
+from src.file_io import read_csv, write_csv as _write_csv
+from src.providers.materiality import load_policy, WARNING
+from scripts.research import run_tool
 
 from src.providers.kap_capital import ISTANBUL
 from src.providers.kap_dataset import load_financial_reports
@@ -28,10 +35,7 @@ def write_csv(path, rows):
     if not rows:
         raise ValueError(f'No sensitivity output rows: {path}')
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+    _write_csv(path, rows)
 
 
 def scenarios(base_weights, catalog):
@@ -82,7 +86,7 @@ def write_strategy(case, original):
     return path
 
 
-def main():
+def analyze():
     import tomllib
     OUTPUT.mkdir(parents=True, exist_ok=True)
     sectors = load_sector_catalog()
@@ -220,6 +224,7 @@ def main():
              ROOT/'outputs/peer_financials/manifest.csv',
              ROOT/'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23/manifest.csv',
              Path(__file__), ROOT/'src/services/score_sensitivity.py',
+             ROOT/'src/file_io.py', ROOT/'scripts/research/__init__.py',
              ROOT/'src/services/score_companies.py', ROOT/'src/ratios/metrics.py',
              ROOT/'src/ratios/financial_ratios.py']
     summary = dict(scenarios=len(cases), families=dict(Counter(c['family'] for c in cases)),
@@ -229,6 +234,225 @@ def main():
         input_sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
     (OUTPUT/'run_manifest.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(summary), flush=True)
+
+MATERIALITY_OUTPUT = ROOT / "outputs/materiality_impact"
+BALANCE_BEFORE = ROOT / "outputs/financial_scores_before_balance_review_2026-11-05"
+BALANCE_AFTER = ROOT / "outputs/financial_scores_balance_review_2026-11-05"
+BALANCE_DESCRIPTION = 'Compare the protected baseline with the separately generated balance review run.'
+
+def recorded_input_path(project, relative):
+    """Locate moved scripts without accepting a changed source hash."""
+    path = project / relative
+    if not path.exists() and Path(relative).parent == Path('scripts'):
+        moved = project / 'scripts/research' / Path(relative).name
+        if moved.is_file():
+            return moved
+    return path
+
+def audit():
+    import pandas as pd
+    root = Path('outputs/score_sensitivity')
+    manifest = json.loads((root/'run_manifest.json').read_text(encoding='utf-8'))
+    project = Path(__file__).resolve().parents[2]
+    for relative, expected in manifest['input_sha256'].items():
+        if hashlib.sha256(recorded_input_path(project, relative).read_bytes()).hexdigest() != expected:
+            raise ValueError(f'Sensitivity input changed after the run: {relative}')
+    summary = pd.read_csv(root/'scenario_summary.csv')
+    decisions = pd.read_csv(root/'company_decisions.csv')
+    months = pd.read_csv(root/'monthly_comparisons.csv')
+    metrics = pd.read_csv(root/'baseline_metric_inputs.csv')
+    dependency = pd.read_csv(root/'dependency_audit.csv')
+    baseline = decisions[decisions.scenario == 'baseline']
+    for row in summary.itertuples():
+        strategy = root/'strategies'/f'{row.scenario}.toml'
+        if hashlib.sha256(strategy.read_bytes()).hexdigest() != row.strategy_sha256:
+            raise ValueError('Scenario strategy file changed after the run')
+    if not (len(summary) == manifest['scenarios'] == 139
+            and len(decisions) == 139*390 and len(months) == 139*13
+            and not decisions.duplicated(['scenario', 'as_of', 'company_code']).any()):
+        raise ValueError('Sensitivity matrix incomplete or duplicated')
+    if decisions[decisions.status != 'ELIGIBLE'].score.notna().any():
+        raise ValueError('Excluded company received a numeric score')
+    if decisions[decisions.selected].status.ne('ELIGIBLE').any():
+        raise ValueError('Ineligible company selected')
+    if set(decisions.company_code) & set(manifest['comparison_companies']):
+        raise ValueError('Comparison-only company entered selection output')
+    if not (decisions.groupby(['scenario', 'as_of']).company_code.nunique() == 30).all():
+        raise ValueError('Selection universe changed')
+    if (pd.to_datetime(metrics.available_at, utc=True) > pd.to_datetime(metrics.as_of, utc=True)).any():
+        raise ValueError('Future metric available in research baseline')
+    base_states = baseline[['as_of', 'company_code', 'status']]
+    weighted = decisions[decisions.family.str.startswith('weight_')].merge(
+        base_states, on=['as_of', 'company_code'], suffixes=('', '_baseline'))
+    if weighted.status.ne(weighted.status_baseline).any():
+        raise ValueError('Weight-only change affected eligibility')
+    for scenario in ('ebitda_uniform_down20', 'ebitda_uniform_up20'):
+        pair = decisions[decisions.scenario == scenario].merge(
+            baseline[['as_of', 'company_code', 'score', 'selected']],
+            on=['as_of', 'company_code'], suffixes=('', '_baseline'))
+        valid = pair.score.notna()
+        if ((pair.loc[valid, 'score']-pair.loc[valid, 'score_baseline']).abs().gt(1e-10).any()
+                or pair.selected.ne(pair.selected_baseline).any()):
+            raise ValueError('Uniform positive EBITDA scaling broke rank invariance')
+    joint = decisions[decisions.family == 'weight_joint']
+    stability = joint.groupby(['as_of', 'company_code']).agg(
+        tested_scenarios=('scenario', 'size'), eligible=('status', lambda s: (s == 'ELIGIBLE').sum()),
+        selected=('selected', 'sum')).reset_index()
+    stability['selection_fraction'] = stability.selected/stability.tested_scenarios
+    stability = stability.merge(baseline[['as_of', 'company_code', 'selected']],
+        on=['as_of', 'company_code'], suffixes=('', '_baseline'))
+    stability.to_csv(root/'company_selection_stability.csv', index=False, encoding='utf-8-sig')
+    missing_flags = dependency[(dependency.status == 'OK') & dependency.cross_release_ttm
+                               & ~dependency.direct_cross_release_flag]
+    missing_flags.to_csv(root/'transitive_ttm_flag_gaps.csv', index=False, encoding='utf-8-sig')
+    result = dict(scenarios=139, decision_rows=len(decisions), monthly_comparisons=len(months),
+                  baseline_eligible=int((baseline.status == 'ELIGIBLE').sum()),
+                  baseline_selected=int(baseline.selected.sum()),
+                  all_invariants_passed=True, transitive_flag_gap_rows=len(missing_flags),
+                  production_strategy_changed=False)
+    (root/'audit_summary.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+    print(json.dumps(result))
+
+def read_materiality(path):
+    with path.open(encoding='utf-8-sig') as stream:return list(csv.DictReader(stream))
+
+def write_materiality(name, rows, fields):
+    _write_csv(MATERIALITY_OUTPUT/name, rows, fields)
+
+def compare_materiality():
+    MATERIALITY_OUTPUT.mkdir(parents=True,exist_ok=True)
+    before=ROOT/'outputs/financial_scores_before_materiality_2026-11-04'
+    after=ROOT/'outputs/financial_scores_with_peers'
+    old_strategy=tomllib.loads((ROOT/'outputs/fx_reviews_before_materiality_2026-11-04/scoring_strategy.toml').read_text(encoding='utf-8'))
+    new_strategy=tomllib.loads((ROOT/'config/scoring_strategy.toml').read_text(encoding='utf-8'))
+    if old_strategy['weights']!=new_strategy['weights'] or old_strategy['caps']!=new_strategy['caps']:
+        raise ValueError('Weights/caps changed during materiality experiment')
+    for field in ('minimum_peers','minimum_ratios','top_n','missing_policy','peer_policy','normalization'):
+        if old_strategy['strategy'][field]!=new_strategy['strategy'][field]:raise ValueError('Scoring rule changed: '+field)
+    old={ (r['as_of'],r['company_code']):r for r in read_materiality(before/'company_scores.csv')}
+    new=read_materiality(after/'company_scores.csv')
+    if len(old)!=390 or set(old)!={(r['as_of'],r['company_code']) for r in new}:raise ValueError('Selection universe/cuts changed')
+    deltas=[]
+    for row in new:
+        prior=old[row['as_of'],row['company_code']]
+        if row['catalog_version']!=prior['catalog_version'] or row['peer_review_sha256']!=prior['peer_review_sha256']:
+            raise ValueError('Sector/formula/peer universe changed')
+        delta=Decimal(row['score'])-Decimal(prior['score']) if row['score'] and prior['score'] else None
+        deltas.append(dict(as_of=row['as_of'],company_code=row['company_code'],old_status=prior['status'],new_status=row['status'],
+            old_score=prior['score'],new_score=row['score'],score_delta=delta,old_rank=prior['rank'],new_rank=row['rank'],
+            old_selected=prior['selected'],new_selected=row['selected']))
+    write_materiality('company_score_comparison.csv',deltas,list(deltas[0]))
+    months=[]
+    for cut in sorted({r['as_of'] for r in new}):
+        old_selected=[r['company_code'] for r in sorted((r for r in old.values() if r['as_of']==cut and r['selected']=='True'),key=lambda r:int(r['rank']))]
+        new_selected=[r['company_code'] for r in sorted((r for r in new if r['as_of']==cut and r['selected']=='True'),key=lambda r:int(r['rank']))]
+        months.append(dict(as_of=cut,old_selected='|'.join(old_selected),new_selected='|'.join(new_selected),changed=old_selected!=new_selected))
+    write_materiality('monthly_selection_comparison.csv',months,list(months[0]))
+    old_metrics={ (r['as_of'],r['company_code'],r['metric_code']):r for r in read_materiality(ROOT/'outputs/ttm_measurement_before_materiality_2026-11-04/metric_measurement_checks.csv')}
+    metrics=read_materiality(ROOT/'outputs/ttm_measurement_review/metric_measurement_checks.csv')
+    recovered=[r for r in metrics if old_metrics[r['as_of'],r['company_code'],r['metric_code']]['status']!='OK' and r['status']=='OK']
+    if any(WARNING not in r['flags'] for r in recovered):raise ValueError('Tolerance recovery lost warning')
+    warning_rows=[r for r in metrics if WARNING in r['flags']]
+    write_materiality('recovered_ttm_metrics.csv',recovered,list(metrics[0]))
+    write_materiality('warning_ttm_metrics.csv',warning_rows,list(metrics[0]))
+    policy=load_policy();reviews=json.loads((ROOT/'config/fx_measurement_reviews.json').read_text(encoding='utf-8'))['reviews']
+    exceptions=[]
+    for row in reviews:
+        if row['company_code']=='TAVHL' and {'CFO_TTM','D_AND_A_TTM'}&set(row['allowed_metrics']):raise ValueError('TAV scope ambiguity bypassed')
+        if row['company_code']=='THYAO' and 'CFO_TTM' in row['allowed_metrics']:raise ValueError('THY cash classification bypassed')
+        if row['report_id']=='1650586' and 'CFO_TTM' in row['allowed_metrics']:raise ValueError('ENKA year conflict bypassed')
+        for evidence in row['policy_evidence']:
+            if evidence['kind']!='depreciation_expense':continue
+            proof=evidence['reconciliation']
+            for i,pair in enumerate(proof['proof'].get('pair_checks',[])):
+                if pair['status']!='ACCEPTED_WITH_WARNING':continue
+                exceptions.append(dict(company_code=row['company_code'],report_id=row['report_id'],period_end=row['period_end'],
+                    column='current' if i==0 else 'comparative',source_url=row['source_url'],expense_page=proof['proof']['page'],
+                    reported_cash_flow=pair['reported'],expense_note=pair['corroborating'],difference_try=pair['difference_try'],
+                    relative_difference=pair['relative_difference'],absolute_limit_try=str(policy.absolute_limit_try),
+                    relative_limit=str(policy.relative_limit),policy_version=policy.version,warning=WARNING))
+    write_materiality('accepted_differences.csv',exceptions,list(exceptions[0]) if exceptions else ['company_code','report_id','difference_try'])
+    before_summary=json.loads((ROOT/'outputs/ttm_measurement_before_materiality_2026-11-04/summary.json').read_text(encoding='utf-8'))
+    current_summary=json.loads((ROOT/'outputs/ttm_measurement_review/summary.json').read_text(encoding='utf-8'))
+    coverage=json.loads((ROOT/'outputs/ttm_source_completion/summary.json').read_text(encoding='utf-8'))
+    score_summary=json.loads((after/'summary.json').read_text(encoding='utf-8'))
+    if (coverage['materiality_policy_sha256']!=policy.sha256
+            or current_summary['materiality_policy_sha256']!=policy.sha256
+            or score_summary['materiality_policy_sha256']!=policy.sha256):
+        raise ValueError('Materiality comparison mixed stale policy outputs')
+    largest=max((abs(r['score_delta']) for r in deltas if r['score_delta'] is not None),default=Decimal(0))
+    summary=dict(materiality_version=policy.version,materiality_sha256=policy.sha256,accepted_source_differences=len(exceptions),
+        absolute_limit_try=str(policy.absolute_limit_try),relative_limit=str(policy.relative_limit),
+        recovered_metric_rows=len(recovered),recovered_by_code=dict(Counter(r['metric_code'] for r in recovered)),
+        warning_metric_rows=len(warning_rows),old_unverified=before_summary['metric_statuses']['UNVERIFIED'],
+        new_unverified=current_summary['metric_statuses']['UNVERIFIED'],
+        changed_company_statuses=sum(r['old_status']!=r['new_status'] for r in deltas),
+        changed_score_values=sum(r['score_delta'] is not None and r['score_delta']!=0 for r in deltas),
+        max_absolute_score_delta='0' if largest==0 else str(largest),
+        changed_ranks=sum(r['old_rank']!=r['new_rank'] for r in deltas),
+        changed_selection_months=sum(r['changed'] for r in months),decision_counts=dict(Counter(r['status'] for r in new)),
+        source_statuses=coverage['required_source_status'],ratio_statuses=coverage['active_strategy_ratio_statuses'],
+        important_ambiguities_still_blocked=True,weights_caps_and_peer_rules_unchanged=True)
+    (MATERIALITY_OUTPUT/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps(summary,ensure_ascii=False))
+
+def compare_balances(argv=None):
+    parser = argparse.ArgumentParser(description=BALANCE_DESCRIPTION)
+    parser.add_argument('--before', type=Path, default=BALANCE_BEFORE)
+    parser.add_argument('--after', type=Path, default=BALANCE_AFTER)
+    parser.add_argument('--as-of', help='Compare one monthly date, YYYY-MM-DD')
+    args = parser.parse_args(argv)
+    before_folder, after_folder = args.before, args.after
+    changes = []
+    counts = {}
+    for filename, keys, fields in (
+        ('company_scores.csv', ('company_code', 'as_of'), ('status', 'score', 'rank', 'selected')),
+        ('ratio_score_components.csv', ('company_code', 'as_of', 'ratio_code'), ('status', 'raw_value')),
+    ):
+        before = {tuple(r[k] for k in keys): r for r in read_csv(before_folder / filename)
+                  if args.as_of is None or r['as_of'][:10]==args.as_of}
+        after = {tuple(r[k] for k in keys): r for r in read_csv(after_folder / filename)
+                 if args.as_of is None or r['as_of'][:10]==args.as_of}
+        if not before or not after:
+            raise ValueError('No rows for the requested comparison date')
+        if before.keys() != after.keys():
+            raise ValueError('Comparison keys differ')
+        counts[filename] = len(before)
+        for key, old in before.items():
+            new = after[key]
+            for field in fields:
+                if old[field] != new[field]:
+                    changes.append(dict(file=filename, key='|'.join(key), field=field,
+                                        before=old[field], after=new[field]))
+    _write_csv(after_folder/'changes.csv', changes, ['file', 'key', 'field', 'before', 'after'])
+    old_summary = json.loads((before_folder / 'summary.json').read_text(encoding='utf-8'))
+    new_summary = json.loads((after_folder / 'summary.json').read_text(encoding='utf-8'))
+    if args.as_of:
+        for summary in (old_summary,new_summary):
+            summary['months']=[m for m in summary['months'] if m['as_of'][:10]==args.as_of]
+        old_summary['decision_counts']=dict(Counter(r['status'] for r in read_csv(before_folder/'company_scores.csv')
+                                                    if r['as_of'][:10]==args.as_of))
+        new_summary['decision_counts']=dict(Counter(r['status'] for r in read_csv(after_folder/'company_scores.csv')
+                                                    if r['as_of'][:10]==args.as_of))
+    result = dict(compared_rows=counts, changes=dict(Counter(r['file'] + ':' + r['field'] for r in changes)),
+        before_decisions=old_summary['decision_counts'], after_decisions=new_summary['decision_counts'],
+        changed_selection_months=[n['as_of'] for o, n in zip(old_summary['months'], new_summary['months'])
+                                 if o['selected'] != n['selected']],
+        hashes={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in (before_folder.resolve()/'company_scores.csv', after_folder.resolve()/'company_scores.csv',
+                          ROOT/'config/financial_item_mappings.csv', ROOT/'config/metric_definitions.toml',
+                          ROOT/'src/providers/balance_measurement.py', ROOT/'src/ratios/metrics.py')})
+    (after_folder / 'comparison.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+    print(json.dumps(result, indent=2))
+
+
+def main(argv=None):
+    tokens = list(sys.argv[1:] if argv is None else argv)
+    if not tokens:
+        return analyze()  # Preserve the original no-argument research command.
+    return run_tool({'analyze': analyze, 'audit': audit,
+                     'materiality': compare_materiality, 'compare-balances': compare_balances},
+                    argv=tokens, passthrough=('compare-balances',))
 
 
 if __name__ == '__main__':

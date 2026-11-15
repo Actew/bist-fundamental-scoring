@@ -1,6 +1,6 @@
 # KLGYO borç dipnotu incelemesi — 3 Kasım 2026
 
-Sonraki güncelleme: TTM ölçüm bazı korumasından sonra bu 14 sonucun dağılımı 7 OK, 5 UNVERIFIED_INPUT ve 2 INVALID_DENOMINATOR oldu. Borç dipnotu toplamları aynı; beş net borç/FAVÖK sonucu yeni ölçüm kontrolünden geçemiyor. Ayrıntılar `docs/research/ttm_measurement_validation_2026-11-03.md` içinde. Aşağıdaki 8 OK / 6 geçersiz payda dağılımı ilk borç incelemesinin tarihsel sonucudur.
+Sonraki güncelleme: TTM ölçüm bazı korumasından sonra bu 14 sonucun dağılımı 7 OK, 5 UNVERIFIED_INPUT ve 2 INVALID_DENOMINATOR oldu. Borç dipnotu toplamları aynı; beş net borç/FAVÖK sonucu yeni ölçüm kontrolünden geçemiyor. Ayrıntılar `docs/archive/reports/ttm_measurement_validation_2026-11-03.md` içinde. Aşağıdaki 8 OK / 6 geçersiz payda dağılımı ilk borç incelemesinin tarihsel sonucudur.
 
 KLGYO'nun yedi aylık kesimde iki borç rasyosunda kalan **14 MISSING_INPUT** sonucu incelendi. Dört resmî KAP raporunun Dipnot 10 tablolarıyla borç sunumu uzlaştırıldı. Eksik borç girdisi kalmadı: **8 sonuç OK**, **6 sonuç INVALID_DENOMINATOR** oldu. Altı geçersiz sonuçta mevcut motorun TTM FAVÖK değeri negatiftir; sayısal rasyo ve emsal puanı üretilmez.
 

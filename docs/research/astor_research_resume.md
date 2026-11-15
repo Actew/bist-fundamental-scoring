@@ -2,7 +2,7 @@
 
 Kullanıcı 3 Kasım 2026'da ASTOR araştırmasını şimdilik bırakmayı ve eksik veri/skorlama kurallarıyla ilerlemeyi istedi. Araştırma yeniden açıkça istenene kadar devam ettirilmemeli. Yeni aşama: `docs/scoring_rules_v1.md`.
 
-3 Kasım 2026 güncellemesi: dört eski KAP arşivi tamamlandı; aday envanter scripti çalıştırıldı ve yedi adayın kaynak kontrolleri geçti. Yedi adayın tamamı solo kapsamda ve hesaplamaya kapalı. Ayrıntı ve sonraki belge ihtiyaçları: `docs/research/astor_historical_research_2026-11-03.md`. Aşağıdaki 2 Kasım notları geçmiş çalışma kaydıdır. Son commit sonrasında bu araştırma için yeni commit/push yapılmadı.
+3 Kasım 2026 güncellemesi: dört eski KAP arşivi tamamlandı; aday envanter scripti çalıştırıldı ve yedi adayın kaynak kontrolleri geçti. Yedi adayın tamamı solo kapsamda ve hesaplamaya kapalı. Ayrıntı ve sonraki belge ihtiyaçları: `docs/archive/reports/astor_historical_research_2026-11-03.md`. Aşağıdaki 2 Kasım notları geçmiş çalışma kaydıdır. Son commit sonrasında bu araştırma için yeni commit/push yapılmadı.
 
 Kullanıcının talebiyle 2 Kasım 2026 araştırması burada durduruldu; yarın devam edilecek.
 
@@ -11,7 +11,7 @@ Kullanıcının talebiyle 2 Kasım 2026 araştırması burada durduruldu; yarın
 - 13 aylık backtest: 2.797 OK, 19 MISSING_INPUT. Kalanların tümü ASTOR'da.
 - Eksikler: 7 ROA; 4 net kâr marjı; 4 net borç/FAVÖK; 4 faaliyet nakdi/net kâr.
 - Gereken 7 ayrı girdi: 30.06.2024, 30.09.2024 ve 31.03.2025 aynı kapsamlı toplam aktif; 2024 yıllık hasılat, faaliyet kârı, amortisman/itfa ve faaliyet nakit akışı.
-- Önceki tamamlanan çalışma ve testler: `docs/research/remaining_financial_inputs_review_2026-11-02.md`. 157 test / 141 alt test geçmişti. Bu yeni araştırmada henüz üretim hesaplama mantığı değişmedi; yeni rasyo tamamlandığı iddia edilmiyor.
+- Önceki tamamlanan çalışma ve testler: `docs/archive/reports/remaining_financial_inputs_review_2026-11-02.md`. 157 test / 141 alt test geçmişti. Bu yeni araştırmada henüz üretim hesaplama mantığı değişmedi; yeni rasyo tamamlandığı iddia edilmiyor.
 
 ## Bu araştırmada yapılanlar
 

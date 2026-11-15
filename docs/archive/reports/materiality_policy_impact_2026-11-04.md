@@ -80,7 +80,7 @@ Karşılaştırma aynı 30 seçim şirketi, aynı beş onaylı emsal, aynı 13 k
 .\.venv\Scripts\python.exe -m scripts.audit_ttm_measurement
 .\.venv\Scripts\python.exe -m scripts.build_financial_scores
 .\.venv\Scripts\python.exe -m scripts.audit_ttm_source_completion
-.\.venv\Scripts\python.exe -m scripts.audit_materiality_impact
+.\.venv\Scripts\python.exe -m scripts.research.analyze_score_sensitivity materiality
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

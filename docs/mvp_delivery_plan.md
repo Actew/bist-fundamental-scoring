@@ -2,6 +2,38 @@
 
 Plan tarihi: 8 Kasım 2026. Teslim hedefi: 15 Kasım 2026.
 
+**15 Kasım sermaye inceleme sadeleştirmesi:** Dört inceleme uygulaması mevcut
+`scripts.research.build_capital_timeline` modülünde `reconcile`, `discrepancies`,
+`audit-scope` ve `timeline` alt komutlarında toplandı. Üç yönlendirme dosyası
+kullanıcı onayıyla kaldırıldı. 574 test + 185 alt test geçti. 653 gerçek kaynak
+dosyası ve 488 raporla eski/yeni karşılaştırmasındaki 15 sermaye çıktısı aynı;
+sekiz strateji senaryosunun 79 CSV ve HTML/JSON raporları birebir aynı kaldı.
+Kaynak bütünlüğü, geç yayım ve doğrulanmamış sınıf/pay adedi engelleri korundu.
+Kanıt ve rapor `outputs/capital_tools_refactor_20261115/` altında; güncel
+işlemler [komut rehberinde](../scripts/README.md#sermaye-inceleme-tek-ortak-araç).
+
+**15 Kasım KAP toplama sadeleştirmesi:** Dokuz belge toplama işlemi üç
+uygulama dosyasında birleştirildi. Altı eski yönlendirme dosyası kullanıcı
+onayıyla kaldırıldı; kullanım örnekleri ve iç importlar ortak komutlara
+geçirildi. 560 test + 185 alt test geçti. Dokuz işlemin yerel örneklerle
+eski/yeni karşılaştırmasında 91 çıktı aynı kaldı; dört stratejinin sekiz
+net/brüt hesabındaki 79 CSV ve birleşik HTML/JSON raporları birebir aynı.
+Kaynak belgeleri, config ve hesap kuralları korundu; yeni KAP indirmesi
+yapılmadı. Kanıt ve rapor `outputs/kap_collection_refactor_20261115/` altında.
+Güncel komutlar [komut rehberinde](../scripts/README.md#kap-toplama-üç-ortak-araç).
+
+**15 Kasım önceki sadeleştirme:** Skor araştırmasının dört uygulaması mevcut tek
+komutta toplandı; üç eski yönlendirme dosyası kullanıcı onayıyla kaldırıldı.
+37 belge arşiv/öğrenme klasörlerine taşındı; günlük belge klasörü
+23 dosyadan 13'e indi ve bağlantılar güncellendi. Yeni kapsam raporları kendi
+çıktı klasörüne yazılır. Test keşfi yalnız `tests/` ile sınırlandırıldı;
+`outputs/` altındaki eski kurulum kopyaları test olarak taranmaz.
+528 test + 185 alt test geçti; sekiz hesap, önceki 79 CSV ve HTML/JSON
+raporları aynı kaldı. Sürüm kontrollü yeni tarihli rapor eklenmedi; ayrıntılı
+yerel kanıt `outputs/simplification_review_20261115/` ve son kontrol
+`outputs/wrapper_retirement_review_20261115/` altında. O aşamada yalnız bu üç
+yönlendirme kaldırıldı; kaynak toplama/ertelenmiş araştırma veya DB işlemi başlatılmadı.
+
 **15 Kasım temiz kurulum kontrolü:** Ayrı kaynak kopyası ve yeni Python
 ortamında gereksinimler kuruldu. Paket kontrolü, 514 test + 185 alt test ve
 dört stratejinin sekiz senaryosu geçti. Önceki 79 CSV ile HTML/JSON raporları
@@ -17,7 +49,7 @@ mevcut motorların ardından `report.html`, `report.json` ve `workflow.json`
 üretir. Strateji/ay/şirket incelemesi, ilk beş, net/brüt grafik ve aylık
 getiriler, kaynak uyarıları ve CSV erişimi aynı rapordadır. Hesaplama
 tamamlanması tarihsel doğrulama onayı anlamına gelmez.
-[Uygulama, test ve sonuç koruma raporu](research/mvp_workflow_2026-11-14.md).
+[Uygulama, test ve sonuç koruma raporu](archive/reports/mvp_workflow_2026-11-14.md).
 
 **14 Kasım maliyet kontrolü:** Aynı üç strateji 10 bp komisyon ve 5 bp aleyhe
 fiyat kaymasıyla yeniden çalıştırıldı. Altı senaryo da 252 seansı tamamladı;
@@ -25,7 +57,7 @@ skorlar ve seçimler korundu. Net getiriler dengeli/kalite/sıkı filtrelide
 %5,1020 / %1,6253 / %10,6836 oldu. İlgili 103 test ve bağımsız günlük
 hesap kontrolü geçti. Birleşik raporun veri/JS kontrolleri yapıldı; gerçek
 tarayıcıda görsel kontrol ve bağımsız temiz kurulum kontrolü açık kaldı.
-[Maliyet ve sıfır senaryo karşılaştırması](research/mvp_cost_comparison_2026-11-14.md).
+[Maliyet ve sıfır senaryo karşılaştırması](archive/reports/mvp_cost_comparison_2026-11-14.md).
 
 **14 Kasım ayrı strateji denemesi:** Ana strateji korunarak
 `cashflow_screen_demo_v1` dosyasında iki ağırlık ve iki borç filtresi değiştirildi.
@@ -34,7 +66,7 @@ ilk beşin şirketleri değişti. Denemenin net/brüt getirisi −%8,3386 / −%
 ana stratejinin sonuçları aynı kaldı. 73 ilgili test ve bağımsız hesap geçti.
 Frontend geliştirmesi kullanıcıya bırakıldı; yalnız tek sade HTML içinde JSON
 okuma ve aylık ilk beşi gösterme örnekleri eklendi.
-[Deneme, sonuçlar ve frontend başlangıcı](research/strategy_trial_2026-11-14.md).
+[Deneme, sonuçlar ve frontend başlangıcı](archive/reports/strategy_trial_2026-11-14.md).
 
 **14 Kasım merkezi sicil:** Şirket kimlik havuzu ile açık sabit BIST 30 listesi
 ayrıldı. Yeni şirketler tek ortak ek sektör tarihçesi ve mevcut yedi profille
@@ -67,7 +99,7 @@ bunlar mevcut doğrulanmış veriyle aynı statüye yükseltilmez.
   13 aya ait 390 aylık ve 7.560 günlük kayıt var; Haziran 2025 örnek kayıtları
   kaldırıldı. Eksik ay kalmadı; KOZAL/TRALT eşleştirmesi 24 Kasım 2025 geçiş
   tarihiyle tamamlandı. Her gözlenen tarihte 30 şirket var.
-  [Kimlik eşleştirmesi ve güncel veri](research/datastore_kozal_identity_2026-11-08.md).
+  [Kimlik eşleştirmesi ve güncel veri](archive/reports/datastore_kozal_identity_2026-11-08.md).
 - Günlük fiyat adayları var; şirket işlemleriyle birlikte getiri hesabına
   uygunlukları henüz tamamlanmış değil.
 - Portföy/getiri motoru 12 Kasım'da mevcut seçimlerden ayrı net/brüt araştırma
@@ -110,7 +142,7 @@ bunlar mevcut doğrulanmış veriyle aynı statüye yükseltilmez.
 
 ## İşlem motoru için başlangıç taslağı
 
-Bu taslak 12 Kasım'da [sürümlü portföy motoruna](portfolio_engine_2026-11-12.md)
+Bu taslak 12 Kasım'da [sürümlü portföy motoruna](archive/reports/portfolio_engine_2026-11-12.md)
 uygulandı. Temettü sözleşmesi `portfolio_policy.toml`, işlem/maliyet seçenekleri
 komut parametreleri ve çıktı manifestinde açıkça saklanır. Genel sermaye
 işlemi uygulaması henüz yoktur; elde tutulan payda desteklenmeyen olay hesabı
@@ -154,7 +186,7 @@ olmadığından kurulum belgesi gerekli yerel girdileri ayrıca tarif etmelidir.
 
 - [x] Mevcut durum ve teslim kapsamı incelendi; bu plan oluşturuldu.
 - [x] DataStore okuyucusu ve araştırma tablosu: yerel kaynak aktarımı ve CSV/manifest çıktıları; [kullanım](datastore_import.md).
-- [x] Günlük fiyat/şirket işlemleri kapsamı ve engel listesi: [12 Kasım denetimi](portfolio_data_readiness_2026-11-12.md).
+- [x] Günlük fiyat/şirket işlemleri kapsamı ve engel listesi: [12 Kasım denetimi](archive/reports/portfolio_data_readiness_2026-11-12.md).
 - [x] Yeni dengeli araştırma stratejisinin aynı sürümüyle 13 aylık skor/seçim üretimi.
 - [ ] İşlem ve portföy motoru.
 - [ ] Getiri/risk raporu.
@@ -169,11 +201,11 @@ araştırma seçimlerinin olası elde tutma aralıklarında öncelikli 7 temett�
 Son sinyalin sonraki seansı 26 Ekim 2026, mevcut fiyat arşivinin dışındadır.
 
 12 Kasım takip çalışması: [mevcut seçimleri etkileyen 7 temettünün KAP tutar ve
-ödeme takvimleri](cash_dividend_review_2026-11-12.md) kaynak siciline bağlandı.
+ödeme takvimleri](archive/reports/cash_dividend_review_2026-11-12.md) kaynak siciline bağlandı.
 Seçili elde tutma aralıklarında eksik temettü takvimi kalmadı. Tam evrendeki
 diğer 24 olay, fiyat düzeltme türü ve getiri motoru işleri ayrıca açık kaldı.
 
-Aynı günün [fiyat ve temettü politikası incelemesinde](portfolio_price_dividend_policy_2026-11-12.md)
+Aynı günün [fiyat ve temettü politikası incelemesinde](archive/reports/portfolio_price_dividend_policy_2026-11-12.md)
 7.560 DataStore OHLC kaydı için `RAW_TRADED` anlamı kaynakla doğrulandı.
 Ana senaryo KAP net temettüsü, ayrı karşılaştırma brüt temettü olarak belirlendi;
 alacak hak kullanımında, nakit ödeme günü sonunda tanınır. Yeniden kullanım
@@ -186,7 +218,7 @@ korunarak net ve brüt senaryolar 252 seansı tamamladı. 12 dengeleme, senaryo
 başına 73 işlem ve 7 temettü hakkı işlendi. Son sinyal beklemede bırakılıp
 mevcut pozisyonlar 23 Ekim kapanışından değerlendi. 413 test ve 185 alt test
 geçti; kaynak/işlem defterinden bağımsız tekrar hesaplama da eşleşti.
-[Sonuçlar ve devam eden kaynak sınırlamaları](portfolio_engine_2026-11-12.md).
+[Sonuçlar ve devam eden kaynak sınırlamaları](archive/reports/portfolio_engine_2026-11-12.md).
 
 12 Kasım strateji deneyleri: `scripts.compare_strategies` aynı 5.070 rasyo
 kesitinde ayrı TOML ağırlık/filtre dosyalarından skor ve ilk beşi yeniden
@@ -194,7 +226,7 @@ kesitinde ayrı TOML ağırlık/filtre dosyalarından skor ve ilk beşi yeniden
 senaryosundan dördü tamamlandı; kalite ağırlıklı iki senaryo eksik GUBRF
 temettüsü nedeniyle açık gerekçeyle engellendi. En iyi strateji otomatik
 seçilmez. 451 test ve 185 alt test geçti.
-[Parametreler, kullanım ve karşılaştırma](strategy_comparison_2026-11-12.md).
+[Parametreler, kullanım ve karşılaştırma](archive/reports/strategy_comparison_2026-11-12.md).
 
 13 Kasım GUBRF tamamlaması: 14 Ekim hak kullanımı için pay başına brüt
 4,4910179 TL, net 3,8173652 TL ve 16 Ekim ödeme tarihi KAP ihraççı,
@@ -203,4 +235,4 @@ net %2,4940 / brüt %2,9934 getiriyle tamamladı; altı senaryonun tamamı
 çalışıyor. Ağırlıklar, filtreler, seçimler ve diğer stratejilerin sonuçları
 korundu. 475 test ve 185 alt test geçti. Araştırma niteliği ve tarihsel kaynak
 doğrulamasındaki sınırlar sürüyor.
-[Kaynaklar, bağımsız kontrol ve güncel sonuçlar](research/gubrf_dividend_2026-11-13.md).
+[Kaynaklar, bağımsız kontrol ve güncel sonuçlar](archive/reports/gubrf_dividend_2026-11-13.md).

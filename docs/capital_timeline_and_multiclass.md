@@ -1,6 +1,6 @@
 # Sermaye zaman çizelgesi ve ISCTR çok sınıflı değerleme
 
-**Güncelleme — 2 Kasım 2026:** Aşağıdaki 31 Ekim incelemesindeki 172 eksik belgenin 100'ü indirildi. [Yeni rapor](research/kap_capital_progress_2026-11-02.md), 191/263 kapsamı ve MKK kaynaklarıyla düzeltilen sermaye zamanlarını açıklar. Mayıs/Haziran kayıtları artık 12 Mayıs/9 Haziran kaydi ihraç tarihleriyle ve o gün yayımlanan MKK kaynaklarıyla yüklenir; eski şirket tamamlama tarihleri yalnızca ayrı karşılaştırma kanıtlarıdır. Bu dosyanın aşağıdaki sonuçları önceki çalışma anını belgeler.
+**Güncelleme — 2 Kasım 2026:** Aşağıdaki 31 Ekim incelemesindeki 172 eksik belgenin 100'ü indirildi. [Yeni rapor](archive/reports/kap_capital_progress_2026-11-02.md), 191/263 kapsamı ve MKK kaynaklarıyla düzeltilen sermaye zamanlarını açıklar. Mayıs/Haziran kayıtları artık 12 Mayıs/9 Haziran kaydi ihraç tarihleriyle ve o gün yayımlanan MKK kaynaklarıyla yüklenir; eski şirket tamamlama tarihleri yalnızca ayrı karşılaştırma kanıtlarıdır. Bu dosyanın aşağıdaki sonuçları önceki çalışma anını belgeler.
 
 31 Ekim 2026. Katalog sürümü 1.2.0. Backtest kapsamı 23 Ekim 2025–23 Ekim 2026.
 
@@ -108,10 +108,10 @@ A'nın tek eski fiyatı ileri taşınmadı. 13 aylık banka değerleme denemesi 
 - `outputs/raw_ratios_multiclass_review_2026-10-23.csv`: 360 sonuçlu deneme.
 
 ```powershell
-python -m scripts.collect_capital_scope --offline
-python -m scripts.build_capital_timeline
+python -m scripts.research.collect_kap_capital_evidence scope --offline
+python -m scripts.research.build_capital_timeline timeline
 python -m scripts.calculate_raw_ratios outputs/BIST30_KAP_2025-10-23_asof_2026-10-23 --as-of 2026-10-23T23:59:59+03:00 --prices outputs/market_data/daily_prices.csv --share-counts outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv --additional-prices outputs/isbank_class_prices/daily_prices.csv --issuer-class-inputs outputs/kap_capital_evidence/isbank_class_inputs.json --output outputs/raw_ratios_multiclass_review_2026-10-23.csv
 python -m pytest -q
 ```
 
-Ağlı KAP toplama komutu `python -m scripts.collect_capital_scope` şeklindedir. Mevcut hız sınırı kaydı dolmadan yeni belge isteği göndermez; bir sonraki 403/429'da tekrar denemeden durur. Sonraki çalışmada daha yeni belgeler önceliklidir. Kalan belgeler indirilip gerçekleşmiş şirket olayları, tavan/başvuru/bağlı ortaklık/temettü işlemlerinden ayrılmadan tarihsel kapsam onayı verilmez. ISATR için yeterli ve doğrulanmış günlük kapanış kaynağı olmadan gerçek banka çarpanları da açılmaz.
+Ağlı KAP toplama komutu `python -m scripts.research.collect_kap_capital_evidence scope` şeklindedir. Mevcut hız sınırı kaydı dolmadan yeni belge isteği göndermez; bir sonraki 403/429'da tekrar denemeden durur. Sonraki çalışmada daha yeni belgeler önceliklidir. Kalan belgeler indirilip gerçekleşmiş şirket olayları, tavan/başvuru/bağlı ortaklık/temettü işlemlerinden ayrılmadan tarihsel kapsam onayı verilmez. ISATR için yeterli ve doğrulanmış günlük kapanış kaynağı olmadan gerçek banka çarpanları da açılmaz.

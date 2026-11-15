@@ -476,8 +476,8 @@ def write_report(output):
               'Para birimi ve birim çarpanı ayrıca saklanır. Farklı para birimleri doğrudan toplanmamalıdır. '
               'Eksik sayısal alanlar boş bırakılır; sıfırla doldurulmaz.', '',
               'Yeniden çalıştırma: `python -m scripts.audit_dataset_coverage`. Çıktı dizini: '
-              '`outputs/dataset_coverage_2026-11-04`.', '']
-    path = ROOT / 'docs/research/dataset_input_coverage_2026-11-04.md'
+              f'`{output.as_posix()}`.', '']
+    path = output / 'report.md'
     path.write_text('\n'.join(lines), encoding='utf-8')
 
 

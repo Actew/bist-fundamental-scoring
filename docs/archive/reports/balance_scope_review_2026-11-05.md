@@ -60,7 +60,7 @@ Yeniden üretim:
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m scripts.build_financial_scores --output outputs/financial_scores_balance_review_2026-11-05
-.\.venv\Scripts\python.exe -m scripts.compare_balance_review
+.\.venv\Scripts\python.exe -m scripts.research.analyze_score_sensitivity compare-balances
 ```
 
 Son klasörde `changes.csv` alan bazlı farkları, `comparison.json` eşleştirme sayılarını ve kaynak/kod hashlerini, `summary.json` aylık seçim yeterliliğini içerir. Kayıtların `INSUFFICIENT_ELIGIBLE_COMPANIES` durumu korunur.

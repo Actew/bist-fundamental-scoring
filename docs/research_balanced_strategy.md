@@ -2,7 +2,7 @@
 
 Sürüm: `balanced_quality_value_research_v1` / 1.0.0. 8 Kasım 2026.
 
-12 Kasım'da [ayrı ağırlık/filtre dosyalarıyla karşılaştırma](strategy_comparison_2026-11-12.md)
+12 Kasım'da [ayrı ağırlık/filtre dosyalarıyla karşılaştırma](archive/reports/strategy_comparison_2026-11-12.md)
 eklendi. Bu sayfadaki ana strateji ve sonuçlar korunur; deneyler başka kimlik
 ve çıktı klasörleriyle çalışır.
 

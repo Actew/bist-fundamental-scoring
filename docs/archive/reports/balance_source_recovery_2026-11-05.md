@@ -65,7 +65,7 @@ Yeni skor çıktısı `outputs/financial_scores_recovered_balances_2026-11-05`, 
 .\.venv\Scripts\python.exe -m scripts.review_equity_tables
 .\.venv\Scripts\python.exe -m scripts.research.source_plans plan-balances
 .\.venv\Scripts\python.exe -m scripts.build_financial_scores --output outputs/financial_scores_recovered_balances_2026-11-05
-.\.venv\Scripts\python.exe -m scripts.compare_balance_review --before outputs/financial_scores_balance_review_2026-11-05 --after outputs/financial_scores_recovered_balances_2026-11-05
+.\.venv\Scripts\python.exe -m scripts.research.analyze_score_sensitivity compare-balances --before outputs/financial_scores_balance_review_2026-11-05 --after outputs/financial_scores_recovered_balances_2026-11-05
 ```
 
 Bu komutlar mevcut yerel arşivi kullanır. Sicillerin yeniden üretilmesi dosya yazar; yeni bir karşılaştırmadan önce referans çıktılar korunmalıdır. GitHub'a kod, kaynak sicilleri, testler ve bu rapor gider. `outputs/` PDF/CSV arşivi ve skor çıktıları, `.cache`, `.env` ve sanal ortam Git dışında kalır. PostgreSQL güncellenmedi. Getiri veya işlem gerçekleştirme backtesti yapılmadı.

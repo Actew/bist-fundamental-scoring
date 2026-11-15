@@ -12,6 +12,10 @@ RETIRED = (
     'inspect_fx_ttm_sources', 'inspect_cash_flow_fx', 'audit_fx_ttm_review',
     'audit_cash_fx_review', 'plan_ttm_sources', 'plan_average_balance_sources',
     'plan_october_2025_sources', 'audit_borrowing_notes', 'audit_klgyo_borrowings',
+    'audit_score_sensitivity', 'audit_materiality_impact', 'compare_balance_review',
+    'collect_peer_financials', 'collect_ttm_sources', 'collect_fx_cash_support',
+    'review_peer_sources', 'collect_capital_scope', 'archive_capital_support',
+    'reconcile_kap_capital_evidence', 'review_capital_discrepancies', 'audit_capital_scope',
 )
 
 
@@ -45,14 +49,14 @@ def test_every_research_command_remains_discoverable_under_legacy_name():
         assert Path(legacy.origin).resolve() == Path(current.origin).resolve() == path.resolve()
 
 
-@pytest.mark.parametrize('name', ['compare_balance_review', 'audit_ttm_measurement',
+@pytest.mark.parametrize('name', ['audit_ttm_measurement',
                                  'review_equity_tables', 'analyze_score_sensitivity'])
 def test_moved_command_keeps_the_project_root(name):
     assert importlib.import_module(f'scripts.{name}').ROOT == ROOT
 
 
 def test_old_sensitivity_manifest_can_locate_moved_code_without_rewriting_evidence():
-    from scripts.audit_score_sensitivity import recorded_input_path
+    from scripts.research.analyze_score_sensitivity import recorded_input_path
     assert recorded_input_path(ROOT, 'scripts/analyze_score_sensitivity.py') == (
         ROOT/'scripts/research/analyze_score_sensitivity.py')
     assert recorded_input_path(ROOT, 'config/scoring_strategy.toml') == (
@@ -61,7 +65,7 @@ def test_old_sensitivity_manifest_can_locate_moved_code_without_rewriting_eviden
 
 @pytest.mark.parametrize('name', ['scripts.import_datastore', 'scripts.build_financial_scores',
     'scripts.calculate_database_ratios', 'scripts.collect_financial_notes',
-    'scripts.research.collect_financial_notes', 'scripts.research.compare_balance_review'])
+    'scripts.research.collect_financial_notes', 'scripts.research.analyze_score_sensitivity'])
 def test_cli_help_still_runs_from_project_root(name):
     result = subprocess.run([sys.executable, '-m', name, '--help'], cwd=ROOT,
                             capture_output=True, timeout=30)

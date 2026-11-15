@@ -12,7 +12,7 @@ profil yolları proje köküne göre çözülür.
 
 Bu komutlar `src/services/` içindeki iş akışlarını başlatır. CSV/hash araçları
 `src/file_io.py`, incelenmiş takvim `src/market_sessions.py` içindedir.
-[Düzenleme ve birebir sonuç kontrolü](../docs/research/runtime_refactor_2026-11-12.md).
+[Düzenleme ve birebir sonuç kontrolü](../docs/archive/maintenance/runtime_refactor_2026-11-12.md).
 
 Merkezi şirket sicili, veri havuzunu sabit BIST 30 yatırım evreninden ayrı
 tutar. Yeni şirket başına komut veya Python dosyası gerekmez:
@@ -62,7 +62,7 @@ Varsayılan başlangıç 1.000.000 TL, 1 nominal işlem birimi lot ve sıfır
 komisyon/kaymadır. `--initial-cash`, `--commission-bps`, `--slippage-bps`,
 `--lot-size` ayarlanabilir. 1 baz puan %0,01'dir; maliyet oranları alış ve
 satışın her birine uygulanır. `net/` ve `gross/` ayrı çıktılardır.
-[Uygulama, testler ve araştırma sınırları](../docs/portfolio_engine_2026-11-12.md).
+[Uygulama, testler ve araştırma sınırları](../docs/archive/reports/portfolio_engine_2026-11-12.md).
 
 Ayrı örnek stratejileri aynı veri, dönem ve maliyetle karşılaştırmak için:
 
@@ -76,7 +76,7 @@ strateji her zaman ayrıca referans olarak eklenir. Dosyaların farklı `id`
 değerleri olmalı. Ağırlıklar 1'e toplamlanır; 0 ağırlık puanlamayı kapatır,
 bağımsız filtreyi kapatmaz. `--commission-bps`, `--slippage-bps`,
 `--initial-cash`, `--lot-size` bütün stratejilere aynı uygulanır.
-[Kullanım ve gerçek karşılaştırma raporu](../docs/strategy_comparison_2026-11-12.md).
+[Kullanım ve gerçek karşılaştırma raporu](../docs/archive/reports/strategy_comparison_2026-11-12.md).
 
 Bu komut artık birleşik MVP raporunu da üretir: çıktı klasöründeki
 `report.html` dosyasını tarayıcıda açın. Strateji/ay/şirket seçimi; ilk beş,
@@ -85,7 +85,7 @@ yerdedir. Filtre seçicileri rapor görünümünü değiştirir; ağırlık/filt
 dosyasını değiştirdikten sonra yeni çıktı klasörüyle tekrar çalıştırmak gerekir.
 `report.json` tam hassasiyetli birleşik veriyi, `workflow.json` kaynak/çıktı
 özetlerini ve tamamlanma durumunu taşır. Ham rasyo kesiti yeniden hesaplanmaz.
-[Tek akışın kapsamı ve yerel arşiv gereksinimleri](../docs/research/mvp_workflow_2026-11-14.md).
+[Tek akışın kapsamı ve yerel arşiv gereksinimleri](../docs/archive/reports/mvp_workflow_2026-11-14.md).
 
 Ana stratejiye dokunmadan ağırlık ve filtre değişikliği denemek için ayrı
 eğitici varyant hazırdır:
@@ -98,21 +98,87 @@ Bu seçenek varsayılan varyant listesini dosyada değiştirmez; yalnız bu ça�
 ana strateji + verilen varyantı çalıştırır. Frontend'i kendin geliştirmek için
 `examples/frontend_demo.html` dosyası, üretilen `report.json` üzerinden sonuç
 tablosu ve aylık ilk beş için iki basit örnek içerir.
-[Deneme sonucu, JSON alanları ve örnek kullanımı](../docs/research/strategy_trial_2026-11-14.md).
+[Deneme sonucu, JSON alanları ve örnek kullanımı](../docs/archive/reports/strategy_trial_2026-11-14.md).
 
 Tek bir varyantın üretilmiş seçimlerini ayrıca çalıştırırken `run_portfolio`
 için `--scores <skor_klasörü> --strategy <aynı_klasör/strategy.toml>` birlikte
 verilir. Seçimin ait olduğu tam strateji kopyası doğrulanır; ana dosya değiştirilmez.
 
+## KAP toplama: üç ortak araç
+
+Dokuz toplama işlemi üç uygulama dosyasında bulunur. Aşağıdaki komutlar proje
+kökünde çalıştırılır; `--help` indirme veya dosya yazma başlatmaz.
+
+| Modül | Alt komut | İş |
+|---|---|---|
+| `scripts.build_bist30_kap_dataset` | `universe` | Sabit BIST 30 finansal tablo arşivi |
+| aynı | `peers` | Ayrı emsal şirket finansal tablo arşivi |
+| `scripts.research.collect_financial_notes` | `notes` | Dipnot indeksi ve açıkça seçilmiş raporlar |
+| aynı | `ttm` | Eksik TTM belge listesi |
+| aynı | `fx-cash` | İki sabit İngilizce destek raporu |
+| aynı | `peer-reviews` | Yedi emsal şirketin yıllık kaynak raporları |
+| `scripts.research.collect_kap_capital_evidence` | `notices` | Sermaye bildirimi indeksi; indirme için `--download` gerekir |
+| aynı | `scope` | Tarihsel sermaye sorguları; `--offline` mevcut arşivle çalışır |
+| aynı | `support` | Açıkça tanımlı sermaye destek belgeleri |
+
+```powershell
+python -m scripts.build_bist30_kap_dataset universe --help
+python -m scripts.build_bist30_kap_dataset peers --help
+python -m scripts.research.collect_financial_notes notes --help
+python -m scripts.research.collect_financial_notes ttm --help
+python -m scripts.research.collect_kap_capital_evidence scope --help
+```
+
+Eski `collect_peer_financials`, `collect_ttm_sources`, `collect_fx_cash_support`,
+`review_peer_sources`, `collect_capital_scope` ve `archive_capital_support`
+dosyaları kullanıcı onayıyla kaldırıldı. Yerlerine tablodaki ortak alt komutları
+kullanın. Üç ana modülün eski seçenekleri ve alt komutsuz
+varsayılan işlemleri de korunur. Bu nedenle alt komutsuz çağrı bir toplama
+işlemi başlatabilir; seçenekleri görmek için açıkça `--help` kullanın.
+
+Ham belge yolları, manifest alanları, tarih/kapsam/sürüm ayrımı, mevcut
+kanıtlarla çelişki kontrolleri ve her işlemin önceki erişim/bekleme kuralları
+korunur. Bu düzenleme belgeleri kendiliğinden yeniden indirmez veya onaylamaz.
+
+## Sermaye inceleme: tek ortak araç
+
+Belge toplama sonrasındaki dört çevrimdışı işlem mevcut
+`scripts.research.build_capital_timeline` modülünde birleştirildi:
+
+| Alt komut | Önceki araç | İş |
+|---|---|---|
+| `reconcile` | `reconcile_kap_capital_evidence` | Finansal rapor, aday pay kaydı ve tescil tutarlarının karşılaştırılması |
+| `discrepancies` | `review_capital_discrepancies` | ISCTR, SAHOL, SASA ve ULKER için tarihsel fark incelemesi |
+| `audit-scope` | `audit_capital_scope` | Belge kapsamı, ek kuyruğu ve MKK/şirket/tescil/BIST tarihlerinin uzlaştırılması |
+| `timeline` | `build_capital_timeline` | Sermaye tarihçesi, aylık kesitler ve ISCTR sınıf değerleme adayları |
+
+```powershell
+python -m scripts.research.build_capital_timeline --help
+python -m scripts.research.build_capital_timeline reconcile --help
+python -m scripts.research.build_capital_timeline discrepancies --help
+python -m scripts.research.build_capital_timeline audit-scope --help
+python -m scripts.research.build_capital_timeline timeline --help
+```
+
+`--help` veri yüklemez ve çıktı yazmaz. Alt komutsuz eski çağrı `timeline`
+işlemini sürdürür. Diğer üç eski yönlendirme dosyası kullanıcı onayıyla
+kaldırıldı. Yeni kullanımlarda yukarıdaki alt komutları seçin. Kaynak yolları,
+çıktı adları ve doğrulama koşulları korundu; tutar eşleşmesi tek başına pay
+adedini doğrulamaz. Eksik kapsam ve sınıf/birim onayları kapatılmaz.
+
+<details>
+<summary>Uzman araştırma araçları ve eski komut uyumluluğu</summary>
+
 ## Uzman incelemeleri: research klasörü
 
-Öncelikle şu üç ortak aracı kullanın:
+Günlük rapor için bu araçları çalıştırmak gerekmez. Araştırma gerektiğinde ortak araçlar:
 
 | Ortak modül | Alt komutlar |
 |---|---|
 | `scripts.research.fx_tools` | `inspect-fx`, `inspect-cash`, `audit-fx`, `audit-cash` |
 | `scripts.research.source_plans` | `plan-ttm`, `plan-balances`, `plan-october` |
 | `scripts.research.borrowing_audits` | `audit-all`, `audit-klgyo` |
+| `scripts.research.analyze_score_sensitivity` | `analyze`, `audit`, `materiality`, `compare-balances` |
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.research.fx_tools --help
@@ -122,26 +188,47 @@ verilir. Seçimin ait olduğu tam strateji kopyası doğrulanır; ana dosya değ
 
 Bu 9 işlevin eski yönlendirme dosyaları kullanıcı onayıyla kaldırıldı.
 Eski komutlar yerine tablodaki ortak alt komutlar kullanılır. Ayrıntı ve eşleme:
-[birleştirme raporu](../docs/arac_birlestirme_2026-11-12.md).
+[birleştirme raporu](../docs/archive/maintenance/arac_birlestirme_2026-11-12.md).
 
-- `collect_*`, `archive_capital_support`: kaynak ve belge toplama.
+- KAP kaynak toplama: yukarıdaki üç ortak araç.
 - `inspect_*`, `review_*`, `plan_*`: kaynak inceleme, planlama ve sicil üretme.
 - `audit_*`: belirli kaynaklar ve dönemler için ayrıntılı kontroller.
-- `analyze_score_sensitivity`, `compare_balance_review`: sonuç karşılaştırması.
-- `build_capital_timeline`, `reconcile_kap_capital_evidence`: sermaye tarihçesi.
+- `analyze_score_sensitivity`: duyarlılık ve sonuç karşılaştırması.
+- `build_capital_timeline`: yukarıdaki dört sermaye inceleme alt komutu.
 
 Örnek:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.research.collect_financial_notes --help
-.\.venv\Scripts\python.exe -m scripts.research.compare_balance_review --help
+.\.venv\Scripts\python.exe -m scripts.research.analyze_score_sensitivity compare-balances --help
 ```
 
-Eski `scripts.collect_financial_notes` ve `scripts.compare_balance_review`
-modül adları da çalışır. `scripts/__init__.py` araştırma klasörünü paket arama
+Taşınmış araçlardan `scripts.collect_financial_notes` gibi korunmuş modül
+adları da çalışır. `scripts/__init__.py` araştırma klasörünü paket arama
 yoluna ekler; kopya çalıştırma dosyaları oluşturulmaz. Mevcut iç importlar eski
 adları kullanmayı sürdürür. Aynı işlem içinde eski ve yeni adlardan alınan sınıf
 kimliklerini karşılaştıran yeni kod yazmayın; tek import adını tutarlı kullanın.
 
 ASTOR veya ertelenmiş sermaye araştırmaları bu düzenleme nedeniyle yeniden
 başlatılmaz. Bu araçlar kanıt geçmişini yeniden üretebilmek için korunmuştur.
+
+
+Skor araştırmasının dört uygulaması artık tek modüldedir. Eski
+`audit_score_sensitivity`, `audit_materiality_impact` ve `compare_balance_review`
+dosyaları kullanıcı onayıyla kaldırıldı. Karşılıkları sırasıyla
+`audit`, `materiality`, `compare-balances`
+alt komutlarıdır. Parametresiz `analyze_score_sensitivity` önceki analizi
+çalıştırmaya devam eder. `--help` iş veya indirme başlatmaz.
+
+```powershell
+python -m scripts.research.analyze_score_sensitivity --help
+python -m scripts.research.analyze_score_sensitivity audit --help
+python -m scripts.research.analyze_score_sensitivity materiality --help
+python -m scripts.research.analyze_score_sensitivity compare-balances --help
+```
+
+Veri kapsamı aracı raporunu `--output` klasöründeki `report.md` dosyasına
+yazar. Geçmiş raporlar `docs/archive/`, öğrenme belgeleri `docs/learning/`
+altındadır. Güncel belge başlangıcı [docs/README.md](../docs/README.md) dosyasıdır.
+
+</details>

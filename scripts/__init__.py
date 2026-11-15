@@ -2,9 +2,9 @@
 
 Research implementations live in ``scripts/research``. Extending the package
 search path keeps existing ``python -m scripts.<name>`` commands and imports
-working without maintaining a duplicate wrapper for each moved file. The nine
-commands consolidated in fx_tools, source_plans and borrowing_audits have been
-explicitly retired; use the shared tools' subcommands instead.
+working without maintaining a duplicate wrapper for each moved file. Retired
+research and collection entry points have been consolidated into the shared
+tools' subcommands; see scripts/README.md for their replacements.
 """
 from pathlib import Path
 

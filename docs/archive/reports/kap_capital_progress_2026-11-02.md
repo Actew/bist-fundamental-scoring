@@ -37,8 +37,8 @@ Dolayısıyla 9 Haziran saat 17:13:18'den önceki kesim, o MKK bildirimini kulla
 - `src/providers/mkk_capital.py`: gerçekleşmiş kaydi ihraç tutarı/ISIN/tarihi ile ayrı BIST endeks tarihini okur; plan, çelişki ve belirsiz çoklu eşleşmeyi kabul etmez.
 - `src/providers/capital_timeline.py`: yeni MKK kayıtlarını kaynak türü, yayıncı, SHA-256, ISIN, tutar ve sermaye eşitliğiyle kontrol ederek yükler.
 - `config/capital_timeline_reviews.csv`: eski, daha geç yayımlanan şirket tamamlama kaynaklarının yerine üç MKK kaydı bağlandı. Önceki şirket belgeleri silinmedi.
-- `scripts/research/build_capital_timeline.py`: yedi başlangıç/olay kaydı, 52 aylık sermaye gözlemi ve güncellenen aday pay tarihçesini üretir. Yayım gecikmesi listesi boşsa da geçerli başlıklı CSV yazar.
-- `scripts/research/audit_capital_scope.py`: belge kapsamını, inceleme durumlarını, ek belge kuyruğunu ve üç artırımın dört kaynak arasındaki tutar/tarih uzlaştırmasını üretir.
+- `scripts.research.build_capital_timeline timeline`: yedi başlangıç/olay kaydı, 52 aylık sermaye gözlemi ve güncellenen aday pay tarihçesini üretir. Yayım gecikmesi listesi boşsa da geçerli başlıklı CSV yazar.
+- `scripts.research.build_capital_timeline audit-scope`: belge kapsamını, inceleme durumlarını, ek belge kuyruğunu ve üç artırımın dört kaynak arasındaki tutar/tarih uzlaştırmasını üretir.
 - `config/capital_scope_body_reviews.csv`: 20 genel bildirim gövdesi incelendi. Bağlı ortaklık artırımı, ödünç pay iadesi, temettü fiyat düzenlemesi, tahvil ihracı, başvuru ve ihraç belgesi ayrı sınıflandırıldı; bunlardan yeni bir pay artışı uydurulmadı.
 
 ## Kalan doğrulamalar
@@ -61,10 +61,10 @@ Dolayısıyla 9 Haziran saat 17:13:18'den önceki kesim, o MKK bildirimini kulla
 127 test ve 112 alt test geçti. Yeni testler MKK tamamlanma/plan ayrımını, ondalık tutarları, endeks tarihinin ayrı tutulmasını, yayımlanma saniyesi sınırını ve HTTP Retry-After biçimlerini kapsar. Makine incelemesi 191 ham belge özetini kontrol eder; üç sermaye geçişinin bağımsız kaynak tutarlarını tam eşitlikle uzlaştırır.
 
 ```powershell
-python -m scripts.collect_capital_scope --offline
-python -m scripts.audit_capital_scope
-python -m scripts.build_capital_timeline
+python -m scripts.research.collect_kap_capital_evidence scope --offline
+python -m scripts.research.build_capital_timeline audit-scope
+python -m scripts.research.build_capital_timeline timeline
 python -m pytest -q
 ```
 
-Yeni ağ denemesi, kayıtlı bekleme eşiği geçtikten sonra `python -m scripts.collect_capital_scope --request-delay 6` ile yapılabilir. Yeni 403/429 yanıtında tekrar denemeden durur. Bu çalışma tamamlanmış indirme veya tam pay adedi sertifikası olarak sunulmamalıdır.
+Yeni ağ denemesi, kayıtlı bekleme eşiği geçtikten sonra `python -m scripts.research.collect_kap_capital_evidence scope --request-delay 6` ile yapılabilir. Yeni 403/429 yanıtında tekrar denemeden durur. Bu çalışma tamamlanmış indirme veya tam pay adedi sertifikası olarak sunulmamalıdır.

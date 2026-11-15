@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.collect_peer_financials import CarefulClient
+from scripts.build_bist30_kap_dataset import CarefulClient
 
 
 class PeerIdentityTests(unittest.TestCase):

@@ -6,7 +6,7 @@ import unittest
 from src.providers.capital_timeline import CapitalTimelineEvent, select_capital_event
 from src.providers.kap_capital import ISTANBUL
 from src.providers.mkk_capital import parse_bist_index_capital_change, parse_mkk_book_entry_issue
-from scripts.collect_capital_scope import retry_not_before
+from scripts.build_bist30_kap_dataset import retry_not_before
 
 
 class MkkCapitalTests(unittest.TestCase):

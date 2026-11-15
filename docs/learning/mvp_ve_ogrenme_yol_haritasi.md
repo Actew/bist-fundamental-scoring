@@ -4,8 +4,8 @@ Plan tarihi: **11 Kasım 2026**.
 
 **12 Kasım durum notu:** Buradaki başlangıç değerlendirmesi ve öğrenme adımları
 tarihsel plan olarak korunuyor. Portföy/getiri motoru ve strateji karşılaştırması
-daha sonra eklendi. Güncel uygulama durumu için [teslim planını](mvp_delivery_plan.md),
-çalıştırma için [proje rehberini](../README.md) kullanın. Başlangıçta eksik görülen
+daha sonra eklendi. Güncel uygulama durumu için [teslim planını](../mvp_delivery_plan.md),
+çalıştırma için [proje rehberini](../../README.md) kullanın. Başlangıçta eksik görülen
 işler bugünün durum listesi değildir.
 
 **Kişisel çalışma düzeni güncellemesi:** Syntax değerlendirmesi ve haftada 7 gün,
@@ -43,11 +43,11 @@ bugünkü doğrulama gibi sunulmaz.
 
 Kaynaklar:
 
-- [Önceki teslim planı](mvp_delivery_plan.md)
-- [Dengeli araştırma stratejisi](research_balanced_strategy.md)
-- [Veritabanı bağlantılı rasyo motoru](database_ratio_engine.md)
-- [DataStore kimlik ve kapsam kaydı](research/datastore_kozal_identity_2026-11-08.md)
-- [Piyasa verisi doğrulama sınırları](research/market_validation_report.md)
+- [Önceki teslim planı](../mvp_delivery_plan.md)
+- [Dengeli araştırma stratejisi](../research_balanced_strategy.md)
+- [Veritabanı bağlantılı rasyo motoru](../database_ratio_engine.md)
+- [DataStore kimlik ve kapsam kaydı](../archive/reports/datastore_kozal_identity_2026-11-08.md)
+- [Piyasa verisi doğrulama sınırları](../archive/reports/market_validation_report.md)
 - Yerel çıktı: `outputs/research_balanced_scores_20261108/summary.json`
 
 Kayıtlı araştırma çıktısı açıkça `research_only=true`,

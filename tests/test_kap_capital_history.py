@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.archive_capital_support import pdf_payload
+from scripts.build_bist30_kap_dataset import pdf_payload
 from src.providers.kap_capital import ISTANBUL, parse_capital_html
 from src.providers.kap_capital_history import (
     CapitalObservation, load_capital_observations, select_capital_observation,

@@ -59,7 +59,7 @@ Kaynak çalışma klasörü `outputs/october_2025_source_review`: `requested_sou
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.audit_october_2025_sources
 .\.venv\Scripts\python.exe -m scripts.build_financial_scores --as-of 2025-10-23 --output outputs/financial_scores_october_2025_verified
-.\.venv\Scripts\python.exe -m scripts.compare_balance_review --before outputs/financial_scores_recovered_balances_2026-11-05 --after outputs/financial_scores_october_2025_verified --as-of 2025-10-23
+.\.venv\Scripts\python.exe -m scripts.research.analyze_score_sensitivity compare-balances --before outputs/financial_scores_recovered_balances_2026-11-05 --after outputs/financial_scores_october_2025_verified --as-of 2025-10-23
 ```
 
 Kaynak indirme listesini yeniden oluşturmak için `python -m scripts.research.source_plans plan-october` kullanılabilir; bu komut güncel eksik listesini yazar, korunmuş `requested_sources.csv` hedefini değiştirmez. Yerel PDF/CSV arşivi `outputs/` altında Git dışında kalır. Bu çalışmada PostgreSQL güncellenmedi ve GitHub gönderimi yapılmadı.

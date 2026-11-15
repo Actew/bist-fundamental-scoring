@@ -4,7 +4,7 @@
 
 31 Ekim 2026. Fiyat paketi ücreti araştırması beklemede; bu çalışma bağımsız KAP sermaye kanıtlarını toplar.
 
-En güncel devam: [sermaye zaman çizelgesi ve çok sınıflı değerleme](../capital_timeline_and_multiclass.md). Katalog 1.2.0; 122 test ve 112 alt test. Dört yeni sorgu yanıtı arşivlendi; genişletilmiş şirket/Borsa/MKK aday listesinde 91 belge mevcut, 172 belge eksik. Yeni HTTP 429 nedeniyle indirme durdu. ISCTR motoru A/B/C toplamına bağlandı; ISATR fiyat kapsamı yetersiz olduğu için gerçek sonuçlar açılmadı. Aşağıdaki 183/183 sayısı önceki dar indeksin tamamlanmış indirmeleridir; yeni aday listesiyle karıştırılmamalıdır.
+En güncel devam: [sermaye zaman çizelgesi ve çok sınıflı değerleme](../../capital_timeline_and_multiclass.md). Katalog 1.2.0; 122 test ve 112 alt test. Dört yeni sorgu yanıtı arşivlendi; genişletilmiş şirket/Borsa/MKK aday listesinde 91 belge mevcut, 172 belge eksik. Yeni HTTP 429 nedeniyle indirme durdu. ISCTR motoru A/B/C toplamına bağlandı; ISATR fiyat kapsamı yetersiz olduğu için gerçek sonuçlar açılmadı. Aşağıdaki 183/183 sayısı önceki dar indeksin tamamlanmış indirmeleridir; yeni aday listesiyle karıştırılmamalıdır.
 
 Son devam çalışması: ISCTR, SAHOL, SASA ve ULKER farklılıklarının nedenleri incelendi; dört şirket için 16 tescil/sürüm gözlemi, 52 aylık inceleme satırı ve iki ek SASA tamamlanma kanıtı üretildi. Sekiz resmî destek belgesi arşivlendi. Güncel test sonucu 108 test ve 107 alt testtir. Pay adedi doğrulaması henüz tamamlanmadı. Ayrıntılar: [dört şirket inceleme raporu](four_company_capital_review.md).
 
@@ -48,6 +48,6 @@ Hiçbir kayıt bu çalışmada VERIFIED durumuna yükseltilmedi. Kaynak fiyatlar
 - outputs/kap_capital_evidence/notices/: 183 ham HTML, SHA-256 özetleri ve extracted.json kayıtları.
 - outputs/kap_capital_evidence/company_reconciliation.csv: 30 şirketin karşılaştırması ve eksik kanıtları.
 - scripts/research/collect_kap_capital_evidence.py: --download olmadan çevrimdışı indeksi ve belgeleri işler.
-- scripts/research/reconcile_kap_capital_evidence.py: karşılaştırma raporunu yeniden üretir.
+- scripts.research.build_capital_timeline reconcile: karşılaştırma raporunu yeniden üretir.
 
 Kalan işler: önbellek dışındaki başlangıç sermayesini ve birleşmeleri bulmak; hukuki pay/işlem birimi ve grup dağılımını belgelemek; olay tarihlerini eksiksiz bir zaman çizelgesinde birleştirmek. İndekslenen 183 belge içinde indirme eksiği kalmadı; indeks kapsamı eksiksiz arşiv anlamına gelmez. Dönemde yeni işlem olmadığını destekleyen yeterli kapsam kanıtı olmadan verified_through tarihi verilmez.

@@ -1,6 +1,6 @@
 # Tarihsel emsal havuzu incelemesi — 3 Kasım 2026
 
-Güncelleme: Aşağıdaki ilk incelemeden sonra KLGYO'nun dört borç dipnotu uzlaştırıldı. İlk 14 eksik borç sonucu artık 8 OK ve 6 geçersiz payda durumunda; güncel uygun karar sayısı 261. Ayrıntılar `docs/research/klgyo_borrowing_review_2026-11-03.md` içinde. Aşağıdaki 260 uygun karar ve 14 eksik bilgisi ilk incelemenin durumudur.
+Güncelleme: Aşağıdaki ilk incelemeden sonra KLGYO'nun dört borç dipnotu uzlaştırıldı. İlk 14 eksik borç sonucu artık 8 OK ve 6 geçersiz payda durumunda; güncel uygun karar sayısı 261. Ayrıntılar `docs/archive/reports/klgyo_borrowing_review_2026-11-03.md` içinde. Aşağıdaki 260 uygun karar ve 14 eksik bilgisi ilk incelemenin durumudur.
 
 Yedi adayın KAP finansal raporları ve faaliyet kapsamları incelendi. Beş şirket koşullu olarak karşılaştırma havuzuna bağlandı; iki şirket beklemede tutuldu. Hisse seçimi evreni, 23 Ekim 2025 için belirlenen 30 şirket olarak kaldı. Ek şirketler ilk beş hisse seçimine giremez.
 

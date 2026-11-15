@@ -1,6 +1,6 @@
 # Finansal kalite skoru duyarlılık raporu
 
-Sonraki güncelleme: TTM ölçüm bazı koruması ve FAVÖK uyarı aktarımı uygulandı. Güncel sonuçlar `docs/research/ttm_measurement_validation_2026-11-03.md` içindedir. Aşağıdaki 139 senaryo, bu korumadan önceki sürümün tarihsel incelemesidir; yeni politika altında üretilmiş sonuçlar gibi kullanılmamalıdır.
+Sonraki güncelleme: TTM ölçüm bazı koruması ve FAVÖK uyarı aktarımı uygulandı. Güncel sonuçlar `docs/archive/reports/ttm_measurement_validation_2026-11-03.md` içindedir. Aşağıdaki 139 senaryo, bu korumadan önceki sürümün tarihsel incelemesidir; yeni politika altında üretilmiş sonuçlar gibi kullanılmamalıdır.
 
 **İnceleme tarihi:** 3 Kasım 2026. **Dönem:** 23 Ekim 2025–23 Ekim 2026, 13 aylık bilgi kesimi.
 
@@ -196,7 +196,7 @@ Yeni uygulama dosyaları:
 
 - `src/services/score_sensitivity.py`: araştırma için ayrı snapshot dönüşümleri, ağırlık senaryoları ve karşılaştırma ölçüleri.
 - `scripts/research/analyze_score_sensitivity.py`: 139 senaryoyu mevcut KAP arşivinden üretir.
-- `scripts/research/audit_score_sensitivity.py`: kaynak/ayar özetleri, matris bütünlüğü, gelecek veri kontrolü, ağırlık senaryolarında değişmeyen uygunluk, seçim evreni ve başarısız skor kontrolleri.
+- `scripts/research/analyze_score_sensitivity.py audit`: kaynak/ayar özetleri, matris bütünlüğü, gelecek veri kontrolü, ağırlık senaryolarında değişmeyen uygunluk, seçim evreni ve başarısız skor kontrolleri. Eski yönlendirme dosyası 15 Kasım'da kaldırıldı.
 - `tests/test_score_sensitivity.py`: bağımsız sayısal örneklerde ağırlık toplamı, alt TTM bağımlılığı, sıfır/negatif payda korunması, karşılaştırmalı dönem/birim/kapsam/yayımlanma kontrolleri ve karşılaştırma ölçüleri.
 
 **175 test ve 148 alt test geçti.** Çıktı denetimi de geçti: 54.210 kararın tamamı sabit seçim evreninde; dışlanan şirketlere sayısal skor verilmedi; fiyat veya gelecek rapor eklenmedi. Kaynak kodu, manifest ve ayar dosyalarının SHA-256 özetleri kaydedildi. Üretim strateji dosyası başlangıç özetiyle aynı kaldı.
@@ -222,7 +222,7 @@ Stresle değiştirilmiş metrikler resmî KAP verisi gibi sunulmaz; dosyalar sen
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.analyze_score_sensitivity
-.\.venv\Scripts\python.exe -m scripts.audit_score_sensitivity
+.\.venv\Scripts\python.exe -m scripts.research.analyze_score_sensitivity audit
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

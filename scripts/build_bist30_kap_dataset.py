@@ -19,12 +19,16 @@ import sys
 import time
 import zipfile
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Iterable
 
 import requests
 from bs4 import BeautifulSoup
+
+from scripts.research import run_tool
+from src.providers.kap_capital import ISTANBUL
 
 
 KAP_BASE = "https://www.kap.org.tr"
@@ -857,8 +861,138 @@ file when exact HTML structure or source formatting is required.
     print(f"ARCHIVE={archive_path}", flush=True)
     return archive_path
 
+# Shared archive helpers and the explicitly reviewed comparison-only universe.
+PEER_TICKERS = ('GARFA', 'LIDFA', 'AGHOL', 'ALARK', 'DOHOL', 'KLGYO', 'OZKGY')
+PEER_CODES = dict(GARFA='959', LIDFA='1509', AGHOL='1131', ALARK='846', DOHOL='919', KLGYO='1541', OZKGY='1575')
+PEER_ROOT = Path('outputs/peer_financials')
 
-def main() -> None:
+
+def retry_not_before(value: str, now: datetime) -> datetime:
+    if value.isdigit():
+        return now + timedelta(seconds=max(60, int(value)))
+    try:
+        parsed = parsedate_to_datetime(value)
+        if parsed.tzinfo is not None:
+            return max(parsed, now + timedelta(seconds=60))
+    except (TypeError, ValueError):
+        pass
+    return now + timedelta(minutes=30)
+
+def pdf_payload(content: bytes) -> bytes:
+    """Accept a PDF or the exact Java byte-array envelope used by KAP.
+
+    Do not deserialize objects or guess a PDF offset inside an arbitrary file.
+    """
+    if content.startswith(b'%PDF-'):
+        return content
+    prefix = bytes.fromhex('aced0005757200025b42acf317f8060854e00200007870')
+    if content.startswith(prefix) and len(content) >= len(prefix) + 4:
+        size = int.from_bytes(content[len(prefix):len(prefix) + 4], 'big')
+        payload = content[len(prefix) + 4:]
+        if len(payload) == size and payload.startswith(b'%PDF-'):
+            return payload
+    raise ValueError('Response is neither PDF nor a valid KAP byte-array envelope')
+
+class CarefulClient(KapClient):
+    def get_company(self,ticker):
+        if ticker not in PEER_CODES:raise ValueError('Unreviewed peer identity')
+        KAP_COMPANY_CODE_OVERRIDES[ticker]=PEER_CODES[ticker]
+        member=super().get_company(ticker)
+        if str(member['companyCode'])!=PEER_CODES[ticker]:raise ValueError('Peer company identity mismatch')
+        return member
+
+    def request(self, method, url, **kwargs):
+        gate = Path('outputs/kap_capital_scope/access_status.json')
+        if gate.exists() and datetime.now(ISTANBUL) < datetime.fromisoformat(json.loads(gate.read_text())['retry_not_before']):
+            raise RuntimeError('KAP cooldown active')
+        response = self.session.request(method, url, timeout=(15,90), **kwargs)
+        if response.status_code in (403,429):
+            now = datetime.now(ISTANBUL)
+            gate.parent.mkdir(parents=True, exist_ok=True)
+            gate.write_text(json.dumps(dict(status_code=response.status_code, observed_at=now.isoformat(),
+                retry_not_before=retry_not_before(response.headers.get('Retry-After',''),now).isoformat())),encoding='utf-8')
+            raise RuntimeError(f'KAP HTTP {response.status_code}; no retry')
+        response.raise_for_status()
+        time.sleep(6)
+        return response
+
+    def request_json(self, method, url, **kwargs):
+        return json.loads(self.request(method,url,**kwargs).content.decode('utf-8'))
+
+def build_peer_dataset(argv=None):
+    parser = argparse.ArgumentParser(description='Archive seven comparison candidates separately from the fixed BIST30 universe.')
+    parser.parse_args(argv)
+    PEER_ROOT.mkdir(parents=True,exist_ok=True)
+    client = CarefulClient(Path('.cache/kap'))
+    KAP_COMPANY_CODE_OVERRIDES.update(PEER_CODES)
+    members = {}
+    for ticker in PEER_TICKERS:
+        members[ticker] = client.get_company(ticker)
+        if str(members[ticker]['companyCode']) != PEER_CODES[ticker]:
+            raise ValueError(f'Company identity mismatch: {ticker}')
+        print('Member',ticker,flush=True)
+    disclosures = []
+    for start,end in quarter_slices(date(2023,1,1),date(2026,10,23)):
+        disclosures.extend(client.get_disclosures([m['mkkMemberOid'] for m in members.values()],start,end))
+        print('Metadata through',end,flush=True)
+    meta = {int(r['disclosureIndex']):r for r in disclosures if r.get('disclosureClass')=='FR'}
+    (PEER_ROOT/'disclosures.json').write_text(json.dumps(disclosures,ensure_ascii=False,indent=2),encoding='utf-8')
+    (PEER_ROOT/'members.json').write_text(json.dumps(members,ensure_ascii=False,indent=2),encoding='utf-8')
+    records = []
+    for archive in sorted(Path('.cache/kap/period_zips').glob('*.zip')):
+        with zipfile.ZipFile(archive) as z:
+            for entry in z.namelist():
+                m = re.match(r'^(.+)_(\d+)_(\d{4})_([1-4])\.xls$',Path(entry).name,re.I)
+                if not m:
+                    continue
+                ticker = next((t for t in PEER_TICKERS if re.search(rf'(?:^|-){t}(?:$|-)',m[1].upper())),None)
+                if ticker is None:
+                    continue
+                rid,year,period = map(int,m.group(2,3,4))
+                info = meta.get(rid)
+                if info and (ticker not in str(info.get('stockCodes','')).replace(',',' ').split()
+                             or info.get('year')!=year or info.get('period')!=period):
+                    raise ValueError(f'Archive/notice identity mismatch {ticker} {rid}')
+                published = parse_publish_date(info.get('publishDate')) if info else None
+                if published is None or published.date()>date(2026,10,23):
+                    continue
+                folder = PEER_ROOT/'reports'/ticker/str(year)/PERIODS[period]/str(rid)
+                folder.mkdir(parents=True,exist_ok=True)
+                raw = folder/'report.xls'
+                if not raw.exists():
+                    raw.write_bytes(z.read(entry))
+                elif raw.read_bytes()!=z.read(entry):
+                    raise ValueError(f'Existing raw source differs from cached official archive: {rid}')
+                unit,scope,consolidated = report_scope(raw)
+                extracted = extract_statements(raw,folder)
+                if consolidated is None:
+                    raise ValueError(f'Unknown scope {rid}')
+                records.append(dict(ticker=ticker,year=year,period=period,rid=rid,published=published,
+                                    scope='consolidated' if consolidated else 'solo',unit=unit,
+                                    raw=raw,extracted=extracted,info=info))
+        print('Cached archive processed',archive.name,flush=True)
+    versions = defaultdict(int)
+    manifest=[]
+    for r in sorted(records,key=lambda r:(r['ticker'],r['year'],r['period'],r['scope'],r['published'],r['rid'])):
+        key=(r['ticker'],r['year'],r['period'],r['scope']);versions[key]+=1
+        for statement in STATEMENTS:
+            paths=r['extracted'].get(statement,[])
+            for path in paths or [None]:
+                month,day=PERIOD_ENDS[r['period']]
+                manifest.append(dict(company_code=r['ticker'],company_name=members[r['ticker']]['title'],
+                    financial_period=f"{r['year']}-{PERIODS[r['period']]}",period_end=date(r['year'],month,day).isoformat(),
+                    report_publication_datetime=iso_istanbul(r['published']),statement_type=statement,
+                    consolidation_scope=r['scope'],version=versions[key],correction_status=r['info'].get('modifyStatus') or '',
+                    kap_disclosure_index=r['rid'],source_url=f"https://www.kap.org.tr/tr/Bildirim/{r['rid']}",
+                    raw_file=r['raw'].relative_to(PEER_ROOT).as_posix(),csv_file=path.relative_to(PEER_ROOT).as_posix() if path else '',
+                    presentation_currency_unit=r['unit'],raw_sha256=sha256(r['raw']),
+                    download_status='downloaded' if path else 'raw_downloaded_csv_extract_missing',error=''))
+    with (PEER_ROOT/'manifest.csv').open('w',encoding='utf-8-sig',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=list(manifest[0]));writer.writeheader();writer.writerows(manifest)
+    (PEER_ROOT/'members.json').write_text(json.dumps(members,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('Archived',len(records),'financial filings;',len(manifest),'statement rows',flush=True)
+
+def build_universe(argv=None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--output-dir",
@@ -867,11 +1001,20 @@ def main() -> None:
     )
     parser.add_argument("--cache-dir", type=Path, default=Path(".cache") / "kap")
     parser.add_argument("--cutoff", type=date.fromisoformat, default=date(2026, 10, 23))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     build_dataset(args.output_dir.resolve(), args.cache_dir.resolve(), args.cutoff)
 
+def main(argv=None):
+    """Select one collection task; help never starts an HTTP request."""
+    tokens = list(sys.argv[1:] if argv is None else argv)
+    commands = {'universe': build_universe, 'peers': build_peer_dataset}
+    # Retain the original command's flags and default operation.
+    if not tokens or (tokens[0] not in commands and tokens[0] not in ('-h', '--help')):
+        return build_universe(tokens)
+    return run_tool(commands, argv=tokens, passthrough=tuple(commands))
 
-if __name__ == "__main__":
+
+if __name__ == '__main__':
     try:
         main()
     except KeyboardInterrupt:

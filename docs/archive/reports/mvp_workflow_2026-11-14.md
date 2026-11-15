@@ -1,6 +1,6 @@
 # Tek MVP çalışma akışı ve birleşik sonuç raporu
 
-15 Kasım takip notu: [temiz kurulum kontrolü](../installation.md) tamamlandı.
+15 Kasım takip notu: [temiz kurulum kontrolü](../../installation.md) tamamlandı.
 Ayrı kod/arşiv kökünde TRALT/KOZAL kanıtının yolu düzeltildi; arşiv gereksinimleri
 kod eşleştirme PDF'sini de içerir. Aşağıdaki rapor 14 Kasım çalışma kaydıdır.
 

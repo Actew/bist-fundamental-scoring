@@ -5,7 +5,7 @@
 **13 Kasım takip notu:** Aşağıdaki tablo 12 Kasım çalışma kaydıdır.
 GUBRF temettüsü KAP'tan doğrulanarak kalite stratejisinin net/brüt hesapları
 tamamlandı: **%2,4940 / %2,9934**. Altı senaryo da artık tamamlandı;
-[güncel kaynak ve sonuç raporu](research/gubrf_dividend_2026-11-13.md).
+[güncel kaynak ve sonuç raporu](gubrf_dividend_2026-11-13.md).
 
 Artık her strateji ayrı TOML dosyasında tanımlanabiliyor. Aynı kayıtlı finansal
 rasyo kesitleriyle yeniden skor, sıralama ve ilk beş üretiliyor. Ardından aynı

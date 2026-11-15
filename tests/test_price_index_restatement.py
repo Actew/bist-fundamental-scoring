@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts.collect_ttm_sources import choose_attachment
+from scripts.research.collect_financial_notes import choose_attachment
 from src.providers.data import FinancialItemData
 from src.providers.measurement_basis import MeasurementBasis
 from src.providers.measurement_basis import guard_ttm_measurement_bases
