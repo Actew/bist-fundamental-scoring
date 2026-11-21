@@ -6,15 +6,17 @@ No source data, reviews, calculation rules, or existing score outputs are change
 from __future__ import annotations
 
 import argparse
-import csv
-import hashlib
 import json
+import sys
 import tomllib
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
+from scripts.research import run_tool
+from src.file_io import read_csv, write_csv as _write_csv, digest
+from src.market_sessions import monthly_cutoffs
 from src.providers.kap_capital import ISTANBUL
 from src.providers.kap_dataset import load_financial_reports, load_manifest
 from src.providers.market_prices import load_daily_prices, select_price_as_of
@@ -62,12 +64,44 @@ METRICS = (
 
 
 def write_csv(path, rows):
+    """Inventory outputs must never silently turn an empty result into success."""
     if not rows:
         raise ValueError(f'Empty audit output: {path.name}')
-    with path.open('w', encoding='utf-8-sig', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+    _write_csv(path, rows)
+
+
+def write_input_csv(path, rows):
+    """Retain the earlier input audit's empty-output failure and file behavior."""
+    if not rows:
+        with path.open('w', encoding='utf-8-sig', newline=''):
+            raise IndexError('list index out of range')
+    _write_csv(path, rows)
+
+
+def group_reports(reports, *, archive_cutoff=None):
+    """Preserve report order; strict archive validation belongs to coverage only."""
+    grouped = defaultdict(list)
+    for report in reports:
+        if archive_cutoff is not None and (report.available_at > archive_cutoff
+                or report.published_at > archive_cutoff or report.period_end > archive_cutoff.date()):
+            raise ValueError('Source report exceeds the archive cutoff')
+        grouped[report.company_ticker].append(report)
+    return grouped
+
+
+def load_market_inputs(root):
+    """Read existing candidates; no fetching or promotion of unverified inputs."""
+    prices = load_daily_prices(root / 'outputs/market_data/daily_prices.csv')
+    class_prices = load_daily_prices(root / 'outputs/isbank_class_prices/daily_prices.csv')
+    shares = load_share_counts(root / 'outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv')
+    class_sets, class_capital = load_issuer_class_inputs(root / 'outputs/kap_capital_evidence/isbank_class_inputs.json')
+    return prices, class_prices, shares, class_sets, class_capital
+
+
+def audit_market_point(ticker, cutoff, prices, shares, class_sets, class_capital):
+    if ticker == 'ISCTR':
+        return build_issuer_market_data_point(prices, class_capital, class_sets[0], as_of=cutoff)
+    return build_market_data_point(prices, shares, company_code=ticker, as_of=cutoff)
 
 
 def expand(codes):
@@ -131,10 +165,10 @@ def report_meta(report, selection):
                 currency=report.currency, unit_multiplier=report.unit_multiplier, source_name=report.source_name)
 
 
-def main():
+def audit_coverage(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'outputs/dataset_coverage_2026-11-04')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     base = load_sector_catalog()
@@ -142,18 +176,13 @@ def main():
     selection = set(base.company_codes)
     main_reports = load_financial_reports(DATASET)
     all_reports = tuple(main_reports) + tuple(r for r in peer_reports if r.company_ticker in approved)
-    by_company = defaultdict(list)
-    for report in all_reports:
-        if report.available_at > CUTOFF or report.published_at > CUTOFF or report.period_end > CUTOFF.date():
-            raise ValueError('Source report exceeds the archive cutoff')
-        by_company[report.company_ticker].append(report)
+    by_company = group_reports(all_reports, archive_cutoff=CUTOFF)
     manifest = load_manifest(DATASET)
     missing_files = [str(DATASET / p) for p in set(manifest.csv_file) | set(manifest.raw_file)
                      if not (DATASET / p).is_file()]
     if missing_files:
         raise ValueError(f'Manifest files missing: {missing_files}')
-    with (DATASET / 'missing.csv').open(encoding='utf-8-sig', newline='') as stream:
-        archive_gaps = list(csv.DictReader(stream))
+    archive_gaps = read_csv(DATASET / 'missing.csv')
     old_gap_reason = {(r['company_code'], r['financial_period']): r['reason'] for r in archive_gaps}
     raw_rows, period_rows = [], []
     raw_lookup = {}
@@ -187,22 +216,16 @@ def main():
                     row[code + '_status'] = raw['raw_status'] if raw else row['report_status']
                     row[code + '_value'] = raw['value'] if raw else ''
                 period_rows.append(row)
-    prices = load_daily_prices(ROOT / 'outputs/market_data/daily_prices.csv')
-    class_prices = load_daily_prices(ROOT / 'outputs/isbank_class_prices/daily_prices.csv')
+    prices, class_prices, shares, class_sets, class_capital = load_market_inputs(ROOT)
     all_prices = prices + class_prices
-    shares = load_share_counts(ROOT / 'outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv')
-    class_sets, class_capital = load_issuer_class_inputs(ROOT / 'outputs/kap_capital_evidence/isbank_class_inputs.json')
     active_codes = set(tomllib.loads((ROOT / 'config/scoring_strategy.toml').read_text(encoding='utf-8'))['weights'])
     engine = RawRatioEngine(extended)
     metric_rows, ratio_rows, market_rows = [], [], []
-    for offset in range(13):
-        year, month = divmod(2025 * 12 + 9 + offset, 12)
-        cut = datetime(year, month + 1, 23, 23, 59, 59, tzinfo=ISTANBUL)
+    for cut in monthly_cutoffs():
         for ticker in tuple(base.company_codes) + approved:
             point = None
             if ticker in selection:
-                point = (build_issuer_market_data_point(all_prices, class_capital, class_sets[0], as_of=cut)
-                         if ticker == 'ISCTR' else build_market_data_point(all_prices, shares, company_code=ticker, as_of=cut))
+                point = audit_market_point(ticker, cut, all_prices, shares, class_sets, class_capital)
             snapshot = build_metric_snapshot(by_company[ticker], company_code=ticker, as_of=cut,
                                              market_data=point, sector_catalog=extended)
             results = engine.calculate_all(snapshot)
@@ -288,7 +311,7 @@ def main():
             unverified_metrics_all_cuts='|'.join(sorted({r['metric_code'] for r in gaps if r['status'] == 'UNVERIFIED_INPUT'})),
             latest_unavailable_quality_metrics='|'.join(sorted({r['metric_code'] for r in latest_gaps}))))
     assert len(market_rows) == len(selection) * 13
-    assert len(ratio_rows) == (len(selection) + len(approved)) * 13 * 12
+    assert len(ratio_rows) == (len(selection) + len(approved)) * 13 * len(extended.ratio_catalog.ratios)
     assert len(metric_rows) == (len(selection) + len(approved)) * 13 * len(METRICS)
     assert len(raw_rows) == len(all_reports) * len(RAW_FIELDS)
     assert len({(r['company_code'], r['as_of'], r['ratio_code']) for r in ratio_rows}) == len(ratio_rows)
@@ -325,7 +348,7 @@ def main():
                     ROOT/'outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv']
     source_paths += list((ROOT/'config').glob('*.toml')) + list((ROOT/'config').glob('*reviews.json'))
     source_paths += [ROOT/'config/financial_item_mappings.csv']
-    summary['input_sha256'] = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source_paths}
+    summary['input_sha256'] = {str(p.relative_to(ROOT)): digest(p) for p in source_paths}
     (output / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
     write_report(output)
     print(json.dumps({k: v for k, v in summary.items() if k not in {'input_sha256', 'notes'}}, ensure_ascii=False), flush=True)
@@ -334,8 +357,7 @@ def main():
 def write_report(output):
     """Render the audit CSVs as a report; also callable without recalculating."""
     def read(name):
-        with (output / name).open(encoding='utf-8-sig', newline='') as stream:
-            return list(csv.DictReader(stream))
+        return read_csv(output / name)
 
     def table(headers, rows):
         return '\n'.join(['| ' + ' | '.join(headers) + ' |',
@@ -466,7 +488,7 @@ def write_report(output):
               '- `report_items.csv`: bütün rapor/kapsam kayıtlarındaki kalemler ve karşılaştırmalı sütunlar. '
               'Önceki sürümler ve kısmi kaynaklar korunur.',
               '- `monthly_metrics.csv`: 13 aylık kesitte 21 temel/türetilmiş metrik, kaynak ve uyarılar.',
-              '- `monthly_ratios.csv`: 12 rasyo için hesaplanma durumu ve kullanılamayan girdiler.',
+              f"- `monthly_ratios.csv`: {len({r['ratio_code'] for r in ratios})} rasyo için hesaplanma durumu ve kullanılamayan girdiler.",
               '- `unavailable_required_inputs.csv`: yalnız uygulanabilir rasyolarda gereken ve kullanılamayan girdiler.',
               '- `monthly_market_inputs.csv`: 30 şirketin 13 tarihli fiyat/pay adedi adayları ve doğrulama durumu.',
               '- `company_summary.csv`: şirket bazında dönem ve finansal rasyo özeti.',
@@ -479,6 +501,134 @@ def write_report(output):
               f'`{output.as_posix()}`.', '']
     path = output / 'report.md'
     path.write_text('\n'.join(lines), encoding='utf-8')
+
+def financial_gap_details(code, snapshot, reports):
+    current = next((r for r in reports if r.period_end == snapshot.report_period_end
+                    and r.available_at == snapshot.report_available_at and r.is_consolidated == snapshot.is_consolidated), None)
+    if current is None:
+        return {'current_report_id': '', 'current_source_url': '', 'scope': '',
+                'missing_item_codes': '', 'missing_period_ends': '', 'other_scope_periods': ''}
+    required_items = (('SHORT_TERM_BORROWINGS', 'CURRENT_PORTION_OF_LONG_TERM_BORROWINGS', 'LONG_TERM_BORROWINGS')
+                      if code in {'GROSS_FINANCIAL_DEBT', 'NET_DEBT'} else ())
+    present = {i.item_code for i in current.items if i.value is not None}
+    missing_items = [item for item in required_items if item not in present]
+    lag = current.period_end.replace(year=current.year - 1)
+    periods = []
+    if code.startswith('AVERAGE_'):
+        periods = [lag]
+    elif code.endswith('_TTM') and current.period != 'FY':
+        periods = [date(current.year - 1, 12, 31), lag]
+    missing_periods, other_scope = [], []
+    for period in periods:
+        eligible = [r for r in reports if r.period_end == period and r.available_at <= snapshot.as_of]
+        if not any(r.is_consolidated == current.is_consolidated for r in eligible):
+            missing_periods.append(period.isoformat())
+            if eligible:
+                other_scope.append(period.isoformat())
+    return {'current_report_id': current.source_report_id, 'current_source_url': current.source_url,
+            'scope': 'consolidated' if current.is_consolidated else 'solo',
+            'missing_item_codes': '|'.join(missing_items), 'missing_period_ends': '|'.join(missing_periods),
+            'other_scope_periods': '|'.join(other_scope)}
+
+def audit_inputs(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, default=Path('outputs/financial_input_audit'))
+    parser.add_argument('--with-market-data', action='store_true',
+                        help='Also attach existing local price/share candidates; no downloads')
+    args = parser.parse_args(argv)
+    args.output.mkdir(parents=True, exist_ok=True)
+    reports = load_financial_reports(Path('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23'))
+    sectors = load_sector_catalog()
+    engine = RawRatioEngine(sectors)
+    by_company = group_reports(reports)
+    prices, shares, class_sets, class_capital = (), (), (), ()
+    if args.with_market_data:
+        main_prices, class_prices, shares, class_sets, class_capital = load_market_inputs(Path('.'))
+        prices = main_prices + class_prices
+    ratio_rows, input_rows, gaps = [], [], []
+    for cutoff in monthly_cutoffs():
+        for ticker in sectors.company_codes:
+            point = None
+            if args.with_market_data:
+                point = audit_market_point(ticker, cutoff, prices, shares, class_sets, class_capital)
+            snapshot = build_metric_snapshot(by_company[ticker], company_code=ticker, as_of=cutoff, market_data=point)
+            for result in engine.calculate_all(snapshot):
+                definition = sectors.ratio_catalog.ratios[result.ratio_code]
+                ratio_rows.append({'company_code': ticker, 'as_of': cutoff.isoformat(), 'ratio_code': result.ratio_code,
+                                   'status': result.status.value, 'value': result.value,
+                                   'report_period_end': result.report_period_end,
+                                   'report_available_at': result.report_available_at, 'reason': result.reason,
+                                   'flags': '|'.join(result.flags)})
+                if result.status.value == 'NOT_APPLICABLE':
+                    continue
+                for code in expand(definition.inputs):
+                    metric, issue = snapshot.metric(code), snapshot.issue(code)
+                    input_rows.append({'company_code': ticker, 'as_of': cutoff.isoformat(), 'ratio_code': result.ratio_code,
+                        'metric_code': code, 'input_role': 'DIRECT' if code in definition.inputs else 'DEPENDENCY',
+                        'status': 'PRESENT' if metric else issue.status.value if issue else 'MISSING_INPUT',
+                        'value': metric.value if metric else '', 'basis': metric.basis if metric else '',
+                        'report_period_end': snapshot.report_period_end, 'report_available_at': snapshot.report_available_at,
+                        'reason': issue.reason if issue else '',
+                        'source_ids': '|'.join(metric.source_ids) if metric else ''})
+                    if not metric and issue and issue.status.value == 'MISSING_INPUT' and code not in {'MARKET_CAP', 'ENTERPRISE_VALUE'}:
+                        gaps.append(dict(input_rows[-1], **financial_gap_details(code, snapshot, by_company[ticker])))
+        print(cutoff.date(), flush=True)
+    inventory = [{'company_code': r.company_ticker, 'year': r.year, 'period': r.period,
+                  'period_end': r.period_end, 'published_at': r.published_at.isoformat(),
+                  'scope': 'consolidated' if r.is_consolidated else 'solo', 'version': r.version,
+                  'source_id': r.source_report_id, 'source_url': r.source_url,
+                  'statement_types': '|'.join(sorted({i.statement_type for i in r.items})),
+                  'item_count': len(r.items), 'unmapped_count': sum(i.item_code.startswith('RAW_') for i in r.items)}
+                 for r in reports]
+    write_input_csv(args.output / 'report_inventory.csv', inventory)
+    write_input_csv(args.output / 'monthly_ratios.csv', ratio_rows)
+    write_input_csv(args.output / 'ratio_inputs.csv', input_rows)
+    write_input_csv(args.output / 'missing_financial_input_details.csv', gaps)
+    checks = []
+    for report in reports:
+        values = {i.item_code: i.value for i in report.items if i.value is not None and '__' not in i.item_code}
+        for label, left, right, total in (
+            ('ASSET_TOTAL', 'TOTAL_CURRENT_ASSETS', 'TOTAL_NON_CURRENT_ASSETS', 'TOTAL_ASSETS'),
+            ('LIABILITY_TOTAL', 'TOTAL_CURRENT_LIABILITIES', 'TOTAL_NON_CURRENT_LIABILITIES', 'TOTAL_LIABILITIES'),
+            ('BALANCE_EQUATION', 'TOTAL_LIABILITIES', 'TOTAL_EQUITY', 'TOTAL_ASSETS'),
+        ):
+            available = all(code in values for code in (left, right, total))
+            residual = values[left] + values[right] - values[total] if available else None
+            checks.append({'company_code': report.company_ticker, 'period_end': report.period_end,
+                           'source_id': report.source_report_id, 'source_url': report.source_url,
+                           'check': label, 'residual_in_reported_units': residual,
+                           'status': 'EXACT_MATCH' if residual == 0 else 'SOURCE_REVIEW_REQUIRED' if available else 'NOT_AVAILABLE'})
+    write_input_csv(args.output / 'balance_checks.csv', checks)
+    latest = [r for r in ratio_rows if r['as_of'].startswith('2026-10-23')]
+    summary = {'companies': len(by_company), 'reports': len(reports), 'items': sum(len(r.items) for r in reports),
+               'monthly_status_counts': dict(Counter(r['status'] for r in ratio_rows)),
+               'latest_status_counts': dict(Counter(r['status'] for r in latest)),
+               'latest_missing_by_ratio': dict(Counter(r['ratio_code'] for r in latest if r['status'] == 'MISSING_INPUT')),
+               'missing_financial_inputs': dict(Counter(r['metric_code'] for r in input_rows if r['status'] == 'MISSING_INPUT'
+                                                       and r['metric_code'] not in {'MARKET_CAP', 'ENTERPRISE_VALUE'})),
+               'mapping_sha256': digest(Path('config/financial_item_mappings.csv'))}
+    reviews_path = Path('config/borrowing_note_reviews.toml')
+    summary['borrowing_reviews_sha256'] = (digest(reviews_path)
+                                          if reviews_path.exists() else None)
+    for label, name in [('equity_reviews_sha256', 'equity_comparative_reviews.toml'),
+                        ('supplemental_reviews_sha256', 'supplemental_financial_reports.toml')]:
+        path = Path('config') / name
+        summary[label] = digest(path) if path.exists() else None
+    summary['balance_checks'] = dict(Counter(r['status'] for r in checks))
+    summary['market_data_attached'] = args.with_market_data
+    affected = {(r['company_code'], r['ratio_code']) for r in gaps if r['as_of'].startswith('2026-10-23')}
+    summary['latest_ratios_with_missing_financial_dependencies'] = dict(Counter(code for _, code in affected))
+    (args.output / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
+    print(json.dumps(summary), flush=True)
+
+def main(argv=None):
+    """Select inventory or ratio-input diagnostics; help performs no audit."""
+    tokens = list(sys.argv[1:] if argv is None else argv)
+    commands = {'coverage': audit_coverage, 'inputs': audit_inputs}
+    # Preserve the existing inventory command and its --output argument.
+    if not tokens or (tokens[0] not in commands and tokens[0] not in ('-h', '--help')):
+        return audit_coverage(tokens)
+    return run_tool(commands, argv=tokens, passthrough=tuple(commands))
 
 
 if __name__ == '__main__':

@@ -85,3 +85,8 @@ Sermaye/pay incelemeleri de `scripts.research.build_capital_timeline` altında
 `reconcile`, `discrepancies`, `audit-scope` ve `timeline` alt komutlarında
 birleşti. [Sermaye inceleme komutları](scripts/README.md#sermaye-inceleme-tek-ortak-araç)
 rehberdedir; üç eski yönlendirme dosyası kullanıcı onayıyla kaldırıldı.
+
+Veri kapsamı ve rasyo girdisi denetimleri `scripts.audit_dataset_coverage`
+altında `coverage` ve `inputs` işlemlerinde birleşti. `inputs --with-market-data`
+mevcut piyasa adaylarını isteğe bağlı ekler. [Denetim komutları](scripts/README.md#veri-kapsamı-ve-rasyo-girdileri-tek-araç)
+rehberdedir; eski girdi denetimi dosyası kullanıcı onayıyla kaldırıldı.

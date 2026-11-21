@@ -16,6 +16,7 @@ RETIRED = (
     'collect_peer_financials', 'collect_ttm_sources', 'collect_fx_cash_support',
     'review_peer_sources', 'collect_capital_scope', 'archive_capital_support',
     'reconcile_kap_capital_evidence', 'review_capital_discrepancies', 'audit_capital_scope',
+    'audit_financial_inputs',
 )
 
 

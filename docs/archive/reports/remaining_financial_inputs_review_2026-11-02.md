@@ -118,7 +118,7 @@ Pandas ile okunabilecek çıktılar:
 Yerel kaynaklarla tekrar doğrulama:
 
 ```powershell
-python -m scripts.audit_financial_inputs --with-market-data --output outputs/financial_input_audit_remaining_review
+python -m scripts.audit_dataset_coverage inputs --with-market-data --output outputs/financial_input_audit_remaining_review
 python -m scripts.audit_comparative_evidence
 python -m scripts.research.borrowing_audits audit-all
 python -m pytest -q

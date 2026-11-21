@@ -107,7 +107,7 @@ TTM ve ortalama bakiye hesaplarında mevcut CROSS_RELEASE_TTM/CROSS_RELEASE_AVER
 Tekrar üretmek için:
 
 ```powershell
-python -m scripts.audit_financial_inputs --with-market-data
+python -m scripts.audit_dataset_coverage inputs --with-market-data
 python -m pytest -q
 ```
 

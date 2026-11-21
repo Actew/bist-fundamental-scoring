@@ -43,7 +43,7 @@ sicille doğrulayıp **DB'ye aktarır**; varsayılan evreni değiştirmez.
 | `build_research_scores` | Ayrı dengeli araştırma stratejisinin skor ve seçimleri |
 | `run_portfolio` | Mevcut sıralı seçimlerle ayrı net/brüt portföy, işlem, temettü ve getiri raporu; rasyo ağırlıklarını değiştirmez |
 | `compare_strategies` | Ana stratejiyi koruyarak aynı rasyo kesitinde farklı ağırlık/filtrelerden ilk beşi yeniden üretir; net/brüt sonuçları karşılaştırır |
-| `audit_dataset_coverage` | Şirket/dönem kalem kapsamı ve eksik girdi raporu |
+| `audit_dataset_coverage` | `coverage`: şirket/dönem envanteri; `inputs`: rasyo girdileri ve eksik kaynaklar |
 | `audit_market_data` | Fiyat/pay adedi adayları; `--portfolio-readiness` ile DataStore portföy girdi denetimi |
 | `validate_growth_ratios` | Karşılaştırmalı dönem ve büyüme kontrolü |
 
@@ -103,6 +103,39 @@ tablosu ve aylık ilk beş için iki basit örnek içerir.
 Tek bir varyantın üretilmiş seçimlerini ayrıca çalıştırırken `run_portfolio`
 için `--scores <skor_klasörü> --strategy <aynı_klasör/strategy.toml>` birlikte
 verilir. Seçimin ait olduğu tam strateji kopyası doğrulanır; ana dosya değiştirilmez.
+
+## Veri kapsamı ve rasyo girdileri: tek araç
+
+İki denetim mevcut `scripts.audit_dataset_coverage` modülünde ayrı alt
+komutlardır. Finansal hesap kuralları ortak rasyo motorunda kalır.
+
+| Alt komut | Kapsam | Varsayılan çıktı |
+|---|---|---|
+| `coverage` | Sabit yatırım evreni ve onaylı, yalnız karşılaştırma amaçlı emsaller; ham kalem, dönem, metrik, rasyo ve piyasa girdisi envanteri | `outputs/dataset_coverage_2026-11-04` |
+| `inputs` | Ana finansal arşiv; rasyo girdileri, eksik dönem/kapsam ayrıntıları ve bilanço denklik kontrolleri | `outputs/financial_input_audit` |
+
+```powershell
+python -m scripts.audit_dataset_coverage --help
+python -m scripts.audit_dataset_coverage coverage --help
+python -m scripts.audit_dataset_coverage inputs --help
+python -m scripts.audit_dataset_coverage inputs --with-market-data --output outputs/input_review_new
+```
+
+Son örnek mevcut yerel fiyat/pay adedi adaylarını ekler; indirme yapmaz veya
+doğrulanmamış girdileri kullanıma açmaz. `inputs` seçeneği bu bayrak olmadan
+piyasa dosyalarını okumaz. Emsal şirketler `coverage` çıktısında ayrı rollerle
+gösterilir ve yatırım evrenine eklenmez.
+
+Eski alt komutsuz çağrı ve `--output` seçeneği `coverage` çalıştırmayı sürdürür.
+`--help` hiçbir denetim başlatmaz. Eski `audit_financial_inputs.py` yönlendirme
+dosyası kullanıcı onayıyla kaldırıldı; yerine `inputs` alt komutunu kullanın.
+Kaynak dosyaları ve mevcut skor/portföy çıktıları değiştirilmez; denetim
+raporları seçilen çıktı klasörüne yazılır.
+
+Kapsam denetiminin katalog boyutu kontrolü, temettü getirisi dahil mevcut
+13 tanımı katalogdan okur. Eski sabit 12 kontrolü kaldırıldı; formüller ve
+strateji ağırlıkları değişmedi. Ham metrik listesi ve iki denetimin farklı
+kapsamları korunur.
 
 ## KAP toplama: üç ortak araç
 

@@ -2,6 +2,20 @@
 
 Plan tarihi: 8 Kasım 2026. Teslim hedefi: 15 Kasım 2026.
 
+**21 Kasım veri denetimi sadeleştirmesi:** Kapsam envanteri ve rasyo girdisi
+incelemesi mevcut `scripts.audit_dataset_coverage` altında `coverage` ve
+`inputs` işlemlerinde birleştirildi. Eski girdi denetimi yönlendirmesi kullanıcı
+onayıyla kaldırıldı. Şirket gruplama, bağımlılıklar, aylık tarihler, piyasa
+adaylarını okuma ve CSV/hash yardımcıları ortaklaştırıldı; iki denetimin farklı
+kapsamları korundu. Katalogdaki 13 tanımla çelişen sabit 12 sayımı katalog
+uzunluğuna bağlandı; formül ve ağırlıklar değişmedi. 589 test + 185 alt test
+geçti; üç denetim çeşidinin 21 çıktısı, eski sabit sayım kontrolü katalogla
+uyumlu hale getirilen referansla aynı kaldı. Kontrol edilen 2.507 kaynak
+dosyası değişmedi. Sekiz net/brüt strateji senaryosunun 79 CSV ve HTML/JSON
+raporları önceki sonuçlarla birebir aynı. Kanıtlar `outputs/input_audit_refactor_20261121/`
+altında; [ortak komutlar](../scripts/README.md#veri-kapsamı-ve-rasyo-girdileri-tek-araç)
+komut rehberindedir.
+
 **15 Kasım sermaye inceleme sadeleştirmesi:** Dört inceleme uygulaması mevcut
 `scripts.research.build_capital_timeline` modülünde `reconcile`, `discrepancies`,
 `audit-scope` ve `timeline` alt komutlarında toplandı. Üç yönlendirme dosyası

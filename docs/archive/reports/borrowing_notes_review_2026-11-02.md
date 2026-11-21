@@ -70,7 +70,7 @@ PDF, HTTP yanıtı, ana bildirim HTML'i, indirme zamanı ve SHA-256 kanıtları 
 ```powershell
 python -m scripts.collect_financial_notes --backtest-gaps --download-selected
 python -m scripts.research.borrowing_audits audit-all
-python -m scripts.audit_financial_inputs --with-market-data --output outputs/financial_input_audit_debt_notes
+python -m scripts.audit_dataset_coverage inputs --with-market-data --output outputs/financial_input_audit_debt_notes
 python -m pytest -q
 ```
 

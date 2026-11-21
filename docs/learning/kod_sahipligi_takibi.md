@@ -132,7 +132,6 @@ Güncel uygulama için aşağıdaki üç ortak modülün işlevleri incelenir.
 | [scripts/research/analyze_score_sensitivity.py](../../scripts/research/analyze_score_sensitivity.py) | — | — | — | — | — |
 | [scripts/research/audit_astor_historical_candidates.py](../../scripts/research/audit_astor_historical_candidates.py) | — | — | — | — | — |
 | [scripts/research/audit_comparative_evidence.py](../../scripts/research/audit_comparative_evidence.py) | — | — | — | — | — |
-| [scripts/research/audit_financial_inputs.py](../../scripts/research/audit_financial_inputs.py) | — | — | — | — | — |
 | [scripts/research/audit_october_2025_sources.py](../../scripts/research/audit_october_2025_sources.py) | — | — | — | — | — |
 | [scripts/research/audit_peer_financials.py](../../scripts/research/audit_peer_financials.py) | — | — | — | — | — |
 | [scripts/research/audit_ttm_measurement.py](../../scripts/research/audit_ttm_measurement.py) | — | — | — | — | — |
