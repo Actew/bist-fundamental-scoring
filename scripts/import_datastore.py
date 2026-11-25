@@ -40,12 +40,13 @@ def main() -> None:
     universe = parser.add_mutually_exclusive_group()
     universe.add_argument("--tickers", nargs="+")
     universe.add_argument("--all-securities", action="store_true")
+    universe.add_argument('--universe',help='Şirket sicilindeki sabit evren kimliği')
     args = parser.parse_args()
     if not args.valuations and not args.prices:
         parser.error("En az bir --valuations veya --prices kaynağı gerekli")
     tickers = None if args.all_securities else (
         [code.strip().upper() for code in args.tickers] if args.tickers
-        else load_sector_catalog().company_codes)
+        else load_sector_catalog(universe_id=args.universe).company_codes)
     dataset = import_datastore_sources(
         valuation_paths=_expand(args.valuations, "valuations"),
         price_paths=_expand(args.prices, "prices"), company_codes=tickers,

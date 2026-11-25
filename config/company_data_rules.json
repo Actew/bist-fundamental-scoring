@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "fiscal_calendars": {
+    "MAVI": {
+      "start_month": 2,
+      "first_fiscal_year": 2022,
+      "last_fiscal_year": 2026,
+      "year_label": "START_YEAR",
+      "source_urls": [
+        "https://www.kap.org.tr/tr/Bildirim/1141624",
+        "https://www.kap.org.tr/tr/Bildirim/1664197",
+        "https://kap.org.tr/tr/api/about/content-file/8a019492945fbe080194acf109622904"
+      ]
+    }
+  },
+  "trading_halts": [
+    {
+      "company_code": "KONTR",
+      "session_date": "2026-06-17",
+      "available_at": "2026-06-16T22:59:56+03:00",
+      "source_id": "KAP:1617918",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1617918",
+      "valuation": "LAST_VALID_CLOSE",
+      "execution": "DEFER_WHOLE_REBALANCE"
+    }
+  ],
+  "price_policies": {
+    "FORINVEST_DAILY": {
+      "price_basis": "CORPORATE_ACTION_ADJUSTED",
+      "dividend_basis": "EMBEDDED",
+      "cash_dividends": "DO_NOT_ADD",
+      "capital_actions": "DO_NOT_APPLY_AGAIN",
+      "execution": "NOT_RAW_EXECUTION_PRICES",
+      "validation_status": "PROJECT_POLICY_SUPPORTED_BY_SAMPLED_RECONSTRUCTION",
+      "evidence": [
+        {
+          "path": "outputs/forinvest_bist50_expansion_20261123/investigation_20261123/findings.json",
+          "sha256": "967d375072871647b83a3ea67c70660bc7f2548f3e23ff76c746471bda28a6bb"
+        },
+        {
+          "path": "outputs/forinvest_bist50_expansion_20261123/investigation_20261123/price_difference_explanation.csv",
+          "sha256": "03d5e0deab8a315c30bce4efcb2c57d95fa0a585b6768b8f83566ef94fae8487"
+        },
+        {
+          "path": "outputs/forinvest_bist50_expansion_20261123/investigation_20261123/actions_recent.json",
+          "sha256": "5fa673ff0c8e29fff6add7908090e63d278e6a3dbc55a7b7ced68e4d62be4bbb"
+        }
+      ]
+    }
+  }
+}

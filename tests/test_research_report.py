@@ -22,7 +22,8 @@ from tests.test_strategy_experiments import snapshot_fixture, variant
 def comparison_fixture(tmp_path, *, blocked=False, fee=D(0)):
     snapshot, _, _ = snapshot_fixture(tmp_path)
     strategy = variant(tmp_path)
-    settings = load_run_settings()
+    from dataclasses import replace
+    settings = replace(load_run_settings(), selection_rule=None)  # One legacy fixture cutoff.
 
     def runner(args, quiet=False):
         signals, saved = load_frozen_signals(args.scores, strategy_path=args.strategy)

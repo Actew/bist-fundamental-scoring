@@ -54,11 +54,22 @@ def test_legacy_io_and_calendar_names_share_the_application_implementations():
 def test_default_run_profile_preserves_existing_paths_dates_and_costs():
     settings=load_run_settings()
     assert settings.path('dataset')==ROOT/'outputs/datastore_identity_complete_20261108'
-    assert settings.path('scores')==ROOT/'outputs/research_balanced_scores_20261108'
+    assert settings.path('scores')==ROOT/'outputs/research_month_end_scores_20261121'
+    assert settings.selection_rule=='month_end' and len(settings.cutoffs())==12
     assert (settings.start,settings.end)==(date(2025,10,23),date(2026,10,23))
     assert settings.portfolio.initial_cash==Decimal(1000000)
     assert settings.portfolio.commission_bps==settings.portfolio.slippage_bps==0
     assert len(expected_sessions(settings.start,settings.end))==252
+    assert settings.additional_kap_datasets==()
+
+
+def test_additional_financial_paths_are_explicit_and_project_anchored(tmp_path):
+    path=profile(tmp_path)
+    path.write_text(path.read_text()+ '\n[financial_sources]\nkap_datasets = ["outputs/extra_kap"]\n',encoding='utf-8')
+    settings=load_run_settings(path)
+    assert settings.additional_kap_datasets==(ROOT/'outputs/extra_kap',)
+    path.write_text(path.read_text().replace('["outputs/extra_kap"]','["outputs/extra_kap","outputs/extra_kap"]'),encoding='utf-8')
+    with pytest.raises(ValueError,match='Duplicate'):load_run_settings(path)
 
 
 def test_relative_paths_are_project_anchored_even_when_profile_and_cwd_are_elsewhere(tmp_path,monkeypatch):
@@ -79,8 +90,8 @@ def test_relative_paths_are_project_anchored_even_when_profile_and_cwd_are_elsew
     ('commission_bps = "0"','commission_bps = "NaN"'),
     ('commission_bps = "0"','commission_bps = true'),
     ('initial_cash = "1000000"','initial_cash = "wrong"'),
-    ('scores = "outputs/research_balanced_scores_20261108"','scores = ""'),
-    ('scores = "outputs/research_balanced_scores_20261108"','typo_scores = "outputs/research_balanced_scores_20261108"'),
+    ('scores = "outputs/research_month_end_scores_20261121"','scores = ""'),
+    ('scores = "outputs/research_month_end_scores_20261121"','typo_scores = "outputs/research_month_end_scores_20261121"'),
 ])
 def test_invalid_profile_cannot_change_source_gates_or_cost_rules(tmp_path,old,new):
     with pytest.raises(ValueError):load_run_settings(profile(tmp_path,old,new))

@@ -28,8 +28,8 @@ def filter_database_ratio_inputs(data, *, company_codes, as_of, valuation_date=N
     if as_of.tzinfo is None or valuation_date and valuation_date > as_of.date():
         raise ValueError("Invalid as_of or future valuation snapshot")
     codes = set(company_codes)
-    reports = tuple(r for r in data.reports if r.company_ticker in codes
-                    and r.period_end <= as_of.date() and r.available_at <= as_of and r.published_at <= as_of)
+    from src.services.point_in_time import known_reports_as_of
+    reports = known_reports_as_of((r for r in data.reports if r.company_ticker in codes), as_of)
     valuations = tuple(r for r in data.valuations if r.company_code in codes and r.snapshot_date <= as_of.date()
         and (valuation_date is None or r.snapshot_date == valuation_date)
         and (r.available_at is None or r.available_at <= as_of)

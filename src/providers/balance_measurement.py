@@ -45,7 +45,7 @@ def guard_average_balances(metrics, issues, reports, *, current, as_of):
             flags += ('SAME_FILING_BALANCE_BASIS',)
         else:
             lag = next((by_id[s] for s in metric.source_ids if s in by_id
-                        and by_id[s].period_end.year == current.year - 1
+                        and by_id[s].period_end.year == current.period_end.year - 1
                         and (by_id[s].period_end.month, by_id[s].period_end.day)
                         == (current.period_end.month, current.period_end.day)), None)
             prior = balance_basis(lag) if lag else None

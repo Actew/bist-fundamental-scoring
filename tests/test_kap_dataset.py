@@ -53,6 +53,63 @@ def write_manifest(
         writer.writerow({column: VALID_ROW[column] for column in columns})
 
 
+def test_mavi_fiscal_year_comparative_uses_february_and_january_dates(tmp_path):
+    row=dict(VALID_ROW,company_code='MAVI',financial_period='2025-FY',period_end='2026-01-31',
+        report_publication_datetime='2026-04-10T18:00:00+03:00',statement_type='income_statement',csv_file='income.csv')
+    with (tmp_path/'income.csv').open('w',encoding='utf-8-sig',newline='') as stream:
+        csv.writer(stream).writerows([
+            ['', 'Cari Dönem 01.02.2025 - 31.01.2026', 'Önceki Dönem 01.02.2024 - 31.01.2025','',''],
+            ['', 'Hasılat','','120','100']])
+    items=load_statement_items(parse_manifest_record(row,tmp_path),FinancialItemMapper.from_csv())
+    assert items[0].period_start==date(2025,2,1) and items[0].period_end==date(2026,1,31)
+    assert items[0].comparative_period_start==date(2024,2,1)
+    assert items[0].comparative_period_end==date(2025,1,31) and items[0].comparative_value==100
+
+
+def test_mavi_interim_balance_recognizes_previous_january_year_end(tmp_path):
+    row=dict(VALID_ROW,company_code='MAVI',financial_period='2026-H1',period_end='2026-07-31',
+        report_publication_datetime='2026-09-16T18:00:00+03:00',csv_file='balance.csv')
+    with (tmp_path/'balance.csv').open('w',encoding='utf-8-sig',newline='') as stream:
+        csv.writer(stream).writerows([['','Cari Dönem 31.07.2026','Önceki Dönem 31.01.2026','',''],
+            ['','TOPLAM VARLIKLAR','','120','100']])
+    item=load_statement_items(parse_manifest_record(row,tmp_path),FinancialItemMapper.from_csv())[0]
+    assert item.comparative_period_end==date(2026,1,31)
+
+
+def test_expansion_archive_uses_exact_cached_kap_notice_without_network(tmp_path,monkeypatch):
+    import hashlib,json,zipfile
+    from types import SimpleNamespace
+    from scripts.build_bist30_kap_dataset import build_expansion_dataset,quarter_slices
+    import requests
+    monkeypatch.setattr('src.sectors.load_sector_catalog',lambda **kwargs:SimpleNamespace(
+        company_codes=('AEFES','THYAO') if kwargs else ('AEFES',)))
+    def no_network(*a,**kw):raise AssertionError('Offline archive must not request data')
+    monkeypatch.setattr(requests.Session,'request',no_network)
+    cache=tmp_path/'cache';(cache/'members').mkdir(parents=True)
+    (cache/'disclosures').mkdir();(cache/'period_zips').mkdir()
+    (cache/'members/THYAO.json').write_text(json.dumps(dict(companyCode='1107',mkkMemberOid='issuer',title='THYAO')))
+    key=hashlib.sha256(b'issuer').hexdigest()[:12]
+    for start,end in quarter_slices(date(2023,1,1),date(2026,10,23)):
+        rows=[dict(disclosureClass='FR',subject='Finansal Rapor',disclosureIndex=1234,
+            publishDate='01.05.2025 18:00:00',stockCodes='THYAO',year=2025,period=1)] if start==date(2025,4,1) else []
+        (cache/'disclosures'/f'{start}_{end}_{key}.json').write_text(json.dumps(rows))
+    body='''<html><body><table><tr><td>Sunum Para Birimi</td><td>TL</td></tr>
+    <tr><td>Finansal Tablo Niteliği</td><td>Konsolide</td></tr></table><table>
+    <tr><td></td><td>Cari Dönem 31.03.2025</td><td>Önceki Dönem 31.12.2024</td><td></td><td></td></tr>
+    <tr><td></td><td>Finansal Durum Tablosu (Bilanço)</td><td></td><td></td><td></td></tr>
+    <tr><td></td><td>TOPLAM VARLIKLAR</td><td></td><td>200</td><td>150</td></tr></table></body></html>'''
+    with zipfile.ZipFile(cache/'period_zips/2025_1.zip','w') as bundle:
+        bundle.writestr('THYAO_1234_2025_1.xls',body.encode('utf-8'))
+    target=tmp_path/'archive'
+    build_expansion_dataset(['--output-dir',str(target),'--cache-dir',str(cache),'--offline'])
+    records=list(csv.DictReader((target/'manifest.csv').open(encoding='utf-8-sig')))
+    assert len(records)==3 and sum(r['download_status']=='downloaded' for r in records)==1
+    assert records[0]['company_code']=='THYAO' and records[0]['report_publication_datetime']=='2025-05-01T18:00:00+03:00'
+    reports=load_financial_reports(target,supplemental_reviews_path=None)
+    assert reports[0].items[0].value==200 and reports[0].published_at.month==5
+    assert (target/'reports/THYAO/2025/Q1/1234/report.xls').read_bytes()==body.encode('utf-8')
+
+
 class LoadManifestTests(unittest.TestCase):
     def test_raw_reported_totals_reach_current_ratio_without_inventing_blank_debt(self):
         with tempfile.TemporaryDirectory(dir=TEST_DIRECTORY) as directory:

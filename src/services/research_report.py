@@ -126,6 +126,11 @@ def write_combined_report(folder):
             limitations=[dict(code=k, message=LIMITATIONS.get(k, k)) for k in limitations],
             reviewed_dividend_schedules=portfolio['reviewed_dividend_schedules'],
             flagged_actions=portfolio['flagged_actions']))
+        if 'momentum' in scores:
+            if scores['momentum']!=portfolio.get('momentum'):
+                raise ValueError('Mixed momentum policy in report sources')
+            strategies[-1]['momentum']=scores['momentum']
+            strategies[-1]['momentum_checks']=table(base/'scores/momentum_checks.csv')
     if (not strategies or len({s['id'] for s in strategies}) != len(strategies)
             or len(keys) != len(comparison) or len(set(keys)) != len(keys) or len(periods) != 1
             or len(strategies) != manifest['strategy_count']):
@@ -140,6 +145,7 @@ def write_combined_report(folder):
         schema_version=1, status=manifest['status'], research_only=True,
         historical_validated=False, fully_validated_backtest=False,
         automatic_winner_selection=False, start_date=start, end_date=end,
+        selection_rule=manifest.get('selection_rule','day_23'),
         ratio_snapshot=manifest['snapshot'], ratio_months=manifest['ratio_months'],
         selection_universe=scores['selection_universe'],
         ratio_catalog={r['code']: {k: r[k] for k in ('name_tr', 'unit', 'formula', 'sector_notes')}
@@ -153,6 +159,8 @@ def write_combined_report(folder):
                 dict(stage='SCORE_AND_FIRST_FIVE', action='REPLAYED_BASELINE_AND_SCORED_VARIANTS'),
                 dict(stage='NET_GROSS_PORTFOLIO', action='EXISTING_ENGINE'),
                 dict(stage='COMBINED_REPORT', action='READ_ONLY_PRESENTATION')])
+    if 'first_selection' in manifest:
+        model.update(first_selection=manifest['first_selection'],source_ratio_months=manifest['source_ratio_months'])
     payload = json.dumps(model, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     # Escape script terminators and HTML metacharacters in embedded source text.
     embedded = payload.replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
@@ -229,16 +237,17 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const nf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}), pf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:4});
 const number=v=>v===null||v===undefined||v===''?'—':nf.format(Number(v));
 const percent=v=>v===null||v===undefined||v===''?'—':'%'+pf.format(Number(v)*100);
-const labels={balanced_quality_value_research_v1:'Dengeli · mevcut',quality_focus_v1:'Kalite ağırlıklı',stricter_filters_v1:'Sıkı filtreli'};
+const labels={balanced_quality_value_research_v1:'Dengeli · mevcut',quality_focus_v1:'Kalite ağırlıklı',stricter_filters_v1:'Sıkı filtreli',momentum_positive_63_v1:'Dengeli + 63 seans momentum'};
 const name=id=>labels[id]||id, basis=b=>b==='NET'?'Net':'Brüt', status=s=>s==='COMPLETE'?'Tamamlandı':'Engellendi';
 const states={RESEARCH_ELIGIBLE:'Araştırmaya uygun',RESEARCH_EXCLUDED:'Dışlandı',OK:'Kullanılabilir',SCORED:'Puanlandı',MISSING_INPUT:'Eksik girdi',UNVERIFIED_INPUT:'Doğrulanmamış girdi',NOT_APPLICABLE:'Sektöre uygulanmıyor',INSUFFICIENT_PEERS:'Yetersiz emsal',INVALID_DENOMINATOR:'Geçersiz payda',EXECUTED:'İşlendi',PENDING_BEYOND_END:'Dönem dışında; bekliyor',BLOCKED:'Engellendi',NOT_RUN_AFTER_GAP:'Engel sonrası çalıştırılmadı'};
 const state=k=>states[k]||k;
+const momentumState=k=>({PASS:'Pozitif',NONPOSITIVE_MOMENTUM:'Pozitif değil',INSUFFICIENT_HISTORY:'Yetersiz geçmiş',UNVERIFIED_DIVIDEND:'Temettü düzeltmesi doğrulanmadı',UNVERIFIED_CAPITAL_ACTION:'Sermaye işlemi düzeltmesi doğrulanmadı',MISSING_PRICE:'Eksik fiyat',INVALID_PRICE:'Geçersiz fiyat',UNVERIFIED_PRICE_BASIS:'Fiyat türü doğrulanmadı',UNAVAILABLE_PRICE:'Kesitte erişilebilir değil'}[k]||k);
 function table(id,headers,rows){const t=$(id);t.replaceChildren();const h=el('thead'),tr=el('tr');headers.forEach(x=>tr.append(el('th',x)));h.append(tr);t.append(h);const body=el('tbody');rows.forEach(row=>{const r=el('tr');row.forEach(value=>{const td=el('td');td.append(value instanceof Node?value:document.createTextNode(String(value??'—')));r.append(td)});body.append(r)});if(!rows.length){const tr=el('tr'),td=el('td','Kayıt yok');td.colSpan=headers.length;tr.append(td);body.append(tr)}t.append(body)}
 function options(select,values){select.replaceChildren();values.forEach(([value,text])=>{const o=el('option',text);o.value=value;select.append(o)})}
 function metric(parent,title,value){const card=el('div',undefined,'metric');card.append(el('small',title),el('strong',value));parent.append(card)}
 function link(href,text){const a=el('a',text);a.setAttribute('href',href);return a}
 function details(text){const d=el('details'),s=el('summary','Ayrıntı');d.append(s,el('code',text||'—'));return d}
-$('period').textContent=data.start_date+' — '+data.end_date+' · '+data.ratio_months+' bilgi kesiti · '+data.selection_universe.length+' şirketlik sabit yatırım evreni';
+$('period').textContent=data.start_date+' — '+data.end_date+' · '+data.ratio_months+' bilgi kesiti · '+data.selection_universe.length+' şirketlik sabit yatırım evreni · '+(data.selection_rule==='month_end'?'Ayın son işlem günü gün sonu → sonraki seans açılışı':'Ayın 23’ü gün sonu → sonraki seans açılışı');
 metric($('overview'),'Tamamlanan / engellenen senaryo',data.complete_scenarios+' / '+data.blocked_scenarios);
 metric($('overview'),'Kayıtlı ham rasyo sonucu',data.ratio_results);
 metric($('overview'),'Başlangıç (TL)',number(data.common_cost_settings.initial_cash));
@@ -269,6 +278,7 @@ const ul=el('ul');s.limitations.forEach(r=>ul.append(el('li',r.message)));$('lim
 table('issues',['Temettü','Tarih','Engelleme nedeni'],['NET','GROSS'].flatMap(b=>s.scenarios[b].issues.map(r=>[basis(b),r.session_date,r.issue])));
 const downloads=$('downloads');downloads.replaceChildren(link('comparison.csv','Karşılaştırma CSV'),link('report.json','Birleşik JSON'),link('workflow.json','Çalışma ve kaynak kaydı'));
 const base='strategies/'+s.id+'/';downloads.append(link(base+'scores/company_scores.csv','Şirket kararları'),link(base+'scores/ratio_score_components.csv','Rasyo ayrıntıları'),link(base+'scores/selected_candidates.csv','İlk beş seçimleri'));
+if(s.momentum)downloads.append(link(base+'scores/momentum_checks.csv','Momentum kontrolleri'));
 ['net','gross'].forEach(b=>['daily_nav','monthly_returns','trades','positions','cash_movements','dividend_rights','rebalances','issues'].forEach(file=>downloads.append(link(base+'portfolio/'+b+'/'+file+'.csv',b+' / '+file))));
 $('provenance').textContent=JSON.stringify({strategy:s.id,version:s.version,strategy_sha256:s.strategy_sha256,baseline_parity:data.baseline_parity,ratio_snapshot:data.ratio_snapshot,stages:data.stages,research_only:true,historical_validated:false,fully_validated_backtest:false},null,2);renderMonth()}
 function renderMonth(){const s=current,m=$('month').value,month=s.months.find(r=>r.as_of===m),rows=s.decisions.filter(r=>r.as_of===m);options($('company'),[...rows].sort((a,b)=>a.company_code.localeCompare(b.company_code)).map(r=>[r.company_code,r.company_code]));
@@ -276,7 +286,7 @@ if(month.selected.length)$('company').value=month.selected[0];$('selected').repl
 s.selected.filter(r=>r.as_of===m).sort((a,b)=>Number(a.rank)-Number(b.rank)).forEach(r=>{const card=el('div',undefined,'choice'),btn=el('button',r.rank+'. '+r.company_code);btn.addEventListener('click',()=>{$('company').value=r.company_code;renderCompany()});card.append(btn,el('strong',number(r.score)+' puan'),el('small','Kapsama '+percent(r.coverage)));$('selected').append(card)});
 if(!month.selected.length)$('selected').append(el('p','Bu kesitte seçim yok; boş dilimler nakitte kalır.'));
 $('execution').textContent=['NET','GROSS'].map(b=>{const r=s.scenarios[b].rebalances.find(r=>r.as_of===m);return basis(b)+': '+(r?state(r.status)+' · sonraki seans '+r.next_session:'Bu kesit için işlenmiş dengeleme yok')}).join(' | ');
-table('decisions',['Şirket','Durum','Skor','Kapsama','Sıra','Seçildi','Değerleme tarihi','Dışlama / uyarı'],[...rows].sort((a,b)=>(Number(a.rank)||999)-(Number(b.rank)||999)||a.company_code.localeCompare(b.company_code)).map(r=>{const btn=el('button',r.company_code);btn.addEventListener('click',()=>{$('company').value=r.company_code;renderCompany()});return[btn,state(r.status),number(r.score),percent(r.coverage),r.rank||'—',r.selected==='True'?'Evet':'Hayır',r.valuation_date||'—',details([r.reasons,r.warnings].filter(Boolean).join(' | '))]}));renderCompany()}
+table('decisions',['Şirket','Durum','Skor','Kapsama','Sıra','Seçildi','Değerleme tarihi',...(s.momentum?['63 seans getirisi','Momentum']:[]),'Dışlama / uyarı'],[...rows].sort((a,b)=>(Number(a.rank)||999)-(Number(b.rank)||999)||a.company_code.localeCompare(b.company_code)).map(r=>{const btn=el('button',r.company_code);btn.addEventListener('click',()=>{$('company').value=r.company_code;renderCompany()});return[btn,state(r.status),number(r.score),percent(r.coverage),r.rank||'—',r.selected==='True'?'Evet':'Hayır',r.valuation_date||'—',...(s.momentum?[percent(r.momentum_return),momentumState(r.momentum_status)]:[]),details([r.reasons,r.warnings].filter(Boolean).join(' | '))]}));renderCompany()}
 function renderCompany(){const s=current,m=$('month').value,c=$('company').value;$('component_title').textContent=c+' · '+m.slice(0,10)+' · rasyo bileşenleri';
 table('components',['Rasyo','Görünüm','Ham değer','Durum','Ağırlık','Yüzdelik puan','Bileşen durumu','Kaynak ve uyarı'],s.components.filter(r=>r.as_of===m&&r.company_code===c).map(r=>{const def=data.ratio_catalog[r.ratio_code];return[def?.name_tr||r.ratio_code,def?.unit==='percent'?percent(r.raw_value):number(r.raw_value)+(def?.unit==='multiple'&&r.raw_value?' x':''),r.raw_value||'—',state(r.ratio_status),percent(r.configured_weight),r.percentile||'—',state(r.component_state),details('Kod: '+r.ratio_code+' | Formül: '+(def?.formula||'')+' | Sektör notu: '+(def?.sector_notes||[]).join(' ')+' | Kaynak: '+r.source_ids+' | Uyarı: '+r.flags)]}))}
 $('strategy').addEventListener('change',renderStrategy);$('month').addEventListener('change',renderMonth);$('company').addEventListener('change',renderCompany);renderStrategy();

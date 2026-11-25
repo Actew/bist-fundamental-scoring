@@ -4,9 +4,12 @@ schema_version = 1
 start = "2025-10-23"
 end = "2026-10-23"
 
+[selection]
+rule = "month_end"
+
 [paths]
 dataset = "outputs/datastore_identity_complete_20261108"
-scores = "outputs/research_balanced_scores_20261108"
+scores = "outputs/research_month_end_scores_20261121"
 strategy = "config/research_balanced_strategy.toml"
 portfolio_policy = "config/portfolio_policy.toml"
 capital_timeline = "outputs/kap_capital_evidence/capital_timeline.csv"

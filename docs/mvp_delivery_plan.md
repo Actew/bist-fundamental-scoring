@@ -2,6 +2,37 @@
 
 Plan tarihi: 8 Kasım 2026. Teslim hedefi: 15 Kasım 2026.
 
+**21 Kasım ayrı momentum denemesi:** Ana stratejinin ağırlık, finansal filtre
+ve varsayılan çalışma profili korunarak `momentum_positive_63_v1` eklendi.
+63 seanslık doğrulanabilir brüt temettü dahil getiri > 0 koşulu uygulanır;
+eksik/doğrulanmamış pencereler ayrı nedenlerle elenir. Ortak kesit başlangıcı
+30 Ocak, ilk işlem 2 Şubat 2026; iki portföy de 1 milyon TL ile başlar.
+23 Ekim'e kadar net/brüt ana getiriler −%28,3401/−%28,0553; momentumlu
+getiriler −%15,2345/−%15,0856. Dört senaryo da 183 seansı tamamladı.
+Net ortalama kapanış nakit ağırlığı %0,74'ten %20,26'ya çıktı; sonuç yalnız
+hisse tercihinin etkisi olarak yorumlanmamalı. MGROS temettüsü ve BIMAS
+bedelsizinin piyasa/teslim tarihleri iki KAP kaynağıyla tamamlandı; bedelsiz
+payları teslim gününe kadar satılamaz. 658 test + 185 alt test geçti,
+önceki tam dönem dört stratejinin 79 CSV'si aynı kaldı. Yeni kalıcı dosya
+sayısı iki: strateji TOML ve test dosyası. Yerel ayrıntılı rapor
+`outputs/momentum_review_20261121/rapor.md`, birleşik görünüm
+`comparison_final/report.html`; [kullanım](../README.md#temel-kullanım).
+
+**21 Kasım seçim takvimi değişikliği:** Ağırlık ve filtreler korunarak varsayılan
+seçim ayın son işlem günü 23:59:59 İstanbul kesitine taşındı; emirler sonraki
+seans açılışında. Yeni günlerde finansal girdilerden 12 kesit/4.680 rasyo sonucu
+yeniden üretildi; eski kesitlerin tarihleri değiştirilmedi. Aynı 252 seans ve
+sıfır maliyette ana stratejinin net/brüt getirisi %6,2582/%6,8279'dan
+−%5,0088/−%4,4670'a geçti. Dört stratejinin sekiz senaryosu tamamlandı.
+612 test + 185 alt test geçti; eski takvimin 79 CSV çıktısı birebir aynı.
+DB bağlantısı yeniden kuruldu; yerel kaynaklarla 488 rapor, 390 değerleme ve
+7.560 fiyatın alan değerleri eşleşti. 23 Ekim 2026 veri sonu ay sonuna
+çekilmedi; son yeni seçim 30 Eylül, işlem 1 Ekim. Araştırma statüsü ve kaynak
+uyarıları korunur. Karşılaştırma ve ayrıntılı rapor yerel
+`outputs/month_end_selection_20261121/rapor.md`, birleşik görünüm aynı klasörün
+`month_end_comparison/report.html` dosyasındadır. Yeni rasyo arşivi
+`outputs/research_month_end_scores_20261121/`; [güncel kullanım](../README.md#temel-kullanım).
+
 **21 Kasım veri denetimi sadeleştirmesi:** Kapsam envanteri ve rasyo girdisi
 incelemesi mevcut `scripts.audit_dataset_coverage` altında `coverage` ve
 `inputs` işlemlerinde birleştirildi. Eski girdi denetimi yönlendirmesi kullanıcı

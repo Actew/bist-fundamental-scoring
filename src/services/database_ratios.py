@@ -11,7 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from src.database import SessionLocal
-from src.providers.database_ratios import filter_database_ratio_inputs, load_database_ratio_inputs
+from src.providers.database_ratios import DatabaseRatioInputs, filter_database_ratio_inputs, load_database_ratio_inputs, normalize_stored_items
 from src.ratios.financial_ratios import RawRatioEngine
 from src.ratios.metrics import MetricIssue, MetricSnapshot, MetricValue, build_metric_snapshot
 from src.ratios.results import RatioStatus
@@ -21,6 +21,134 @@ from src.services.calculate_raw_ratios import RawRatioBatch
 VALUATION_RATIOS = {"PRICE_TO_EARNINGS": "pe", "PRICE_TO_BOOK": "pb", "DIVIDEND_YIELD": "dividend_yield_pct"}
 SOURCE_METRICS = {"MARKET_CAP": "market_cap_try", "NET_INCOME_TTM": "net_income_ttm_try",
                   "OWNER_EQUITY": "equity_try", "NET_CASH_DIVIDEND": "net_cash_dividend_try"}
+
+
+def load_local_ratio_inputs(*, kap_dataset, datastore_dataset, company_codes, additional_kap_datasets=()):
+    """Read archived sources into the same DTO used by the read-only DB engine.
+
+    Reparse and compare DataStore rows, retain unknown availability, and reject
+    financial precision loss. No database connection, persistence or promotion.
+    """
+    from datetime import timezone
+    from src.datastore_models import DataStoreDailyPrice, DataStoreMonthlyValuation
+    from src.file_io import read_csv
+    from src.normalization.financial_items import DEFAULT_MAPPING_PATH, FinancialItemMapper
+    from src.providers.kap_dataset import load_financial_reports
+    from src.services.import_datastore import DAILY_COLUMNS, MONTHLY_COLUMNS, import_datastore_sources
+    from src.services.persist_datastore import _json_value
+    import hashlib
+    root=Path(datastore_dataset).resolve()
+    manifest=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
+    paths=defaultdict(list)
+    for source in manifest['sources']:
+        path=(root/source['archived_path']).resolve()
+        if (not path.is_relative_to(root) or source['kind'] not in {'monthly_valuations','daily_prices'}
+            or hashlib.sha256(path.read_bytes()).hexdigest()!=source['source_id']
+            or source['source_id']!=source['source_sha256']):
+            raise ValueError('Archived DataStore source identity/integrity mismatch')
+        paths[source['kind']].append(path)
+    def day(name):
+        return date.fromisoformat(manifest[name]) if manifest.get(name) else None
+    parsed=import_datastore_sources(valuation_paths=paths['monthly_valuations'],price_paths=paths['daily_prices'],
+        company_codes=manifest.get('company_codes'),price_start=day('price_start'),price_end=day('price_end'),
+        valuation_start=day('valuation_start'),valuation_end=day('valuation_end'))
+    for filename,records,columns in [('monthly_valuations.csv',parsed.monthly_valuations,MONTHLY_COLUMNS),
+                                    ('datastore_daily_prices.csv',parsed.daily_prices,DAILY_COLUMNS)]:
+        def cell(value):
+            if value is None:return ''
+            return value.isoformat() if isinstance(value,(date,datetime)) else str(value)
+        expected=[{key:cell(row.get(key,'')) for key in columns} for row in records]
+        stored=read_csv(root/filename)
+        if expected!=stored:
+            raise ValueError('Staged DataStore rows differ from archived sources: '+filename)
+    def models(model,records):
+        return tuple(model(**{key:row[key] for key in model.__table__.columns.keys() if key!='record_data'},
+                           record_data=json.loads(json.dumps(row,default=_json_value))) for row in records)
+    mapper=FinancialItemMapper.from_csv()
+    reports=[];changed=0;seen={}
+    financial_reports=[]
+    for dataset in (kap_dataset,*additional_kap_datasets):
+        if dataset in additional_kap_datasets:
+            financial_root=Path(dataset).resolve()
+            receipt_path=financial_root/'collection_receipt.json'
+            if receipt_path.exists():
+                receipt=json.loads(receipt_path.read_text(encoding='utf-8'))
+                if hashlib.sha256((financial_root/'manifest.csv').read_bytes()).hexdigest()!=receipt['manifest_sha256']:
+                    raise ValueError('Additional KAP manifest hash mismatch')
+                for name,expected_hash in receipt['source_file_sha256'].items():
+                    path=(financial_root/name).resolve()
+                    if not path.is_relative_to(financial_root) or hashlib.sha256(path.read_bytes()).hexdigest()!=expected_hash:
+                        raise ValueError('Additional KAP source hash/path mismatch')
+        financial_reports.extend(load_financial_reports(dataset))
+    for report in financial_reports:
+        if report.company_ticker not in company_codes:continue
+        key=report.source_name,report.source_report_id
+        if key in seen:
+            if seen[key]!=report:
+                raise ValueError('Conflicting archived financial report version')
+            continue
+        seen[key]=report
+        items=[]
+        for item in report.items:
+            amounts={}
+            for field in ('value','comparative_value'):
+                value=getattr(item,field)
+                fixed=value.quantize(Decimal('0.0001')) if value is not None else None
+                if fixed!=value:raise ValueError('Archived financial precision exceeds stored DB precision')
+                amounts[field]=fixed
+            items.append(replace(item,**amounts))
+        normalized=normalize_stored_items(items,mapper)
+        changed+=sum(a.item_code!=b.item_code for a,b in zip(items,normalized))
+        reports.append(replace(report,items=normalized,published_at=report.published_at.astimezone(timezone.utc),
+                               available_at=report.available_at.astimezone(timezone.utc)))
+    # Validate the entire staged archive first, then select. Missing members stay
+    # missing; expanding a requested universe never invents or imports extra rows.
+    return DatabaseRatioInputs(tuple(reports),models(DataStoreMonthlyValuation,
+        [r for r in parsed.monthly_valuations if r['company_code'] in company_codes]),
+        models(DataStoreDailyPrice,[r for r in parsed.daily_prices if r['company_code'] in company_codes]),
+        changed,hashlib.sha256(DEFAULT_MAPPING_PATH.read_bytes()).hexdigest())
+
+
+def universe_input_coverage(data, *, sectors, settings):
+    """Inventory loading gaps only; presence does not certify ratio validity."""
+    from calendar import monthrange
+    from src.market_sessions import expected_sessions
+    from src.providers.kap_capital import ISTANBUL
+    cutoff=datetime.combine(settings.end,datetime.max.time(),tzinfo=ISTANBUL)
+    sessions=set(expected_sessions(settings.start,settings.end))
+    month=settings.start.replace(day=1)
+    first=month.fromordinal(month.toordinal()-1).replace(day=1)
+    snapshots=[]
+    while first<=settings.end:
+        last=first.replace(day=monthrange(first.year,first.month)[1])
+        if last<settings.end:snapshots.append(last)
+        first=date(first.year+first.month//12,first.month%12+1,1)
+    rows=[]
+    from src.services.point_in_time import known_reports_as_of, report_known_at
+    for code in sectors.company_codes:
+        reports=known_reports_as_of((r for r in data.reports if r.company_ticker==code),cutoff)
+        days={r.session_date for r in data.prices if r.company_code==code}
+        valuations={r.snapshot_date for r in data.valuations if r.company_code==code}
+        missing_prices=sorted(sessions-days)
+        missing_valuations=sorted(set(snapshots)-valuations)
+        missing_financial_cutoffs=[stamp.date() for stamp in settings.cutoffs()
+            if not any(report_known_at(r)<=stamp and r.period_end<=stamp.date() for r in reports)]
+        reasons=[]
+        if not reports:reasons.append('NO_FINANCIAL_REPORTS')
+        elif missing_financial_cutoffs:reasons.append('MISSING_FINANCIAL_SELECTION_CUTOFFS')
+        if missing_prices:reasons.append('MISSING_DAILY_PRICES')
+        if missing_valuations:reasons.append('MISSING_MONTHLY_VALUATIONS')
+        rows.append(dict(company_code=code,profile=sectors.profile_for_company(code,settings.end).code,
+            financial_report_count=len(reports),financial_period_count=len({r.period_end for r in reports}),
+            financial_periods='|'.join(str(d) for d in sorted({r.period_end for r in reports})),
+            missing_financial_cutoffs='|'.join(map(str,missing_financial_cutoffs)),
+            latest_financial_period=str(max((r.period_end for r in reports),default='')),
+            daily_price_count=len(days & sessions),expected_daily_price_count=len(sessions),
+            missing_daily_dates='|'.join(map(str,missing_prices)),
+            monthly_valuation_count=len(valuations & set(snapshots)),expected_monthly_valuation_count=len(snapshots),
+            missing_valuation_dates='|'.join(map(str,missing_valuations)),
+            input_presence_complete=not reasons,missing_inputs='|'.join(reasons)))
+    return tuple(rows)
 
 
 def _latest(rows, day_key):
@@ -71,6 +199,7 @@ class DatabaseRatioBatch:
     financial_report_count: int
     normalized_item_count: int = 0
     mapping_sha256: str = ""
+    metric_inputs: tuple[dict, ...] = ()
 
     def write(self, output_directory):
         root = Path(output_directory)
@@ -95,7 +224,8 @@ class DatabaseRatioBatch:
 
 def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="historical",
                               valuation_date: date | None = None, session_factory=SessionLocal,
-                              max_report_age_days=200, sector_catalog=None, database_inputs=None) -> DatabaseRatioBatch:
+                              max_report_age_days=200, sector_catalog=None, database_inputs=None,
+                              audit_company_codes=()) -> DatabaseRatioBatch:
     if mode not in {"historical", "research"} or as_of.tzinfo is None:
         raise ValueError("Explicit historical/research mode and timezone-aware as_of required")
     as_of = as_of.astimezone(ZoneInfo("Europe/Istanbul"))
@@ -103,6 +233,9 @@ def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="hist
     codes = tuple(code.strip().upper() for code in (sectors.company_codes if company_codes is None else company_codes))
     if not codes or len(codes) != len(set(codes)) or set(codes) - set(sectors.company_codes):
         raise ValueError("Unique companies from the fixed universe required")
+    audited=set(audit_company_codes)
+    if audited-set(codes):
+        raise ValueError('Audited companies must be in the selected ratio universe')
     if database_inputs is None:
         with session_factory() as session:
             data = load_database_ratio_inputs(session, company_codes=codes, as_of=as_of, valuation_date=valuation_date)
@@ -113,7 +246,7 @@ def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="hist
     for report in data.reports:
         reports[report.company_ticker].append(report)
     engine = RawRatioEngine(sectors)
-    results, contexts, comparisons = [], [], []
+    results, contexts, comparisons, metric_inputs = [], [], [], []
     for code in codes:
         valuation, price = valuations.get(code), prices.get(code)
         financial = build_metric_snapshot(reports[code], company_code=code, as_of=as_of,
@@ -128,8 +261,10 @@ def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="hist
                         source_ids=(f"BIST_DATASTORE:{price.source_id}",))
             financial = replace(financial, issues=issues)
         calculated = {result.ratio_code: result for result in engine.calculate_all(financial)}
+        valuation_snapshot = None
         if valuation is not None:
             snapshot = _source_snapshot(valuation, as_of=as_of, mode=mode, sectors=sectors)
+            valuation_snapshot = snapshot
             for ratio in VALUATION_RATIOS:
                 result = engine.calculate(snapshot, ratio)
                 if mode == "research" and result.status is RatioStatus.OK:
@@ -148,6 +283,27 @@ def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="hist
                     absolute_difference=difference, tolerance=tolerance, comparison_status=check,
                     calculation_status=result.status.value, source_id=valuation.source_id))
         results.extend(calculated.values())
+        if code in audited:
+            for ratio_code,result in calculated.items():
+                snapshot = valuation_snapshot if valuation_snapshot is not None and ratio_code in VALUATION_RATIOS else financial
+                for input_code in sectors.ratio_catalog.ratios[ratio_code].inputs:
+                    metric,issue=snapshot.metric(input_code),snapshot.issue(input_code)
+                    applicable=result.status is not RatioStatus.NOT_APPLICABLE
+                    status=('NOT_APPLICABLE' if not applicable else 'AVAILABLE' if metric is not None
+                            else issue.status.value if issue is not None else 'MISSING_INPUT')
+                    metric_inputs.append(dict(as_of=as_of.isoformat(),company_code=code,ratio_code=ratio_code,
+                        ratio_status=result.status.value,ratio_calculated=result.is_calculated,
+                        ratio_reason=result.reason,profile_code=result.profile_code,applicable=applicable,
+                        input_code=input_code,input_status=status,value=metric.value if metric else None,
+                        currency=metric.currency if metric else None,metric_basis=metric.basis if metric else '',
+                        metric_period_end=metric.period_end if metric else None,
+                        metric_available_at=metric.available_at if metric else None,
+                        input_reason=issue.reason if issue else '',
+                        source_ids_json=json.dumps(metric.source_ids if metric else issue.source_ids if issue else (),ensure_ascii=False),
+                        flags_json=json.dumps(metric.flags if metric else issue.flags if issue else (),ensure_ascii=False),
+                        report_period_end=financial.report_period_end,report_available_at=financial.report_available_at,
+                        consolidation_scope='consolidated' if financial.is_consolidated else 'solo' if financial.is_consolidated is False else '',
+                        input_family='market_or_valuation' if input_code in {'MARKET_CAP','ENTERPRISE_VALUE','NET_CASH_DIVIDEND'} else 'financial'))
         # Price and monthly snapshot dates are deliberately distinct in the output.
         change = (Decimal(100) * (price.close / price.previous_close - 1)
                   if price is not None and price.close is not None and price.previous_close is not None
@@ -163,4 +319,27 @@ def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="hist
             price_available_at=price.available_at if price else None,
             price_change_usage="SOURCE_REPORTED_DIAGNOSTIC_NOT_TOTAL_RETURN"))
     return DatabaseRatioBatch(RawRatioBatch(as_of, codes, tuple(results)), mode, tuple(contexts),
-                              tuple(comparisons), len(data.reports), data.normalized_item_count, data.mapping_sha256)
+                              tuple(comparisons), len(data.reports), data.normalized_item_count, data.mapping_sha256,
+                              tuple(metric_inputs))
+
+
+def summarize_monthly_metric_inputs(rows):
+    """Company-month gaps distinguish missing evidence from inapplicability."""
+    grouped=defaultdict(list)
+    for row in rows:
+        grouped[row['as_of'],row['company_code']].append(row)
+    result=[]
+    for (stamp,code),items in sorted(grouped.items()):
+        ratios={r['ratio_code']:r for r in items}
+        missing=[r for r in items if r['applicable'] and r['input_status']!='AVAILABLE']
+        result.append(dict(as_of=stamp,company_code=code,profile_code=items[0]['profile_code'],
+            report_period_end=items[0]['report_period_end'],report_available_at=items[0]['report_available_at'],
+            consolidation_scope=items[0]['consolidation_scope'],
+            calculated_ratio_count=sum(r['ratio_calculated'] for r in ratios.values()),
+            applicable_ratio_count=sum(r['applicable'] for r in ratios.values()),
+            calculated_ratios='|'.join(sorted(k for k,r in ratios.items() if r['ratio_calculated'])),
+            missing_financial_inputs='|'.join(sorted({r['input_code'] for r in missing if r['input_family']=='financial'})),
+            missing_market_inputs='|'.join(sorted({r['input_code'] for r in missing if r['input_family']=='market_or_valuation'})),
+            blocked_statuses='|'.join(sorted({r['input_status'] for r in missing})),
+            ratio_status_counts=json.dumps(dict(Counter(r['ratio_status'] for r in ratios.values())),ensure_ascii=False)))
+    return tuple(result)

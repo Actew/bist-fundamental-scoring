@@ -25,10 +25,13 @@ class PortfolioPolicy:
     required_price_basis: str = "RAW_TRADED"
 
     def __post_init__(self):
-        if self.dividend_basis not in {"NET", "GROSS"} or self.required_price_basis != "RAW_TRADED":
+        if (self.required_price_basis,self.dividend_basis) not in {
+                ('RAW_TRADED','NET'),('RAW_TRADED','GROSS'),('CORPORATE_ACTION_ADJUSTED','EMBEDDED')}:
             raise ValueError("Unsupported dividend/price-basis combination")
 
     def gross_comparison(self):
+        if self.dividend_basis=='EMBEDDED':
+            raise ValueError('Provider-adjusted returns cannot be relabeled as separate net/gross cash portfolios')
         return replace(self, dividend_basis="GROSS")
 
 
@@ -45,12 +48,31 @@ def dividend_cash_per_unit(event: CashDividendEvent, policy: PortfolioPolicy, *,
     """Use reported amounts unchanged; reject adjusted or unproved execution bars."""
     if price_basis != policy.required_price_basis:
         raise ValueError("Explicit corporate actions require reviewed raw traded OHLC")
+    if policy.dividend_basis=='EMBEDDED':
+        return Decimal(0)  # The price series already contains the adjustment.
     if event.quoted_nominal_unit_try != Decimal(1):
         raise ValueError("Unsupported dividend quoted-unit basis")
     gross,net = event.gross_per_unit,event.net_per_unit
     if not gross.is_finite() or not net.is_finite() or not Decimal(0) <= net <= gross or gross <= 0:
         raise ValueError("Missing or invalid reported dividend terms")
     return net if policy.dividend_basis == "NET" else gross
+
+
+def adjusted_interval_return(start_close,end_close,*,policy,dividends=(),capital_actions=()):
+    """Provider-adjusted price change, without cash dividends or share multipliers.
+
+    This is an index-like return observation, not a simulated cash execution or
+    an independently verified NET/GROSS total-return convention.
+    """
+    if (policy.required_price_basis,policy.dividend_basis)!=('CORPORATE_ACTION_ADJUSTED','EMBEDDED'):
+        raise ValueError('An explicit embedded adjusted-price policy is required')
+    if any(not isinstance(v,Decimal) or not v.is_finite() or v<=0 for v in (start_close,end_close)):
+        raise ValueError('Positive finite Decimal adjusted closes required')
+    return dict(price_basis=policy.required_price_basis,dividend_basis='EMBEDDED',
+        provider_adjusted_return=end_close/start_close-Decimal(1),
+        separate_dividend_cash=Decimal(0),separate_share_multiplier=Decimal(1),
+        cash_events_not_added=len(tuple(dividends)),capital_events_not_applied=len(tuple(capital_actions)),
+        raw_execution_allowed=False,net_return=None,gross_return=None)
 
 
 def dividend_day_end_balances(event, *, quoted_units_before_ex, day: date, policy, price_basis):

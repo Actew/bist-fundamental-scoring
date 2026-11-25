@@ -9,13 +9,14 @@ import shutil
 import re
 
 from src.file_io import read_csv, write_csv, digest
-from src.run_settings import RunSettings, load_run_settings
+from src.run_settings import RunSettings, load_run_settings, require_snapshot_universe
+from src.company_data_rules import DEFAULT_RULES
 from src.services.portfolio_runs import PortfolioRunRequest, run as run_portfolio_analysis
 
 from src.ratios.results import RatioResult, RatioStatus
 from src.sectors import load_sector_catalog
 from src.services.calculate_raw_ratios import RawRatioBatch
-from src.services.research_scoring import DEFAULT_STRATEGY, load_research_strategy, score_research_companies
+from src.services.research_scoring import DEFAULT_STRATEGY, load_research_strategy, score_research_companies, load_momentum_inputs
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,6 +34,9 @@ def load_saved_batches(folder, *, sector_catalog=None):
     sectors=sector_catalog or load_sector_catalog()
     summary=json.loads((folder/'summary.json').read_text(encoding='utf-8'))
     manifest=json.loads((folder/'input_manifest.json').read_text(encoding='utf-8'))
+    require_snapshot_universe(summary,sectors)
+    if manifest.get('company_data_rules_sha256') is not None and manifest['company_data_rules_sha256']!=digest(DEFAULT_RULES):
+        raise ValueError('Issuer calendars or provider cash-flow rules changed since snapshot')
     if (set(summary['selection_universe'])!=set(sectors.company_codes)
         or len(summary['selection_universe'])!=len(sectors.company_codes)
         or summary.get('research_only') is not True):
@@ -108,11 +112,11 @@ def load_saved_batches(folder, *, sector_catalog=None):
     return tuple(batches)
 
 
-def score_saved_batches(batches, *, strategy_path=DEFAULT_STRATEGY, sector_catalog=None):
+def score_saved_batches(batches, *, strategy_path=DEFAULT_STRATEGY, sector_catalog=None, momentum_inputs=None):
     sectors=sector_catalog or load_sector_catalog()
     decisions,components,months=[],[],[]
     for batch in batches:
-        rows,parts=score_research_companies(batch,strategy_path=strategy_path,sector_catalog=sectors)
+        rows,parts=score_research_companies(batch,strategy_path=strategy_path,sector_catalog=sectors,momentum_inputs=momentum_inputs)
         decisions.extend(rows);components.extend(parts)
         selected=sorted((r for r in rows if r['selected']),key=lambda r:r['rank'])
         months.append(dict(as_of=batch.batch.as_of.isoformat(),eligible=sum(r['status']=='RESEARCH_ELIGIBLE' for r in rows),
@@ -140,7 +144,7 @@ def verify_baseline_parity(folder, scored):
         raise ValueError('Baseline monthly selections differ')
 
 
-def write_saved_scores(output, *, batches, scored, strategy_path, snapshot_folder):
+def write_saved_scores(output, *, batches, scored, strategy_path, snapshot_folder, momentum_inputs=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=False)
     config,weights,strategy_hash=load_research_strategy(strategy_path)
     decisions,components,months=scored
@@ -155,7 +159,20 @@ def write_saved_scores(output, *, batches, scored, strategy_path, snapshot_folde
         filters=config['filters'],minimum_coverage=config['strategy']['minimum_coverage'],
         ratio_results=sum(len(b.batch.results) for b in batches),company_decisions=len(decisions),
         selected_records=len(selected),months=months,ratio_snapshot=str(Path(snapshot_folder).resolve()),
-        ratio_recalculation=False,scoring_recalculation=True)
+        ratio_recalculation=False,scoring_recalculation=True,
+        selection_rule=json.loads((Path(snapshot_folder)/'summary.json').read_text(encoding='utf-8')).get('selection_rule','day_23'))
+    source_summary=json.loads((Path(snapshot_folder)/'summary.json').read_text(encoding='utf-8'))
+    for key in ('universe_id','selection_registry_sha256','selection_sector_history_sha256',
+                'universe_data_complete','missing_input_companies','coverage_note'):
+        if key in source_summary:summary[key]=source_summary[key]
+    if (Path(snapshot_folder)/'universe_coverage.csv').is_file():
+        shutil.copyfile(Path(snapshot_folder)/'universe_coverage.csv',output/'universe_coverage.csv')
+    if 'momentum' in config:
+        if momentum_inputs is None:raise ValueError('Missing momentum source fingerprint')
+        summary.update(momentum=config['momentum'],momentum_input_sha256=momentum_inputs.input_sha256)
+        fields=['company_code','as_of','financial_score','momentum_status','momentum_return',
+                'momentum_start','momentum_end','momentum_dividends','status','reasons','rank','selected']
+        write_csv(output/'momentum_checks.csv',[{k:r[k] for k in fields} for r in decisions],fields)
     (output/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,default=str,indent=2),encoding='utf-8')
     return summary
 
@@ -192,17 +209,38 @@ def compare_strategy_runs(args: StrategyComparisonRequest, *, portfolio_runner=r
         ROOT/'scripts/compare_strategies.py',settings.source_path,
         ROOT/'src/run_settings.py',ROOT/'src/file_io.py',ROOT/'src/market_sessions.py',ROOT/'src/services/portfolio_runs.py']
     hashes={str(p):digest(p) for p in protected}
-    batches=load_saved_batches(snapshot)
-    baseline=score_saved_batches(batches,strategy_path=settings.path('strategy'))
+    sectors=settings.sectors()
+    batches=load_saved_batches(snapshot,sector_catalog=sectors)
+    snapshot_summary=json.loads((snapshot/'summary.json').read_text(encoding='utf-8'))
+    if (sectors.universe_id!=sectors.company_registry.default_universe
+            and snapshot_summary.get('universe_data_complete') is not True):
+        raise ValueError('Selected universe has missing inputs; review universe_coverage.csv before comparison')
+    settings.require_selection_calendar(tuple(batch.batch.as_of for batch in batches),
+                                         declared_rule=snapshot_summary.get('selection_rule'))
+    baseline=score_saved_batches(batches,strategy_path=settings.path('strategy'),sector_catalog=sectors)
     verify_baseline_parity(snapshot,baseline)
+    source_months=len(batches)
+    if settings.first_selection is not None:
+        first=settings.first_selection
+        batches=tuple(b for b in batches if b.batch.as_of.date()>=first)
+        baseline=(tuple(r for r in baseline[0] if r['as_of'][:10]>=str(first)),
+                  tuple(r for r in baseline[1] if r['as_of'][:10]>=str(first)),
+                  [m for m in baseline[2] if m['as_of'][:10]>=str(first)])
+    momentum_inputs=load_momentum_inputs(dataset,settings=settings) if any('momentum' in s[0] for s in specs) else None
+    if momentum_inputs is not None:
+        hashes.update(momentum_inputs.input_sha256)
+        first_day=batches[0].batch.as_of.date()
+        history=sum(d<=first_day for d in momentum_inputs.sessions)
+        if any(history<=s[0]['momentum']['lookback_sessions'] for s in specs if 'momentum' in s[0]):
+            raise ValueError('Momentum comparison needs an explicit common evaluation start after warm-up')
     output.mkdir(parents=True,exist_ok=False)
     summaries=[];differences=[];parameters=[]
     for i,(path,spec,name) in enumerate(zip(strategies,specs,ids)):
         config,weights,strategy_hash=spec
-        scored=baseline if i==0 else score_saved_batches(batches,strategy_path=path)
+        scored=baseline if i==0 else score_saved_batches(batches,strategy_path=path,momentum_inputs=momentum_inputs,sector_catalog=sectors)
         folder=output/'strategies'/name
         scored_summary=write_saved_scores(folder/'scores',batches=batches,scored=scored,
-            strategy_path=path,snapshot_folder=snapshot)
+            strategy_path=path,snapshot_folder=snapshot,momentum_inputs=momentum_inputs)
         changed_membership=changed_order=0
         for old,new in zip(baseline[2],scored[2]):
             membership=set(old['selected'])!=set(new['selected'])
@@ -213,7 +251,7 @@ def compare_strategy_runs(args: StrategyComparisonRequest, *, portfolio_runner=r
                 ranked_order_changed=order,selected_count=len(new['selected']),eligible_count=new['eligible']))
         for key,value in weights.items():
             parameters.append(dict(strategy_id=name,section='weights',parameter=key,value=value))
-        for section in ('filters','strategy'):
+        for section in ('filters','strategy',*(['momentum'] if 'momentum' in config else [])):
             for key,value in config[section].items():
                 parameters.append(dict(strategy_id=name,section=section,parameter=key,value=value))
         for code,limits in config.get('caps',{}).items():
@@ -253,6 +291,7 @@ def compare_strategy_runs(args: StrategyComparisonRequest, *, portfolio_runner=r
     write_csv(output/'strategy_parameters.csv',parameters,[])
     complete=sum(r['status']=='COMPLETE' for r in rows)
     manifest=dict(status='COMPLETE' if complete==len(rows) else 'COMPLETE_WITH_BLOCKED_SCENARIOS',
+        selection_rule=settings.selection_rule or snapshot_summary.get('selection_rule','day_23'),
         comparison_version='1.0.0',baseline_preserved=True,baseline_parity='EXACT_NUMERIC_AND_METADATA_MATCH',
         snapshot=str(snapshot),ratio_months=len(batches),ratio_results=sum(len(b.batch.results) for b in batches),
         strategy_count=len(summaries),complete_scenarios=complete,blocked_scenarios=len(rows)-complete,
@@ -260,6 +299,9 @@ def compare_strategy_runs(args: StrategyComparisonRequest, *, portfolio_runner=r
         common_cost_settings=dict(initial_cash=args.initial_cash,commission_bps=args.commission_bps,
             slippage_bps=args.slippage_bps,lot_size=args.lot_size),
         input_sha256=hashes,strategies=[{k:v for k,v in s.items() if k!='result'} for s in summaries])
+    if settings.first_selection is not None:
+        manifest.update(first_selection=str(settings.first_selection),source_ratio_months=source_months,
+                        preserved_source_period=[str(settings.start),str(settings.end)])
     (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,default=str,indent=2),encoding='utf-8')
     lines=['# Stratejilerin net ve brüt araştırma karşılaştırması','',
         f"Aynı {manifest['ratio_results']} ham rasyo, fiyat, dönem ve maliyet varsayımları kullanıldı. Mevcut strateji korunmuştur.",

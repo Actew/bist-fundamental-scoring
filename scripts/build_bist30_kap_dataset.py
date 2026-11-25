@@ -992,6 +992,176 @@ def build_peer_dataset(argv=None):
     (PEER_ROOT/'members.json').write_text(json.dumps(members,ensure_ascii=False,indent=2),encoding='utf-8')
     print('Archived',len(records),'financial filings;',len(manifest),'statement rows',flush=True)
 
+def build_expansion_dataset(argv=None):
+    """Reuse official cached workbooks, verifying each filing's publication.
+
+    A separate archive contains only the selected universe's additional members.
+    No provider announcement date is attached to an unidentified KAP version.
+    """
+    from src.sectors import load_sector_catalog
+    from src.company_data_rules import fiscal_period
+    parser = argparse.ArgumentParser(description='Ek evren şirketlerinin resmî KAP arşivini ayrı oluştur')
+    parser.add_argument('--universe', default='bist50_2025_10_23')
+    parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--cache-dir', type=Path, default=Path('.cache/kap'))
+    parser.add_argument('--cutoff', type=date.fromisoformat, default=date(2026,10,23))
+    parser.add_argument('--offline', action='store_true', help='Yeni HTTP isteği yapma')
+    args = parser.parse_args(argv)
+    codes = tuple(sorted(set(load_sector_catalog(universe_id=args.universe).company_codes)
+                         - set(load_sector_catalog().company_codes)))
+    if not codes:
+        raise ValueError('Selected universe has no additional companies')
+    aliases = {code: (code,) for code in codes}
+    if 'KOZAA' in aliases:
+        aliases['KOZAA'] = ('KOZAA', 'TRMET')
+    output = args.output_dir.resolve(); output.mkdir(parents=True, exist_ok=True)
+    plan = dict(universe=args.universe,company_codes=codes,cutoff=str(args.cutoff),aliases=aliases)
+    plan_path = output/'collection_plan.json'
+    serialized = json.dumps(plan,ensure_ascii=False,indent=2)
+    if plan_path.exists() and json.loads(plan_path.read_text(encoding='utf-8')) != json.loads(serialized):
+        raise ValueError('Existing expansion archive belongs to another collection plan')
+    plan_path.write_text(serialized,encoding='utf-8')
+
+    class ExpansionClient(KapClient):
+        request = CarefulClient.request
+        request_json = CarefulClient.request_json
+
+        def request(self, method, url, **kwargs):
+            if args.offline:
+                raise RuntimeError('Uncached official source required in offline mode: '+url)
+            return CarefulClient.request(self,method,url,**kwargs)
+
+    client = ExpansionClient(args.cache_dir)
+    members = {}
+    for code in codes:
+        cache = args.cache_dir/'members'/f'{code}.json'
+        if cache.exists():
+            member = json.loads(cache.read_text(encoding='utf-8'))
+        else:
+            query = aliases[code][-1]
+            search_cache=args.cache_dir/'member_search'/f'{query}.json'
+            if search_cache.exists():
+                rows=json.loads(search_cache.read_text(encoding='utf-8'))
+            else:
+                rows = client.request_json('GET',f'{KAP_HOME}/api/member/filter/{query}')
+                search_cache.parent.mkdir(parents=True,exist_ok=True)
+                search_cache.write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
+            # KONTR's official search also returns HKTM ("hareket kontrol").
+            # This exact issuer ID was checked in the archived KAP search list.
+            if code=='KONTR':
+                rows=[r for r in rows if str(r.get('companyCode'))=='5206']
+            if code in {'TSKB','HALKB','VAKBN'} and len(rows)>1:
+                from src.normalization.financial_items import normalize_item_name
+                rows=[r for r in rows if 'bankasi' in normalize_item_name(r.get('title',''))]
+            if not isinstance(rows,list) or len(rows)!=1:
+                raise ValueError(f'No unique official issuer identity: {code}')
+            member = rows[0]
+            cache.parent.mkdir(parents=True,exist_ok=True)
+            cache.write_text(json.dumps(member,ensure_ascii=False,indent=2),encoding='utf-8')
+        if not all(member.get(k) for k in ('companyCode','mkkMemberOid','title')):
+            raise ValueError('Incomplete official issuer identity: '+code)
+        members[code] = member
+        print('Issuer',code,member['companyCode'],flush=True)
+    (output/'members.json').write_text(json.dumps(members,ensure_ascii=False,indent=2),encoding='utf-8')
+    oids = [m['mkkMemberOid'] for m in members.values()]
+
+    def disclosure_slice(start,end):
+        try:
+            return client.get_disclosures(oids,start,end)
+        except RuntimeError as exc:
+            if 'result cap reached' not in str(exc) or start==end:
+                raise
+            middle = start + (end-start)//2
+            return disclosure_slice(start,middle)+disclosure_slice(middle+timedelta(days=1),end)
+
+    metadata = {}
+    for start,end in quarter_slices(date(2023,1,1),args.cutoff):
+        rows = disclosure_slice(start,end)
+        for row in rows:
+            if row.get('disclosureClass')=='FR' and row.get('subject')=='Finansal Rapor':
+                rid = int(row['disclosureIndex'])
+                if rid in metadata and metadata[rid]!=row:
+                    raise ValueError('Conflicting official disclosure metadata')
+                metadata[rid] = row
+        (output/'disclosures.json').write_text(json.dumps(list(metadata.values()),ensure_ascii=False,indent=2),encoding='utf-8')
+        print('Publication metadata through',end,'financial filings',len(metadata),flush=True)
+    records=[];gaps=[];zip_evidence=[]
+    for archive in sorted((args.cache_dir/'period_zips').glob('*.zip')):
+        year_period = re.fullmatch(r'(\d{4})_([1-4])\.zip',archive.name)
+        if not year_period or not 2023<=int(year_period[1])<=args.cutoff.year:
+            continue
+        zip_evidence.append(dict(path=str(archive),sha256=sha256(archive),source_url=f'{KAP_HOME}/api/financialTable/download/{year_period[1]}/{year_period[2]}'))
+        with zipfile.ZipFile(archive) as bundle:
+            for name in bundle.namelist():
+                match = re.match(r'^(.+)_(\d+)_(\d{4})_([1-4])\.xls$',Path(name).name,re.I)
+                if not match:
+                    continue
+                company = next((c for c in codes if any(re.search(rf'(?:^|-){a}(?:$|-)',match[1],re.I) for a in aliases[c])),None)
+                if company is None:
+                    continue
+                rid,year,period = map(int,match.group(2,3,4))
+                info = metadata.get(rid)
+                stamp = parse_publish_date(info.get('publishDate')) if info else None
+                if stamp is None or stamp.date()>args.cutoff:
+                    gaps.append(dict(company_code=company,report_id=rid,financial_period=f'{year}-{PERIODS[period]}',reason='NO_KNOWN_EXACT_FILING_PUBLICATION'))
+                    continue
+                issuer_codes = set(str(info.get('stockCodes','')).replace(',',' ').split())
+                if not issuer_codes.intersection(aliases[company]) or info.get('year')!=year or info.get('period')!=period:
+                    raise ValueError('Workbook/disclosure issuer or period mismatch')
+                folder=output/'reports'/company/str(year)/PERIODS[period]/str(rid)
+                folder.mkdir(parents=True,exist_ok=True)
+                raw=folder/'report.xls';body=bundle.read(name)
+                if raw.exists() and raw.read_bytes()!=body:
+                    raise ValueError('Existing immutable KAP workbook changed')
+                if not raw.exists():raw.write_bytes(body)
+                unit,scope,consolidated=report_scope(raw)
+                if consolidated is None:
+                    raise ValueError('Unverified financial consolidation scope')
+                mapped=fiscal_period(company,year,PERIODS[period])
+                extracted=extract_statements(raw,folder)
+                # Verify the balance header against the issuer calendar before
+                # attaching dates; special fiscal periods are never restamped.
+                for table in extracted.get('balance_sheet',[]):
+                    with table.open(encoding='utf-8-sig',newline='') as stream:
+                        header=next(csv.reader(stream))
+                    current_dates=re.findall(r'(\d{2})\.(\d{2})\.(\d{4})',header[1] if len(header)>1 else '')
+                    if current_dates and date(*map(int,reversed(current_dates[0])))!=mapped.end:
+                        raise ValueError(f'Issuer calendar differs from source header: {company} {rid}')
+                records.append(dict(company=company,year=year,period=PERIODS[period],rid=rid,
+                    published=iso_istanbul(stamp),scope='consolidated' if consolidated else 'solo',
+                    end=mapped.end,unit=unit,raw=raw,extracted=extracted,correction=info.get('modifyStatus') or ''))
+    versions=defaultdict(int);manifest=[]
+    for r in sorted(records,key=lambda x:(x['company'],x['year'],x['period'],x['scope'],x['published'],x['rid'])):
+        key=r['company'],r['year'],r['period'],r['scope'];versions[key]+=1
+        for statement in STATEMENTS:
+            for table in r['extracted'].get(statement,[]) or [None]:
+                manifest.append(dict(company_code=r['company'],company_name=members[r['company']]['title'],
+                    financial_period=f"{r['year']}-{r['period']}",period_end=str(r['end']),
+                    report_publication_datetime=r['published'],statement_type=statement,consolidation_scope=r['scope'],
+                    version=versions[key],correction_status=r['correction'],kap_disclosure_index=r['rid'],
+                    source_url=f"https://www.kap.org.tr/tr/Bildirim/{r['rid']}",
+                    raw_file=r['raw'].relative_to(output).as_posix(),csv_file=table.relative_to(output).as_posix() if table else '',
+                    presentation_currency_unit=r['unit'],raw_sha256=sha256(r['raw']),
+                    download_status='downloaded' if table else 'raw_downloaded_csv_extract_missing',error=''))
+    if not manifest:
+        raise ValueError('No historically identified financial reports collected')
+    for filename,rows in [('manifest.csv',manifest),('unmatched_cached_files.csv',gaps)]:
+        with (output/filename).open('w',encoding='utf-8-sig',newline='') as stream:
+            writer=csv.DictWriter(stream,fieldnames=list(rows[0]) if rows else ['company_code','report_id','financial_period','reason'])
+            writer.writeheader();writer.writerows(rows)
+    receipt=dict(company_count=len({r['company'] for r in records}),financial_filings=len(records),
+        statement_csvs=sum(r['download_status']=='downloaded' for r in manifest),unmatched_workbooks=len(gaps),
+        cutoff=str(args.cutoff),universe=args.universe,zip_sources=zip_evidence,
+        manifest_sha256=sha256(output/'manifest.csv'),active_bist30_changed=False)
+    files={r['raw'] for r in records}
+    files.update(output/r['csv_file'] for r in manifest if r['csv_file'])
+    files.update(output/n for n in ('members.json','disclosures.json','collection_plan.json'))
+    receipt['source_file_sha256']={p.relative_to(output).as_posix():sha256(p) for p in sorted(files)}
+    (output/'collection_receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps({k:v for k,v in receipt.items() if k not in {'zip_sources','source_file_sha256'}},ensure_ascii=False),flush=True)
+    return output
+
+
 def build_universe(argv=None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -1007,7 +1177,7 @@ def build_universe(argv=None) -> None:
 def main(argv=None):
     """Select one collection task; help never starts an HTTP request."""
     tokens = list(sys.argv[1:] if argv is None else argv)
-    commands = {'universe': build_universe, 'peers': build_peer_dataset}
+    commands = {'universe': build_universe, 'peers': build_peer_dataset, 'expansion': build_expansion_dataset}
     # Retain the original command's flags and default operation.
     if not tokens or (tokens[0] not in commands and tokens[0] not in ('-h', '--help')):
         return build_universe(tokens)

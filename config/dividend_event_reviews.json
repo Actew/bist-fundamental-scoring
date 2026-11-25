@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "cash_basis_policy": "STORE_REPORTED_GROSS_AND_NET_NO_AUTOMATIC_TAX_POLICY",
   "events": [
     {
@@ -200,6 +200,31 @@
       "source_url": "https://www.kap.org.tr/tr/Bildirim/1674751",
       "source_path": "outputs/gubrf_dividend_review_20261113/notices/1674751/notice.html",
       "source_sha256": "d6d1cdd7141e18d2b6d2725fd336c9891afcbc6d67a02bd823f281c588bb066d",
+      "status": "VERIFIED_KAP_SCHEDULE",
+      "payment_evidence": "ANNOUNCED_ACCOUNT_CREDIT_DATE_NOT_BANK_CONFIRMATION"
+    },
+    {
+      "security_code": "MGROS",
+      "isin": "TREMGTI00012",
+      "ex_date": "2026-05-13",
+      "record_date": "2026-05-14",
+      "payment_date": "2026-05-15",
+      "published_at": "2026-04-13T22:27:25+03:00",
+      "gross_per_unit": "4.5566457",
+      "net_per_unit": "3.8731488",
+      "withholding_pct": "15",
+      "quoted_nominal_unit_try": "1",
+      "installment": "Peşin",
+      "share_class": "MGROS, TREMGTI00012",
+      "approval_date": "2026-04-13",
+      "is_update": "Evet",
+      "is_correction": "Hayır",
+      "company_code": "MGROS",
+      "source_id": "1592676",
+      "issuer_profile_id": "1494",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1592676",
+      "source_path": "outputs/momentum_review_20261121/notices/1592676/notice.html",
+      "source_sha256": "679d652a7e4e276354577452951d9f0b78abaa034aaa0ed70ea8f35834daeda8",
       "status": "VERIFIED_KAP_SCHEDULE",
       "payment_evidence": "ANNOUNCED_ACCOUNT_CREDIT_DATE_NOT_BANK_CONFIRMATION"
     }

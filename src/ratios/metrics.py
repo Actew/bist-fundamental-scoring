@@ -15,6 +15,8 @@ from src.providers.measurement_basis import guard_ttm_measurement_bases
 from src.ratios.results import RatioStatus
 from src.ratios.issuer_market import IssuerMarketDataPoint, issuer_valuation_profiles
 from src.sectors import SectorCatalog, load_sector_catalog
+from src.company_data_rules import fiscal_period,validate_issuer_report_period
+from src.services.point_in_time import known_reports_as_of, version_order_key
 
 
 @dataclass(frozen=True)
@@ -427,8 +429,8 @@ def _comparative_item_value(
             if item.statement_type != "balance_sheet" or item.period_start is not None or item.comparative_period_start is not None:
                 continue
         elif (item.statement_type not in {"income_statement", "cash_flow"}
-              or item.period_start != date(report.year, 1, 1)
-              or item.comparative_period_start != date(report.year - 1, 1, 1)):
+              or item.period_start != fiscal_period(report.company_ticker,report.year,report.period).start
+              or item.comparative_period_start != fiscal_period(report.company_ticker,report.year-1,report.period).start):
             continue
         return item.comparative_value * Decimal(report.unit_multiplier)
     return None
@@ -456,8 +458,7 @@ def _select_current_report(
         key=lambda report: (
             report.period_end,
             report.is_consolidated,
-            report.available_at,
-            report.version,
+            *version_order_key(report),
         ),
         default=None,
     )
@@ -475,7 +476,7 @@ def _latest_reports_by_period(
     return {
         period_end: max(
             candidates,
-            key=lambda report: (report.available_at, report.version),
+            key=version_order_key,
         )
         for period_end, candidates in grouped.items()
     }
@@ -549,6 +550,7 @@ def build_metric_snapshot(
     profile = sectors.profile_for_sector(classification.sector_group)
     input_reports = tuple(reports)
     for report in input_reports:
+        validate_issuer_report_period(report)
         if report.available_at.tzinfo is None:
             raise ValueError(
                 f"{report.source_report_id} available_at saat dilimi içermeli"
@@ -560,7 +562,7 @@ def build_metric_snapshot(
 
     eligible = tuple(
         report
-        for report in input_reports
+        for report in known_reports_as_of(input_reports, as_of)
         if report.company_ticker.strip().upper() == ticker
         and report.period_end <= as_of.date()
         and report.available_at <= as_of
@@ -728,7 +730,7 @@ def build_metric_snapshot(
                 )
                 continue
 
-            previous_fy = reports_by_period.get(date(current.year - 1, 12, 31))
+            previous_fy = reports_by_period.get(fiscal_period(current.company_ticker,current.year-1,'FY').end)
             previous_ytd = reports_by_period.get(lag_period_end)
             if metric_code == "NET_INCOME_TTM" and (
                 previous_fy is None or previous_ytd is None or _item_value(previous_ytd, item_codes) is None
@@ -901,9 +903,9 @@ def build_metric_snapshot(
                              and item.statement_type == "income_statement"), None)
             valid = (matching is not None and matching.value is not None
                      and matching.comparative_value is not None
-                     and matching.period_start == date(current.year, 1, 1)
+                     and matching.period_start == fiscal_period(current.company_ticker,current.year,current.period).start
                      and matching.period_end == current.period_end
-                     and matching.comparative_period_start == date(current.year - 1, 1, 1)
+                     and matching.comparative_period_start == fiscal_period(current.company_ticker,current.year-1,current.period).start
                      and matching.comparative_period_end == lag_period_end
                      and matching.comparative_basis == "same_filing_reported_comparative")
             for code, is_prior in ((prefix + "_YTD", False), (prefix + "_YTD_PRIOR", True)):

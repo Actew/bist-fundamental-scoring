@@ -7,6 +7,7 @@ from pathlib import Path
 
 from src.file_io import write_csv, digest
 from src.market_sessions import monthly_cutoffs
+from src.run_settings import DEFAULT_RUN_SETTINGS, load_run_settings, run_settings_from_args
 
 from src.providers.kap_capital import ISTANBUL
 from src.providers.kap_dataset import load_financial_reports
@@ -31,15 +32,20 @@ def main():
     parser.add_argument('--without-peers',action='store_true',help='Reproduce the original fixed-30-only baseline')
     parser.add_argument('--output', type=Path, help='Write a separate review run without replacing reference outputs')
     parser.add_argument('--as-of', type=date.fromisoformat, help='Run one configured monthly cutoff, YYYY-MM-DD')
+    parser.add_argument('--run-settings',type=Path,default=DEFAULT_RUN_SETTINGS)
+    parser.add_argument('--universe',help='Kayıtlı sabit evren kimliği')
     args=parser.parse_args()
     try:
-        cutoffs=monthly_cutoffs(args.as_of)
+        settings=run_settings_from_args(args)
+        cutoffs=settings.cutoffs(as_of=args.as_of)
     except ValueError as exc:
         parser.error(str(exc))
     if args.as_of is not None and args.output is None:
         parser.error('--as-of requires --output to protect full-history reference files')
-    reports = load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
-    sectors = load_sector_catalog()
+    reports = load_financial_reports(settings.path('kap_dataset'))
+    sectors = settings.sectors()
+    if sectors.universe_id!=sectors.company_registry.default_universe and (args.output is None or not args.without_peers):
+        parser.error('Yeni evren için ayrı --output ve --without-peers gerekli; emsal arşivini seçim evrenine otomatik taşımayın')
     peer_catalog, approved, peer_reports = (sectors,(),()) if args.without_peers else load_peer_data(sectors)
     peer_digest=None if args.without_peers else digest(REVIEWS)
     measurement_digest=digest(MEASUREMENT_REVIEWS)

@@ -87,7 +87,9 @@ class ResearchScoringTests(unittest.TestCase):
         current=SimpleNamespace(company_code='AEFES',snapshot_date=date(2026,9,30),available_at=None,published_at=None)
         future=SimpleNamespace(company_code='AEFES',snapshot_date=date(2026,10,31),available_at=None,published_at=None)
         later_publication=SimpleNamespace(company_code='AEFES',snapshot_date=date(2026,9,30),available_at=ASOF+timedelta(days=1),published_at=None)
-        report=SimpleNamespace(company_ticker='AEFES',period_end=date(2026,6,30),available_at=ASOF+timedelta(days=1),published_at=ASOF)
+        from src.providers.data import FinancialReportData
+        report=FinancialReportData('AEFES',2026,'H1',date(2026,6,30),1,ASOF,ASOF+timedelta(days=1),
+            True,'TRY',1,'TEST','future-fixture',None,())
         price=SimpleNamespace(company_code='AEFES',session_date=date(2026,10,24),available_at=None,published_at=None)
         selected=filter_database_ratio_inputs(DatabaseRatioInputs((report,),(future,current,later_publication),(price,)),
                                               company_codes=['AEFES'],as_of=ASOF)

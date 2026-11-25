@@ -350,3 +350,59 @@ def load_reviewed_price_bases(dataset, *, reviews_path=None, archive_root=None):
         if digest != source["source_id"] or digest != source["source_sha256"]:
             raise DataStoreValidationError("Reviewed daily source changed")
     return {source_id: "RAW_TRADED" for source_id in reviewed}
+
+
+def load_reviewed_bonus_issues(*, reviews_path, archive_root):
+    """Pure integer bonus issues only, locked to original KAP HTML and dates."""
+    from bs4 import BeautifulSoup
+    from src.providers.kap_capital import parse_capital_html, ISTANBUL
+    from src.normalization.financial_items import normalize_item_name
+    from src.normalization.numbers import parse_financial_number
+    root=Path(archive_root).resolve()
+    review=json.loads(Path(reviews_path).read_text(encoding='utf-8'))
+    result={}
+    for row in review.get('bonus_events',[]):
+        path=(root/row['source_path']).resolve()
+        if (not path.is_relative_to(root) or not row['source_url'].startswith('https://www.kap.org.tr/tr/Bildirim/')
+            or row['source_url'].rsplit('/',1)[-1]!=str(row['source_id'])):
+            raise DataStoreValidationError('Invalid bonus evidence location')
+        content=path.read_bytes()
+        if hashlib.sha256(content).hexdigest()!=row['source_sha256']:
+            raise DataStoreValidationError('Bonus source changed')
+        soup=BeautifulSoup(content,'html.parser')
+        for node in soup(['script','style']):node.decompose()
+        if not any('/ozet/'+row['issuer_profile_id']+'-' in a['href']
+                   and a.get_text(' ',strip=True)==row['company_code'] for a in soup.find_all('a',href=True)):
+            raise DataStoreValidationError('Bonus issuer mismatch')
+        text=soup.get_text(' ',strip=True)
+        match=re.search(r'Gönderim Tarihi\s+(\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}:\d{2})',text)
+        if match is None:raise DataStoreValidationError('Missing bonus publication')
+        published=datetime.strptime(match[1],'%d.%m.%Y %H:%M:%S').replace(tzinfo=ISTANBUL)
+        parsed=parse_capital_html(content)
+        prior,target=parsed['prior_capital'],parsed['target_capital']
+        if prior is None or target is None or prior<=0:
+            raise DataStoreValidationError('Missing bonus capital')
+        factor=target/prior
+        rows=[];delivery=set()
+        for tr in soup.find_all('tr'):
+            cells=[c.get_text(' ',strip=True) for c in tr.find_all(['td','th'],recursive=False)]
+            if len(cells)==2 and normalize_item_name(cells[0])=='odeme tarihi':
+                d=re.match(r'\d{2}\.\d{2}\.\d{4}',cells[1])
+                if d:delivery.add(datetime.strptime(d[0],'%d.%m.%Y').date())
+            if len(cells)==11 and row['company_code'] in cells[0] and row['isin'] in cells[0]:
+                rows.append(cells)
+        if (len(rows)!=1 or len(delivery)!=1 or parsed['rights_start_date'] is None
+            or parsed['spk_approval_date'] is None or parsed['spk_approval_date']>published.date()
+            or parsed['ambiguous_fields'] or factor<=1 or factor!=factor.to_integral_value()
+            or parse_financial_number(rows[0][3])!=(factor-1)*100
+            or rows[0][4] or rows[0][5]):
+            raise DataStoreValidationError('Not an unambiguous pure integer bonus issue')
+        ex_date=parsed['rights_start_date'];payment=next(iter(delivery))
+        if (str(ex_date)!=row['ex_date'] or str(payment)!=row['delivery_date']
+            or factor!=Decimal(row['share_multiplier']) or published.isoformat()!=row['published_at']
+            or not published.date()<ex_date<=payment):
+            raise DataStoreValidationError('Bonus terms/publication differ')
+        key=row['company_code'],ex_date
+        if key in result:raise DataStoreValidationError('Duplicate bonus review')
+        result[key]=dict(row,share_multiplier=factor,available_at=published,delivery_date=payment)
+    return result

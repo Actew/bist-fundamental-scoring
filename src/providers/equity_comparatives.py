@@ -31,7 +31,7 @@ def resolve_equity_comparative(report, *, period_end: date,
             raise ValueError('Duplicate equity review')
         row = matching[0]
         validate_note_source(report, row, archive_root=archive_root)
-        if period_end.year != report.year - 1 or (period_end.month, period_end.day) != (report.period_end.month, report.period_end.day):
+        if period_end.year != report.period_end.year - 1 or (period_end.month, period_end.day) != (report.period_end.month, report.period_end.day):
             raise ValueError('Wrong prior-year equity date')
         current = [i.value for i in report.items if i.item_code in {'EQUITY_ATTRIBUTABLE_TO_OWNERS', 'TOTAL_EQUITY'}]
         if not current or any(v != Decimal(row['current_equity']) for v in current):
@@ -68,7 +68,8 @@ def resolve_prior_fy_profit(report, *, reviews_path=DEFAULT_REVIEWS, archive_roo
     try:
         value = Decimal(row['prior_fy_profit'])
         opening = [Decimal(v) for v in row['prior_fy_opening_components']]
-        if (not value.is_finite() or row['prior_fy_profit_period_end'] != f'{report.year - 1}-12-31'
+        from src.company_data_rules import fiscal_period
+        if (not value.is_finite() or row['prior_fy_profit_period_end'] != str(fiscal_period(report.company_ticker,report.year-1,'FY').end)
                 or not opening or opening[-1] != value or any(not v.is_finite() for v in opening)
                 or sum(opening) != Decimal(row['prior_fy_opening_equity'])):
             raise ValueError('Invalid prior FY profit period/opening equity reconciliation')

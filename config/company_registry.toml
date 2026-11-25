@@ -7,6 +7,17 @@ schema_version = 1
 version = "1.0.0"
 default_universe = "bist30_2025_10_23"
 
+# ForInvest XU050 observation (2026-11-22), reversed using BIST/KAP changes.
+# Full provenance and reproducible set operations: config/universe_evidence/bist50_2025_10_23.json
+[universes.bist50_2025_10_23]
+name = "BIST 50 2025-10-23 sabit evreni"
+kind = "fixed_snapshot"
+snapshot_date = "2025-10-23"
+expected_company_count = 50
+company_codes = ["AEFES","AKBNK","ALARK","ARCLK","ASELS","ASTOR","BIMAS","BRSAN","CCOLA","CIMSA","DOAS","DOHOL","DSTKF","EKGYO","ENKAI","EREGL","FROTO","GARAN","GUBRF","HALKB","HEKTS","ISCTR","KCHOL","KONTR","KOZAA","KOZAL","KRDMD","KUYAS","MAVI","MGROS","MIATK","OYAKC","PETKM","PGSUS","SAHOL","SASA","SISE","SOKM","TAVHL","TCELL","THYAO","TKFEN","TOASO","TSKB","TTKOM","TUPRS","ULKER","VAKBN","VESTL","YKBNK"]
+source_name = "ForInvest XU050; BIST/KAP resmi degisikliklerinden tarihsel rekonstruksiyon"
+source_url = "https://www.kap.org.tr/tr/Bildirim/1489616"
+
 [universes.bist30_2025_10_23]
 name = "BIST 30 2025-10-23 sabit evreni"
 kind = "fixed_snapshot"
@@ -225,3 +236,143 @@ company_name = "YAPI VE KREDİ BANKASI A.Ş."
 status = "active"
 source_name = "KAP şirket bilgileri"
 source_url = "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/4028e4a240f2ef4c01412ae6d6630538"
+
+[[companies]]
+company_code = "ALARK"
+company_name = "ALARKO HOLDİNG A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "ARCLK"
+company_name = "ARÇELİK A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "BRSAN"
+company_name = "BORUSAN BİRLEŞİK BORU FABRİKALARI SANAYİ VE TİCARET A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "CCOLA"
+company_name = "COCA-COLA İÇECEK A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "CIMSA"
+company_name = "ÇİMSA ÇİMENTO SANAYİ VE TİCARET A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "DOAS"
+company_name = "DOĞUŞ OTOMOTİV SERVİS VE TİCARET A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "DOHOL"
+company_name = "DOĞAN ŞİRKETLER GRUBU HOLDİNG A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "HALKB"
+company_name = "TÜRKİYE HALK BANKASI A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "HEKTS"
+company_name = "HEKTAŞ TİCARET T.A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "KONTR"
+company_name = "KONTROLMATİK TEKNOLOJİ ENERJİ VE MÜHENDİSLİK A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "KOZAA"
+company_name = "KOZA ANADOLU METAL MADENCİLİK İŞLETMELERİ A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "KUYAS"
+company_name = "KUYAŞ YATIRIM A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "MAVI"
+company_name = "MAVİ GİYİM SANAYİ VE TİCARET A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "MIATK"
+company_name = "MİA TEKNOLOJİ A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "OYAKC"
+company_name = "OYAK ÇİMENTO FABRİKALARI A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "SOKM"
+company_name = "ŞOK MARKETLER TİCARET A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "TKFEN"
+company_name = "TEKFEN HOLDİNG A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "TSKB"
+company_name = "TÜRKİYE SINAİ KALKINMA BANKASI A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "VAKBN"
+company_name = "TÜRKİYE VAKIFLAR BANKASI T.A.O."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"
+
+[[companies]]
+company_code = "VESTL"
+company_name = "VESTEL ELEKTRONİK SANAYİ VE TİCARET A.Ş."
+status = "active"
+source_name = "Borsa Istanbul DataStore Eylul 2025 degerleme tablosu; kimlik kaydi"
+source_url = "https://datastore.borsaistanbul.com/"

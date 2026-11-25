@@ -4,14 +4,13 @@ from decimal import Decimal
 from pathlib import Path
 
 from src.file_io import read_csv, write_csv, digest
-from src.run_settings import DEFAULT_RUN_SETTINGS, RunSettings, load_run_settings, portfolio_settings_from_args
+from src.run_settings import DEFAULT_RUN_SETTINGS, RunSettings, load_run_settings, portfolio_settings_from_args, run_settings_from_args
 from src.services.portfolio_runs import PortfolioRunRequest, load_frozen_signals
 from src.services.portfolio_runs import run as run_portfolio_analysis
 
 
 def run(args, *, quiet=False):
-    configured=getattr(args,'run_settings',None)
-    settings=configured if isinstance(configured,RunSettings) else load_run_settings(configured or DEFAULT_RUN_SETTINGS)
+    settings=run_settings_from_args(args)
     costs=portfolio_settings_from_args(args,settings.portfolio)
     request=PortfolioRunRequest(
         dataset=getattr(args,'dataset',None) or settings.path('dataset'),
@@ -25,6 +24,7 @@ def run(args, *, quiet=False):
 def main():
     parser=argparse.ArgumentParser(description='Mevcut ilk 5 seçiminden ayrı net/brüt portföy simülasyonu')
     parser.add_argument('--run-settings',type=Path,help='Veri yolları, dönem ve varsayılan maliyetlerin TOML dosyası')
+    parser.add_argument('--universe',help='Seçim dosyasıyla aynı kayıtlı evren')
     parser.add_argument('--dataset',type=Path)
     parser.add_argument('--scores',type=Path)
     parser.add_argument('--strategy',type=Path,help='Seçim dosyasının tam strateji sürümü')

@@ -160,4 +160,33 @@ DIVIDEND_YIELD="1"
         self.assertEqual(first.item_code,'RAW_BALANCE_SHEET_abc')
 
 
+def test_monthly_input_audit_marks_inapplicable_bank_inputs_separately():
+    from src.providers.database_ratios import DatabaseRatioInputs
+    from src.services.database_ratios import summarize_monthly_metric_inputs
+    from src.sectors import load_sector_catalog
+    result=calculate_database_ratios(as_of=AS_OF,company_codes=('HALKB',),mode='historical',
+        database_inputs=DatabaseRatioInputs((),(),()),sector_catalog=load_sector_catalog(universe_id='bist50_2025_10_23'),
+        audit_company_codes=('HALKB',))
+    rows=[r for r in result.metric_inputs if r['ratio_code']=='CURRENT_RATIO']
+    assert rows and all(r['input_status']=='NOT_APPLICABLE' for r in rows)
+    summary=summarize_monthly_metric_inputs(result.metric_inputs)[0]
+    assert 'CURRENT_ASSETS' not in summary['missing_financial_inputs']
+    assert summary['calculated_ratio_count']==0
+
+
+def test_monthly_input_audit_does_not_change_ratio_results_and_uses_the_real_source_snapshot():
+    fixture=DatabaseRatioTests()
+    fixture.setUp()
+    try:
+        before=fixture.calculate(mode='research')
+        after=fixture.calculate(mode='research',audit_company_codes=('AEFES',))
+        assert after.batch.results==before.batch.results and after.context==before.context
+        row=next(r for r in after.metric_inputs if r['ratio_code']=='PRICE_TO_EARNINGS' and r['input_code']=='MARKET_CAP')
+        assert row['value']==Decimal('1000') and row['input_status']=='AVAILABLE'
+        assert row['ratio_status']=='RESEARCH_ONLY' and 'datastore_security_snapshot' in row['metric_basis']
+        assert before.metric_inputs==()
+    finally:
+        fixture.tearDown()
+
+
 if __name__=='__main__':unittest.main()

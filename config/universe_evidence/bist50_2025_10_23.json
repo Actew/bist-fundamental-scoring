@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "universe_id": "bist50_2025_10_23",
+  "snapshot_date": "2025-10-23",
+  "method": "Reverse official index changes from observed ForInvest XU050 membership; not a direct historical ForInvest response.",
+  "observed_at": "2026-11-22",
+  "current_request": {
+    "tool": "symbolSearchFlex",
+    "mode": "byIndex",
+    "index": "XU050"
+  },
+  "current_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "[\"BTCIM\",\"TCELL\",\"TTKOM\",\"PETKM\",\"SISE\",\"MGROS\",\"ENKAI\",\"YKBNK\",\"HALKB\",\"AKSEN\",\"TSKB\",\"DOAS\",\"VAKBN\",\"AKBNK\",\"BIMAS\",\"BRSAN\",\"GARAN\",\"FROTO\",\"TUPRS\",\"ECILC\",\"TOASO\",\"KRDMD\",\"ASELS\",\"CIMSA\",\"EREGL\",\"EKGYO\",\"ALARK\",\"KCHOL\",\"PGSUS\",\"ISCTR\",\"ULKER\",\"CCOLA\",\"THYAO\",\"HEKTS\",\"AEFES\",\"TAVHL\",\"SASA\",\"SAHOL\",\"GUBRF\",\"MAVI\",\"OYAKC\",\"TURSG\",\"CANTE\",\"ASTOR\",\"CVKMD\",\"CWENE\",\"ENERY\",\"GLRMK\",\"TRMET\",\"TRALT\"]"
+      }
+    ],
+    "structuredContent": [
+      "BTCIM",
+      "TCELL",
+      "TTKOM",
+      "PETKM",
+      "SISE",
+      "MGROS",
+      "ENKAI",
+      "YKBNK",
+      "HALKB",
+      "AKSEN",
+      "TSKB",
+      "DOAS",
+      "VAKBN",
+      "AKBNK",
+      "BIMAS",
+      "BRSAN",
+      "GARAN",
+      "FROTO",
+      "TUPRS",
+      "ECILC",
+      "TOASO",
+      "KRDMD",
+      "ASELS",
+      "CIMSA",
+      "EREGL",
+      "EKGYO",
+      "ALARK",
+      "KCHOL",
+      "PGSUS",
+      "ISCTR",
+      "ULKER",
+      "CCOLA",
+      "THYAO",
+      "HEKTS",
+      "AEFES",
+      "TAVHL",
+      "SASA",
+      "SAHOL",
+      "GUBRF",
+      "MAVI",
+      "OYAKC",
+      "TURSG",
+      "CANTE",
+      "ASTOR",
+      "CVKMD",
+      "CWENE",
+      "ENERY",
+      "GLRMK",
+      "TRMET",
+      "TRALT"
+    ],
+    "isError": false
+  },
+  "reverse_changes": [
+    {
+      "date": "2026-10-01",
+      "added": [
+        "CVKMD",
+        "CWENE",
+        "DOAS",
+        "ENERY",
+        "MAVI",
+        "TSKB"
+      ],
+      "removed": [
+        "DSTKF",
+        "EFOR",
+        "KTLEV",
+        "KUYAS",
+        "MIATK",
+        "PASEU"
+      ],
+      "source": "https://www.borsaistanbul.com/duyuru/15598/bist-pay-endeksleri-donemsel-degisiklikleri"
+    },
+    {
+      "date": "2026-07-01",
+      "added": [
+        "ECILC",
+        "EFOR",
+        "GLRMK",
+        "KTLEV"
+      ],
+      "removed": [
+        "ARCLK",
+        "DOAS",
+        "MAVI",
+        "TSKB"
+      ],
+      "source": "https://www.borsaistanbul.com/duyuru/15483/bist-pay-endeksleri-donemsel-degisiklikleri"
+    },
+    {
+      "date": "2026-06-18",
+      "added": [
+        "AKSEN"
+      ],
+      "removed": [
+        "KONTR"
+      ],
+      "source": "https://www.kap.org.tr/tr/Bildirim/1618229"
+    },
+    {
+      "date": "2026-04-01",
+      "added": [
+        "CANTE",
+        "TURSG"
+      ],
+      "removed": [
+        "DOHOL",
+        "SOKM"
+      ],
+      "source": "https://www.kap.org.tr/tr/Bildirim/1574461"
+    },
+    {
+      "date": "2026-01-01",
+      "added": [
+        "BTCIM",
+        "PASEU"
+      ],
+      "removed": [
+        "TKFEN",
+        "VESTL"
+      ],
+      "source": "https://www.kap.org.tr/tr/Bildirim/1528220"
+    }
+  ],
+  "identity_changes": {
+    "effective_date": "2025-11-24",
+    "mapping": {
+      "TRMET": "KOZAA",
+      "TRALT": "KOZAL"
+    },
+    "source_url": "https://www.borsaistanbul.com/files/duyuru-41008-TR.pdf"
+  },
+  "historical_company_codes": [
+    "AEFES",
+    "AKBNK",
+    "ALARK",
+    "ARCLK",
+    "ASELS",
+    "ASTOR",
+    "BIMAS",
+    "BRSAN",
+    "CCOLA",
+    "CIMSA",
+    "DOAS",
+    "DOHOL",
+    "DSTKF",
+    "EKGYO",
+    "ENKAI",
+    "EREGL",
+    "FROTO",
+    "GARAN",
+    "GUBRF",
+    "HALKB",
+    "HEKTS",
+    "ISCTR",
+    "KCHOL",
+    "KONTR",
+    "KOZAA",
+    "KOZAL",
+    "KRDMD",
+    "KUYAS",
+    "MAVI",
+    "MGROS",
+    "MIATK",
+    "OYAKC",
+    "PETKM",
+    "PGSUS",
+    "SAHOL",
+    "SASA",
+    "SISE",
+    "SOKM",
+    "TAVHL",
+    "TCELL",
+    "THYAO",
+    "TKFEN",
+    "TOASO",
+    "TSKB",
+    "TTKOM",
+    "TUPRS",
+    "ULKER",
+    "VAKBN",
+    "VESTL",
+    "YKBNK"
+  ],
+  "period_confirmation": "https://www.kap.org.tr/tr/Bildirim/1489616",
+  "independent_support": {
+    "source_path": "outputs/datastore_identity_complete_20261108/sources/9a8ef178ab465ca6f7f32a1f8bd32f146a2c9009ea3540a3523c5d94e90b1820.zip",
+    "worksheet": "oran202509.xlsx",
+    "metric": "market_cap_thousand_try",
+    "official_bist50_total": 8334660357.567425,
+    "reconstructed_member_sum": 8334660357.567424,
+    "note": "Aggregate agreement is supporting evidence, not a unique membership proof."
+  },
+  "limitations": [
+    "Historical membership is reconstructed from current membership and official change notices.",
+    "Selected companies are a fixed snapshot, not monthly changing index constituents."
+  ]
+}

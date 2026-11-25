@@ -24,6 +24,7 @@ def build_latest_report_as_of_query(
             FinancialReport.is_consolidated == is_consolidated,
             FinancialReport.period_end <= as_of.date(),
             FinancialReport.available_at <= as_of,
+            FinancialReport.published_at <= as_of,
         )
         .order_by(
             FinancialReport.period_end.desc(),
@@ -62,6 +63,7 @@ def build_preferred_report_as_of_query(
             Company.ticker == company_ticker.upper(),
             FinancialReport.period_end <= as_of.date(),
             FinancialReport.available_at <= as_of,
+            FinancialReport.published_at <= as_of,
         )
         .order_by(
             FinancialReport.period_end.desc(),
@@ -115,6 +117,7 @@ def build_universe_reports_as_of_query(
             Company.ticker.in_(normalized_tickers),
             FinancialReport.period_end <= as_of.date(),
             FinancialReport.available_at <= as_of,
+            FinancialReport.published_at <= as_of,
         )
         .subquery()
     )

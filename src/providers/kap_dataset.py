@@ -15,6 +15,7 @@ from src.normalization.financial_items import FinancialItemMapper, normalize_ite
 from src.normalization.numbers import parse_financial_number
 from src.providers.data import FinancialItemData, FinancialReportData
 from src.providers.supplemental_financials import DEFAULT_REVIEWS as DEFAULT_SUPPLEMENTAL_REVIEWS, load_supplemental_reports
+from src.company_data_rules import fiscal_period
 
 
 REQUIRED_MANIFEST_COLUMNS: tuple[str, ...] = (
@@ -294,16 +295,16 @@ def _comparison_periods(
         if len(current) != 1 or len(prior) != 1 or current[0] != record.period_end:
             return None
         # A year-end comparative is not a previous-year same-quarter balance.
-        valid_prior = {date(record.year - 1, 12, 31),
+        valid_prior = {fiscal_period(record.company_code,record.year-1,'FY').end,
                        record.period_end.replace(year=record.year - 1)}
         return (None, None, prior[0]) if prior[0] in valid_prior else None
     if len(current) != 2 or len(prior) != 2:
         return None
-    if current != [date(record.year, 1, 1), record.period_end]:
+    if current != [fiscal_period(record.company_code,record.year,record.period).start, record.period_end]:
         return None
-    if prior[0] != date(record.year - 1, 1, 1):
+    if prior[0] != fiscal_period(record.company_code,record.year-1,record.period).start:
         return None
-    if (prior[1].year, prior[1].month, prior[1].day) != (record.year - 1, record.period_end.month, record.period_end.day):
+    if prior[1] != fiscal_period(record.company_code,record.year-1,record.period).end:
         return None
     return current[0], prior[0], prior[1]
 

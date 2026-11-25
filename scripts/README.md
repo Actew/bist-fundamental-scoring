@@ -14,6 +14,42 @@ Bu komutlar `src/services/` içindeki iş akışlarını başlatır. CSV/hash ar
 `src/file_io.py`, incelenmiş takvim `src/market_sessions.py` içindedir.
 [Düzenleme ve birebir sonuç kontrolü](../docs/archive/maintenance/runtime_refactor_2026-11-12.md).
 
+ForInvest piyasa kanıtlarını ana girdileri değiştirmeden yeniden denetlemek için:
+
+```powershell
+python -m scripts.audit_market_data --run-settings config/run_settings_bist50.toml --forinvest-review outputs/forinvest_market_review_20261125 --price-archive outputs/forinvest_bist50_expansion_20261123 --financial-dataset outputs/bist50_financial_inputs_20261124/kap_dataset
+```
+
+Bu akış günlük OHLC'yi resmî arşivle, temettü taksitlerini MCP'nin aktardığı KAP
+tablolarıyla ve sermaye adaylarını KAP raporlarının gösterim hassasiyetiyle
+karşılaştırır. Kaynaklar değiştirilmez. Sermaye eşleşmesi, pay sınıfı/nominal
+birim/yürürlük ve tarihsel kapsam kanıtının yerine geçmez. Güncel sermaye geçmiş
+backtest girdisi olarak kabul edilmez; düzeltilmiş fiyatlara temettü eklenmez.
+
+Aynı arşivde yalnız KAP/ForInvest sermaye incelemesini sürdürmek için:
+
+```powershell
+python -m scripts.audit_market_data --run-settings config/run_settings_bist50.toml --forinvest-review outputs/forinvest_market_review_20261125 --capital-followup --financial-dataset outputs/bist50_financial_inputs_20261124/kap_dataset
+```
+
+Bu seçenek fiyat veya DataStore verisi okumaz. KAP kaynakları ve veri biçimindeki
+inceleme kararları tek `capital_evidence.zip` arşivindedir. Sonuçlar
+`capital_followup.csv`, açıklamalar ve kaynak özetleri `capital_followup_report.json`
+içine yazılır. Tescil ve piyasa tarihleri ayrı hesaplanır. Güncel profil geçmiş
+pay sınıfı kanıtı olarak onaylanmaz; sermaye eşleşmesi backteste otomatik aktarılmaz.
+
+`[selection] rule = "month_end"` ayın son işlem günü 23:59:59 İstanbul kesitini
+seçer. Emirler sonraki seans açılışında simüle edilir. `build_research_scores`
+ve `build_financial_scores` da `--run-settings` ile aynı takvimi kullanır.
+Tarih değiştirmek mevcut rasyo CSV'lerini yeniden etiketlemek değildir:
+`build_research_scores --input-source local --output YENI_KLASOR` yeni finansal
+kesitleri üretir; `paths.scores` bu klasörü göstermelidir. DataStore'un kaynak
+tarihleri korunur; hafta sonuna/tatile tarihli aylık değerler geriye çekilmez.
+`--input-source database` salt okunur DB girdilerini kullanır. Eski `day_23`
+profili yalnız karşılık gelen eski kesitlerle yeniden üretim içindir.
+Profilde takvim belirtilmişse portföy ve karşılaştırma komutları yanlış tarihli
+veya eksik kesitleri reddeder. Henüz tamamlanmamış aya sinyal üretilmez.
+
 Merkezi şirket sicili, veri havuzunu sabit BIST 30 yatırım evreninden ayrı
 tutar. Yeni şirket başına komut veya Python dosyası gerekmez:
 
@@ -265,3 +301,66 @@ yazar. Geçmiş raporlar `docs/archive/`, öğrenme belgeleri `docs/learning/`
 altındadır. Güncel belge başlangıcı [docs/README.md](../docs/README.md) dosyasıdır.
 
 </details>
+
+## Sabit evren seçimi
+
+Veri aktarımında `import_datastore --universe bist50_2025_10_23` ve
+`import_kap_dataset <arsiv_klasoru> --universe bist50_2025_10_23` kullanılır.
+KAP aktarımı yalnız seçilen evrenin arşivde bulunan raporlarını işler;
+eksik şirket raporları oluşturulmaz. SQL'e yazan komutları yalnız aktarım
+istendiğinde çalıştırın; skor araştırması varsayılan olarak yerel arşivleri okur.
+
+`calculate_raw_ratios`, `calculate_database_ratios`, `build_financial_scores`,
+`build_research_scores`, `run_portfolio` ve `compare_strategies` de `--universe`
+alır. Açık şirket listesi ile evren seçimi veri/rasyo komutlarında birlikte verilemez.
+Araştırma/portföy akışında `--run-settings config/run_settings_bist50.toml`
+evreni, ayrı strateji kopyasını ve çıktı yollarını birlikte seçer.
+Çalışma ayarındaki evren `--universe` ile değiştirilebilir; kaynak ve strateji
+yolları kendiliğinden değiştirilmez. Yeni evrende stratejinin emsal politikası
+`same_sector_group_selection_universe` olmalıdır. Ana BIST 30 dosyası korunmuştur.
+
+BIST 50 finansal kalite incelemesi için ayrıca `--without-peers --output <yeni_klasor>`
+gereklidir; emsal arşivleri yatırım girdilerine otomatik eklenmez.
+Eksik yeni evren verileri `universe_coverage.csv` ve skor özetinde gösterilir.
+Eksik evrenle portföy/strateji karşılaştırması ve farklı evrenin skorlarını
+yeniden kullanmak engellenir. Yeni fiyat arşivinin fiyat düzeltmesi, şirket işlemi
+ve kimlik/kod değişikliği kontrolleri ayrıca tamamlanmalıdır.
+
+ForInvest toplama arşivinin çevrimdışı incelemesi de mevcut araçtadır:
+`python -m scripts.compare_forinvest_balances collection <arsiv_klasoru> --output <yeni_klasor>`.
+`--kap-reference-root <mevcut_emsal_arsivi>` ALARK ve DOHOL'un karşılaştırılabilir
+bilanço kalemlerini mevcut KAP arşiviyle kontrol eder. Kaynak indirme veya SQL
+yazımı yapmaz. Finansal kalemler, ayrı rapor üst bilgileri, günlük OHLC, yayımlanma
+olayları, şirket/dönem kapsamı ve kaynak dosya özetleri CSV olarak çıkarılır.
+Fiyatların eksik hacmi doldurulmaz; istenen konsolide kapsam teyit edilmiş sayılmaz.
+Sayısal eşitlik, tarihsel sürümün veya fiyat düzeltmesinin onayı değildir.
+## İncelenmiş rapor sürümleri ve aylık bilinirlik
+
+`python -m scripts.compare_forinvest_balances versions --output outputs/new_version_review`
+
+Komut çevrimdışıdır; yeni çıktı klasörü gerekir. Kaynak kilitleri
+`config/financial_version_reviews.json` içindedir. Her bilanço kaleminin
+muhasebe dönemi, ölçüm tarihi, kaynak sürümü, yayımlanma ve gözlem tarihi ayrı
+tutulur. `--reviews` ile başka incelenmiş kaynak listesi, `--run-settings` ile
+başka aylık kesitler verilebilir. Tam rapor aktarımı, rasyo stratejisi değişikliği
+ve SQL yazımı yapmaz. Geçmiş sağlayıcı sürümü kanıtlanmadığında eski tarihli
+bir bildirim kaydı bugünkü tutarı geçmiş aylara kullanılabilir hâle getirmez.
+
+## Ek evren finansalları ve aylık eksik girdiler
+
+`python -m scripts.build_bist30_kap_dataset expansion --output-dir outputs/yeni_ek_kap`
+
+Sabit BIST 50 ile varsayılan BIST 30 arasındaki şirketleri seçer. Resmî KAP
+kimlik ve bildirim tarihlerini, önbellekteki resmî dönem ZIP'leriyle eşleştirir.
+`--offline` yeni HTTP isteğini engeller; arşiv tamamlandıysa tekrar toplamak
+gerekmez. Kaynak dosyaları ve çıkarılan CSV'ler içerik özetleriyle kilitlenir.
+Eski yayımlanma tarihi kimliği eşleşmeyen bir çalışma kitabına atanmaz.
+
+`python -m scripts.build_research_scores --run-settings config/run_settings_bist50.toml --audit-additional-companies --output outputs/yeni_bist50_inceleme`
+
+Ek KAP kökleri profilde `[financial_sources] kap_datasets = ["..."]` olarak
+belirtilir. Normal rasyo/seçim çıktıları yanında iki toplu denetim CSV'si oluşur:
+`monthly_metric_inputs.csv` ve `monthly_company_input_coverage.csv`. Değerin
+bulunmaması, ölçüm/kapsam kanıtının eksik olması ve sektörde uygulanmaması
+ayrılır. Bu seçenek hesap formüllerini, ağırlıkları veya filtreleri değiştirmez;
+veri tabanına yazmaz. Varsayılan profil ve normal çıktılar korunur.

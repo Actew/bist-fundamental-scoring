@@ -1,5 +1,6 @@
 """Reviewed BIST sessions, action codes and bar checks; no command dependencies."""
 from datetime import date, datetime
+from calendar import monthrange
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -59,6 +60,7 @@ def price_issues(row):
 
 
 def monthly_cutoffs(as_of=None):
+    """Historical day-23 audit cutoffs; new selection runs use selection_cutoffs."""
     cutoffs=[]
     for offset in range(13):
         year,month=divmod(2025*12+9+offset,12)
@@ -69,4 +71,31 @@ def monthly_cutoffs(as_of=None):
     if not selected:
         raise ValueError('Requested date is outside the 13 configured monthly cutoffs')
     return selected
+
+
+def selection_cutoffs(start, end, *, rule='month_end', as_of=None):
+    """End-of-day signals on reviewed month ends, never a partial month's last bar."""
+    expected_sessions(start, end)
+    if rule == 'day_23':
+        cutoffs = tuple(stamp for stamp in monthly_cutoffs() if start <= stamp.date() <= end)
+    elif rule == 'month_end':
+        cutoffs = []
+        year, month = start.year, start.month
+        while (year, month) <= (end.year, end.month):
+            first = max(date(year, month, 1), CALENDAR_START)
+            last = date(year, month, monthrange(year, month)[1])
+            if last > CALENDAR_END:
+                raise ValueError('Month end is outside the reviewed calendar interval')
+            sessions = expected_sessions(first, last)
+            if sessions and start <= sessions[-1] <= end:
+                cutoffs.append(datetime.combine(sessions[-1], datetime.max.time().replace(microsecond=0), tzinfo=ISTANBUL))
+            year, month = (year+1, 1) if month == 12 else (year, month+1)
+        cutoffs = tuple(cutoffs)
+    else:
+        raise ValueError('Unknown selection calendar rule')
+    if as_of is not None:
+        cutoffs = tuple(stamp for stamp in cutoffs if stamp.date() == as_of)
+        if not cutoffs:
+            raise ValueError('Requested date is not a configured selection cutoff')
+    return cutoffs
 

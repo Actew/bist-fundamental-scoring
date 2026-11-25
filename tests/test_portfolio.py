@@ -22,6 +22,81 @@ def signal(day=5, companies=('AAA',)):
     return SelectionSignal(datetime(2026,1,day,23,59,59,tzinfo=ISTANBUL), companies)
 
 
+def halt_fixture():
+    from src.company_data_rules import reviewed_trading_halts
+    days=tuple(date(2026,6,d) for d in (15,16,17,18,19))
+    data=[PortfolioBar(c,day,D(10),D(11),D(9),D(10),D(1000),'RAW_TRADED',c+'.E','TEST')
+          for day in days for c in ('KONTR','AAA') if not (c=='KONTR' and day.day==17)]
+    sig=lambda d,companies:SelectionSignal(datetime(2026,6,d,23,59,59,tzinfo=ISTANBUL),companies)
+    kwargs=dict(bars=data,signals=[sig(15,('KONTR',)),sig(16,('AAA',))],dividends=[],actions=[],sessions=days,
+        end_date=days[-1],policy=load_portfolio_policy(),settings=PortfolioSettings(initial_cash=D(5000)),
+        trading_halts=reviewed_trading_halts(company_codes=('KONTR',)))
+    return days,kwargs
+
+
+def test_confirmed_halt_carries_last_close_and_defers_whole_rebalance():
+    days,kwargs=halt_fixture();r=run_portfolio(**kwargs)
+    assert r.summary['status']=='COMPLETE'
+    assert not [t for t in r.trades if t['session_date']==days[2]]
+    carried=next(p for p in r.positions if p['session_date']==days[2] and p['company_code']=='KONTR')
+    assert carried['close']==10 and carried['valuation_price_date']==days[1]
+    assert carried['valuation_basis']=='LAST_VALID_CLOSE_DURING_CONFIRMED_HALT'
+    assert carried['halt_source_id']=='KAP:1617918'
+    second=r.rebalances[1]
+    assert second['selected']=='AAA' and second['actual_execution_session']==days[3]
+    assert second['halt_deferred_dates']=='2026-06-17'
+    assert any(t['side']=='SELL' and t['company_code']=='KONTR' and t['session_date']==days[3] for t in r.trades)
+
+
+def test_halt_rule_is_not_a_global_exchange_holiday():
+    days,kwargs=halt_fixture();kwargs['signals']=kwargs['signals'][:1]
+    kwargs['signals']=[replace(kwargs['signals'][0],as_of=datetime(2026,6,16,23,59,59,tzinfo=ISTANBUL),companies=('AAA',))]
+    r=run_portfolio(**kwargs)
+    assert any(t['company_code']=='AAA' and t['session_date']==days[2] for t in r.trades)
+    assert r.summary['status']=='COMPLETE'
+
+
+def test_unreviewed_gap_and_future_halt_notice_still_block():
+    days,kwargs=halt_fixture();halt=kwargs['trading_halts'][0]
+    kwargs['trading_halts']=()
+    r=run_portfolio(**kwargs)
+    assert r.summary['status']=='BLOCKED' and 'MISSING_PRICE' in r.issues[0]['issue']
+    kwargs['trading_halts']=(replace(halt,available_at=datetime(2026,6,17,18,tzinfo=ISTANBUL)),)
+    r=run_portfolio(**kwargs)
+    assert r.summary['status']=='BLOCKED' and 'HALT_NOT_KNOWN' in r.issues[0]['issue']
+
+
+def test_halt_placeholder_is_not_zero_price_or_free_shares():
+    days,kwargs=halt_fixture()
+    placeholder=PortfolioBar('KONTR',days[2],D(0),D(0),D(0),D(0),D(0),'RAW_TRADED','KONTR.E','PLACEHOLDER',suspended=True)
+    kwargs['bars'].append(placeholder)
+    r=run_portfolio(**kwargs)
+    assert r.summary['status']=='COMPLETE'
+    assert all(t['fill_price']>0 and t['session_date']!=days[2] for t in r.trades)
+    assert next(p['close'] for p in r.positions if p['company_code']=='KONTR' and p['session_date']==days[2])==10
+
+
+def test_adjusted_prices_never_enter_cash_share_execution_engine():
+    from src.services.portfolio_policy import PortfolioPolicy
+    _,kwargs=halt_fixture();kwargs['policy']=PortfolioPolicy('test','EMBEDDED','CORPORATE_ACTION_ADJUSTED')
+    with pytest.raises(ValueError,match='Adjusted series'):run_portfolio(**kwargs)
+
+
+def test_halt_conflicting_positive_quote_is_not_silently_ignored():
+    days,kwargs=halt_fixture()
+    kwargs['bars'].append(PortfolioBar('KONTR',days[2],D(10),D(11),D(9),D(10),D(1000),'RAW_TRADED','KONTR.E','CONFLICT'))
+    r=run_portfolio(**kwargs)
+    assert r.summary['status']=='BLOCKED' and 'CONFLICTS_WITH_HALT' in r.issues[0]['issue']
+
+
+def test_terminal_halt_remains_pending_without_inventing_a_future_trade():
+    days,kwargs=halt_fixture();kwargs['end_date']=days[2]
+    r=run_portfolio(**kwargs)
+    assert r.summary['status']=='COMPLETE' and r.summary['pending_signals']==1
+    assert r.rebalances[1]['status']=='DEFERRED_BEYOND_END'
+    assert not [t for t in r.trades if t['session_date']>=days[2]]
+
+
 def bars():
     return [PortfolioBar(c,day,D(10) if day<DAYS[2] or c!='AAA' else D(9),
         D(11),D(8),D(10) if day<DAYS[2] or c!='AAA' else D(9),

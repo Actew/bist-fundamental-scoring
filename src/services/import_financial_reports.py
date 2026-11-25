@@ -93,11 +93,20 @@ def import_kap_dataset(
     *,
     session_factory: sessionmaker[Session] = SessionLocal,
     sector_catalog: SectorCatalog | None = None,
+    selected_company_codes: tuple[str, ...] | None = None,
 ) -> ImportSummary:
     """KAP veri setini tek transaction içinde idempotent olarak PostgreSQL'e aktar."""
     company_rows = load_company_rows(dataset_root)
     sectors = sector_catalog or load_sector_catalog()
     reports = load_financial_reports(dataset_root)
+    if selected_company_codes is not None:
+        selected=sectors.company_registry.require_active(selected_company_codes)
+        if set(selected)-set(sectors.company_codes):
+            raise ValueError('Import selection differs from sector catalog')
+        company_rows=[r for r in company_rows if r['ticker'] in selected]
+        reports=tuple(r for r in reports if r.company_ticker in selected)
+        if not company_rows or not reports:
+            raise ValueError('No financial reports for the selected universe')
     tickers = [str(row["ticker"]) for row in company_rows]
     report_references = [(report.source_name, report.source_report_id) for report in reports]
     apply_latest_sector_classifications(company_rows, sectors)

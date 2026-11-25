@@ -1,0 +1,38 @@
+# Isolated BIST 50 research profile. Data gaps are reported, never backfilled.
+schema_version = 1
+
+[universe]
+id = "bist50_2025_10_23"
+
+[period]
+start = "2025-10-23"
+end = "2026-10-23"
+
+[selection]
+rule = "month_end"
+
+[paths]
+dataset = "outputs/datastore_identity_complete_20261108"
+scores = "outputs/bist50_research_scores_20261122"
+strategy = "config/strategy_variants/bist50_balanced_v1.toml"
+portfolio_policy = "config/portfolio_policy.toml"
+capital_timeline = "outputs/kap_capital_evidence/capital_timeline.csv"
+dividend_reviews = "config/dividend_event_reviews.json"
+price_basis_reviews = "config/price_basis_reviews.json"
+evidence_root = "."
+secondary_market_data = "outputs/market_data"
+kap_dataset = "outputs/BIST30_KAP_2025-10-23_asof_2026-10-23"
+portfolio_audit_output = "outputs/bist50_integration_review_20261122/portfolio_data_audit"
+market_audit_output = "outputs/bist50_integration_review_20261122/market_validation"
+
+[portfolio]
+initial_cash = "1000000"
+commission_bps = "0"
+slippage_bps = "0"
+lot_size = "1"
+
+[comparison]
+variants = []
+
+[financial_sources]
+kap_datasets = ["outputs/bist50_financial_inputs_20261124/kap_dataset"]

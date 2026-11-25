@@ -71,14 +71,17 @@ def main() -> None:
                         help='Additional raw class-price CSV, e.g. ISATR/ISBTR')
     parser.add_argument('--issuer-class-inputs', type=Path,
                         help='Evidence-tagged issuer class sets and capital JSON')
-    parser.add_argument('--companies', nargs='+', help='Açıkça seçilen kayıtlı şirketler; verilmezse sabit BIST 30')
+    selection=parser.add_mutually_exclusive_group()
+    selection.add_argument('--companies', nargs='+', help='Açıkça seçilen kayıtlı şirketler; verilmezse sabit BIST 30')
+    selection.add_argument('--universe',help='Kayıtlı sabit evren kimliği')
     arguments = parser.parse_args()
     if (arguments.prices is None) != (arguments.share_counts is None):
         parser.error("--prices ve --share-counts birlikte verilmelidir")
     if (arguments.additional_prices or arguments.issuer_class_inputs) and arguments.prices is None:
         parser.error('Class inputs require --prices and --share-counts')
 
-    sector_catalog = load_sector_catalog(company_codes=tuple(arguments.companies) if arguments.companies else None)
+    sector_catalog = load_sector_catalog(universe_id=arguments.universe,
+        company_codes=tuple(arguments.companies) if arguments.companies else None)
     reports = load_financial_reports(arguments.dataset_root)
     market_data_by_company = {}
     if arguments.prices is not None and arguments.share_counts is not None:

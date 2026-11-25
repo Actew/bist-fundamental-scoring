@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "review_date": "2026-11-12",
   "ohlc_basis": "RAW_TRADED",
   "scope": "Only pinned DataStore daily OHLC; previous_close is last traded close, not theoretical ex-date base. No historical-availability certification.",
@@ -56,5 +56,20 @@
     "Official2025 and2026 theoretical-price procedures section6.1 subtract gross cash from pre-event last close for theoretical price. This does not back-adjust prior traded OHLC.",
     "All31 DataStore flagged action dates retain prior traded close; seven source-reviewed dividends and BIMAS2026-05-14 bonus discontinuity corroborate unadjusted OHLC.",
     "Review made now; neither downloaded time nor this metadata establishes historical publication or complete corporate actions."
+  ],
+  "bonus_events": [
+    {
+      "company_code": "BIMAS",
+      "isin": "TREBIMM00018",
+      "ex_date": "2026-05-14",
+      "delivery_date": "2026-05-18",
+      "share_multiplier": "2",
+      "published_at": "2026-05-13T12:03:57+03:00",
+      "issuer_profile_id": "1406",
+      "source_id": "1606642",
+      "source_url": "https://www.kap.org.tr/tr/Bildirim/1606642",
+      "source_path": "outputs/momentum_review_20261121/notices/1606642/notice.html",
+      "source_sha256": "bfec0dcbd63710352fb7cc92e76db1f4d61bbea9c9bcb3739c33b9b75f5c03d0"
+    }
   ]
 }

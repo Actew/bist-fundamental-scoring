@@ -34,6 +34,27 @@ def test_default_policy_uses_reported_net_and_separate_gross_without_tax_recalcu
     assert policy.dividend_basis=='NET'  # Comparison does not mutate the primary run.
 
 
+def test_adjusted_policy_never_adds_dividend_cash_or_capital_multiplier():
+    from src.services.portfolio_policy import PortfolioPolicy,adjusted_interval_return
+    policy=PortfolioPolicy('test','EMBEDDED','CORPORATE_ACTION_ADJUSTED')
+    assert dividend_cash_per_unit(dividend(),policy,price_basis='CORPORATE_ACTION_ADJUSTED')==0
+    result=adjusted_interval_return(D(100),D(110),policy=policy,dividends=[dividend()],capital_actions=['BONUS'])
+    assert result['provider_adjusted_return']==D('0.1')
+    assert result['separate_dividend_cash']==0 and result['separate_share_multiplier']==1
+    assert result['cash_events_not_added']==result['capital_events_not_applied']==1
+    assert result['net_return'] is result['gross_return'] is None
+    assert result['raw_execution_allowed'] is False
+    with pytest.raises(ValueError):policy.gross_comparison()
+    with pytest.raises(ValueError):
+        dividend_cash_per_unit(dividend(),load_portfolio_policy(),price_basis='CORPORATE_ACTION_ADJUSTED')
+
+
+@pytest.mark.parametrize('basis',['NET','GROSS'])
+def test_adjusted_series_cannot_claim_separate_net_or_gross(basis):
+    from src.services.portfolio_policy import PortfolioPolicy
+    with pytest.raises(ValueError):PortfolioPolicy('test',basis,'CORPORATE_ACTION_ADJUSTED')
+
+
 @pytest.mark.parametrize('basis',['UNKNOWN','SPLIT_ADJUSTED','TOTAL_RETURN_ADJUSTED','UNSPECIFIED'])
 def test_unproved_or_adjusted_prices_cannot_be_combined_with_explicit_actions(basis):
     with pytest.raises(ValueError,match='raw traded'):

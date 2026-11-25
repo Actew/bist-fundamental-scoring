@@ -198,6 +198,9 @@ def test_comparison_uses_same_costs_and_actual_engine_with_isolated_outputs(tmp_
     before={str(p):digest(p) for p in folder.rglob('*') if p.is_file()}
     args=argparse.Namespace(snapshot=folder,dataset=tmp_path/'unused_dataset',output=tmp_path/'comparison',
         strategies=[path],initial_cash=D(10000),commission_bps=D(10),slippage_bps=D(5),lot_size=D(1))
+    from dataclasses import replace
+    from src.run_settings import load_run_settings
+    args.run_settings=replace(load_run_settings(),selection_rule=None)  # One legacy fixture cutoff.
     result=command.compare(args)
     assert result['baseline_parity']=='EXACT_NUMERIC_AND_METADATA_MATCH'
     assert result['complete_scenarios']==(2 if block_variant else 4)

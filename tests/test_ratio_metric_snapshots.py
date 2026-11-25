@@ -12,6 +12,73 @@ ISTANBUL = timezone(timedelta(hours=3))
 AS_OF = datetime(2026, 10, 23, 18, 10, tzinfo=ISTANBUL)
 
 
+def _mavi_report(year,period,value,available_at,*,comparative=None):
+    from src.company_data_rules import fiscal_period
+    current=fiscal_period('MAVI',year,period)
+    prior=fiscal_period('MAVI',year-1,period) if comparative is not None else None
+    report=make_report(company_code='MAVI',period=period,period_end=current.end,
+                       available_at=available_at,values={'REVENUE':value})
+    item=FinancialItemData('income_statement','REVENUE','Hasılat',Decimal(value),
+        current.start,current.end,Decimal(comparative) if comparative is not None else None,
+        prior.start if prior else None,prior.end if prior else None,
+        'same_filing_reported_comparative' if prior else '')
+    return replace(report,year=year,items=(item,))
+
+
+def test_mavi_calendar_maps_fiscal_label_without_using_calendar_quarter_ends():
+    from src.company_data_rules import fiscal_period
+    assert fiscal_period('MAVI',2025,'FY').end==date(2026,1,31)
+    assert fiscal_period('MAVI',2026,'H1').start==date(2026,2,1)
+    assert fiscal_period('MAVI',2026,'H1').end==date(2026,7,31)
+    assert fiscal_period('MAVI',2026,'Q3').end==date(2026,10,31)
+    assert fiscal_period('ASELS',2026,'H1').end==date(2026,6,30)
+
+
+def test_mavi_ttm_and_same_filing_growth_use_actual_fiscal_dates():
+    from src.sectors import load_sector_catalog
+    reports=(
+        _mavi_report(2025,'H1','400',datetime(2025,9,15,tzinfo=ISTANBUL)),
+        _mavi_report(2025,'FY','1000',datetime(2026,4,10,tzinfo=ISTANBUL)),
+        _mavi_report(2026,'H1','600',datetime(2026,9,16,tzinfo=ISTANBUL),comparative='400'))
+    s=build_metric_snapshot(reports,company_code='MAVI',as_of=AS_OF,
+        sector_catalog=load_sector_catalog(universe_id='bist50_2025_10_23'))
+    assert s.report_period_end==date(2026,7,31)
+    assert s.metrics['REVENUE_TTM'].value==1200  # 600 + Jan-2026 FY 1000 - Jul-2025 H1 400.
+    assert s.metrics['REVENUE_YTD'].value==600 and s.metrics['REVENUE_YTD_PRIOR'].value==400
+    assert s.metrics['REVENUE_YTD_PRIOR'].period_end==date(2025,7,31)
+
+
+def test_mavi_future_fiscal_period_cannot_enter_october_23_selection():
+    from src.sectors import load_sector_catalog
+    reports=(_mavi_report(2026,'H1','600',datetime(2026,9,16,tzinfo=ISTANBUL)),
+             _mavi_report(2026,'Q3','9999',datetime(2026,12,1,tzinfo=ISTANBUL)))
+    s=build_metric_snapshot(reports,company_code='MAVI',as_of=AS_OF,
+        sector_catalog=load_sector_catalog(universe_id='bist50_2025_10_23'))
+    assert s.report_period_end==date(2026,7,31)
+    assert all('9999'!=str(m.value) for m in s.metrics.values())
+
+
+def test_mavi_wrong_september_end_fails_instead_of_silently_restamping_report():
+    from src.sectors import load_sector_catalog
+    report=_mavi_report(2026,'Q3','900',datetime(2026,11,1,tzinfo=ISTANBUL))
+    report=replace(report,period_end=date(2026,9,30))
+    with __import__('pytest').raises(ValueError,match='fiscal calendar'):
+        build_metric_snapshot((report,),company_code='MAVI',as_of=AS_OF,
+            sector_catalog=load_sector_catalog(universe_id='bist50_2025_10_23'))
+
+
+def test_mavi_fy_average_balances_use_prior_actual_january_end():
+    from src.sectors import load_sector_catalog
+    old=make_report(company_code='MAVI',period='FY',period_end=date(2025,1,31),
+        available_at=datetime(2025,4,1,tzinfo=ISTANBUL),values={'TOTAL_ASSETS':1000,'EQUITY_ATTRIBUTABLE_TO_OWNERS':500,'REVENUE':800})
+    current=make_report(company_code='MAVI',period='FY',period_end=date(2026,1,31),
+        available_at=datetime(2026,4,1,tzinfo=ISTANBUL),values={'TOTAL_ASSETS':1200,'EQUITY_ATTRIBUTABLE_TO_OWNERS':600,'REVENUE':1000})
+    s=build_metric_snapshot((replace(old,year=2024),replace(current,year=2025)),company_code='MAVI',
+        as_of=AS_OF,max_report_age_days=None,sector_catalog=load_sector_catalog(universe_id='bist50_2025_10_23'))
+    assert s.metrics['AVERAGE_TOTAL_ASSETS'].value==1100
+    assert s.metrics['AVERAGE_OWNER_EQUITY'].value==550
+
+
 def make_report(
     *,
     company_code: str = "ASELS",

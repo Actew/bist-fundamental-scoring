@@ -3,15 +3,14 @@ import argparse
 from decimal import Decimal
 from pathlib import Path
 
-from src.run_settings import DEFAULT_RUN_SETTINGS, RunSettings, load_run_settings, portfolio_settings_from_args
+from src.run_settings import DEFAULT_RUN_SETTINGS, RunSettings, load_run_settings, portfolio_settings_from_args, run_settings_from_args
 from src.services.portfolio_runs import run as run_portfolio_command
 from src.services.strategy_experiments import StrategyComparisonRequest, compare_strategy_runs
 from src.services.research_report import write_combined_report
 
 
 def compare(args):
-    configured=getattr(args,'run_settings',None)
-    settings=configured if isinstance(configured,RunSettings) else load_run_settings(configured or DEFAULT_RUN_SETTINGS)
+    settings=run_settings_from_args(args)
     costs=portfolio_settings_from_args(args,settings.portfolio)
     variants=getattr(args,'strategies',None)
     request=StrategyComparisonRequest(
@@ -26,6 +25,7 @@ def compare(args):
 def main():
     parser=argparse.ArgumentParser(description='Rasyo kesiti -> skor/ilk beş -> net/brüt portföy -> birleşik çevrimdışı rapor')
     parser.add_argument('--run-settings',type=Path,help='Veri yolları, dönem ve varsayılan maliyetlerin TOML dosyası')
+    parser.add_argument('--universe',help='Kayıtlı sabit evren; kesit ve portföyde aynı seçim kullanılır')
     parser.add_argument('--snapshot',type=Path)
     parser.add_argument('--dataset',type=Path)
     parser.add_argument('--strategies',type=Path,nargs='*',help='Ayrı TOML varyantları; ana strateji daima referanstır')

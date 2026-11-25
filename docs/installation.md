@@ -37,7 +37,8 @@ kesitini kullanır; sıfırdan KAP indirme veya finansal rasyo hesaplama değild
 
 | Yerel kaynak | İçerik |
 |---|---|
-| `outputs/research_balanced_scores_20261108/` | 13 aylık ham rasyo/bağlam/kontrol CSV'leri ve ana stratejinin referans skor/seçimleri |
+| `outputs/research_month_end_scores_20261121/` | Güncel 12 ay sonu ham rasyo/bağlam/kontrol CSV'leri ve ana stratejinin referans skor/seçimleri |
+| `outputs/research_balanced_scores_20261108/` | Eski `day_23` profiliyle yeniden üretim için korunan 13 kesit; varsayılan akış kullanmaz |
 | `outputs/datastore_identity_complete_20261108/` | Veri manifesti ve günlük fiyat CSV'si |
 | `outputs/kap_capital_evidence/capital_timeline.csv` | İncelenmiş sermaye olayları |
 | `outputs/price_basis_review_20261112/` | Fiyat düzeltme türünün resmî kanıtları |
