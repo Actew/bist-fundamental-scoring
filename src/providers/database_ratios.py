@@ -58,14 +58,68 @@ def normalize_stored_items(items, mapper):
     return tuple(normalized)
 
 
+def serialize_report_metadata(report: FinancialReportData) -> dict:
+    """Preserve source revision and verification fields without changing amounts."""
+    from src.services.point_in_time import report_known_at
+    report_known_at(report)
+    if (not all(isinstance(value, str) for value in
+                (report.measurement_regime, report.value_origin, report.version_id))
+            or not isinstance(report.measurement_evidence, (tuple, list))
+            or any(not isinstance(value, str) or not value for value in report.measurement_evidence)):
+        raise ValueError('Invalid financial report metadata')
+    def stamp(value):
+        return value.isoformat() if value is not None else None
+    return dict(schema_version=1, measurement_regime=report.measurement_regime,
+        measurement_date=stamp(report.measurement_date),
+        measurement_evidence=list(report.measurement_evidence),
+        value_origin=report.value_origin, version_id=report.version_id,
+        source_filing_period_end=stamp(report.source_filing_period_end),
+        origin_published_at=stamp(report.origin_published_at), observed_at=stamp(report.observed_at),
+        historical_version_certified=report.historical_version_certified)
+
+
+def _stored_report_metadata(row) -> dict:
+    metadata = getattr(row, 'report_metadata', None)
+    if metadata == {} or metadata is None:
+        # These are the two historical sources present before metadata storage.
+        # Other providers must supply their own explicit observation and proof.
+        if row.source_name not in {'KAP', 'ISSUER_IPO_PARTIAL_BALANCE_DATE_ONLY'}:
+            raise ValueError('Missing financial report metadata; reimport the original source')
+        return {}
+    required = {'schema_version', 'measurement_regime', 'measurement_date', 'measurement_evidence',
+        'value_origin', 'version_id', 'source_filing_period_end', 'origin_published_at',
+        'observed_at', 'historical_version_certified'}
+    if (not isinstance(metadata, dict) or set(metadata) != required
+            or type(metadata['schema_version']) is not int or metadata['schema_version'] != 1
+            or type(metadata['historical_version_certified']) is not bool
+            or not isinstance(metadata['measurement_evidence'], list)
+            or any(not isinstance(value, str) or not value for value in metadata['measurement_evidence'])
+            or any(not isinstance(metadata[key], str) for key in
+                   ('measurement_regime', 'value_origin', 'version_id'))):
+        raise ValueError('Invalid stored financial report metadata')
+    result = {key: value for key, value in metadata.items() if key != 'schema_version'}
+    result['measurement_evidence'] = tuple(result['measurement_evidence'])
+    for key in ('measurement_date', 'source_filing_period_end', 'origin_published_at', 'observed_at'):
+        value = result[key]
+        if value is not None:
+            if not isinstance(value, str):
+                raise ValueError('Invalid stored financial report metadata date')
+            result[key] = (datetime.fromisoformat if key.endswith('_at') else date.fromisoformat)(value)
+    return result
+
+
 def report_from_database(row: FinancialReport, ticker: str, mapper=None) -> FinancialReportData:
-    return FinancialReportData(
+    report = FinancialReportData(
         company_ticker=ticker, year=row.year, period=row.period, period_end=row.period_end,
         version=row.version, published_at=row.published_at, available_at=row.available_at,
         is_consolidated=row.is_consolidated, currency=row.currency, unit_multiplier=row.unit_multiplier,
         source_name=row.source_name, source_report_id=row.source_report_id or "",
         source_url=row.source_url, correction_status=row.correction_status,
-        items=normalize_stored_items(row.items, mapper or FinancialItemMapper.from_csv()))
+        items=normalize_stored_items(row.items, mapper or FinancialItemMapper.from_csv()),
+        **_stored_report_metadata(row))
+    from src.services.point_in_time import report_known_at
+    report_known_at(report)
+    return report
 
 
 def load_database_ratio_inputs(session, *, company_codes, as_of: datetime,

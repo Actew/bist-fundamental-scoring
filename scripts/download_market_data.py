@@ -42,7 +42,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("outputs/market_data"),
+        default=Path("data/market_data"),
     )
     parser.add_argument(
         "--tickers",

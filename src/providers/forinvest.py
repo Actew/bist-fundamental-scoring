@@ -6,7 +6,7 @@ reference implicitly. A reviewed DTO cannot be available before observation.
 
 For an existing authenticated MCP client:
     await fetch_balance_archive(client, companies=['ASTOR', 'EKGYO'],
-                                output_path='outputs/new_balance/response.json')
+                                output_path='data/new_balance/response.json')
 The separate scripts.compare_forinvest_balances command reads that archive.
 """
 from dataclasses import dataclass
@@ -17,6 +17,7 @@ import json
 from pathlib import Path
 import re
 
+from src.file_io import data_path
 from src.normalization.financial_items import normalize_item_name
 from src.providers.data import FinancialItemData, FinancialReportData
 from src.company_data_rules import fiscal_period
@@ -177,7 +178,7 @@ class ForInvestBalanceSnapshot:
 
 def load_balance_snapshots(response_path, *, companies, term):
     """Read an archived request/response; exact period only, no latest fallback."""
-    path = Path(response_path).resolve()
+    path = data_path(response_path)
     body = path.read_bytes()
     try:
         archive = json.loads(body.decode('utf-8-sig'), parse_float=Decimal)
@@ -286,7 +287,7 @@ def read_forinvest_archive(path):
     This reads staged evidence only. Observation is not historical publication,
     requested scope is not verified scope, and a present value is not approval.
     """
-    path=Path(path).resolve();body=path.read_bytes()
+    path=data_path(path);body=path.read_bytes()
     try:
         envelope=json.loads(body.decode('utf-8-sig'),parse_float=Decimal)
         request,response=envelope['request'],envelope['response']

@@ -22,8 +22,8 @@ from scripts.build_bist30_kap_dataset import CarefulClient, PEER_ROOT, pdf_paylo
 from scripts.research import run_tool
 from src.providers.kap_capital import ISTANBUL
 
-ROOT = Path('outputs/financial_notes')
-TTM_PROGRESS = Path('outputs/ttm_source_collection')
+ROOT = Path('data/financial_notes')
+TTM_PROGRESS = Path('data/ttm_source_collection')
 PEER_ANNUAL = {'GARFA':1384762, 'LIDFA':1394194, 'AGHOL':1401791, 'ALARK':1403943,
                'DOHOL':1400523, 'KLGYO':1397833, 'OZKGY':1403913}
 
@@ -42,7 +42,7 @@ def collect_notes(argv=None):
                         help='Index only the distinct filings behind these three issuers\' missing debt inputs')
     args = parser.parse_args(argv)
     ROOT.mkdir(parents=True, exist_ok=True)
-    access_path = Path('outputs/kap_capital_scope/access_status.json')
+    access_path = Path('data/kap_capital_scope/access_status.json')
     if access_path.exists():
         previous = json.loads(access_path.read_text(encoding='utf-8'))
         if datetime.now(ISTANBUL) < datetime.fromisoformat(previous['retry_not_before']):
@@ -261,12 +261,12 @@ def collect_fx_cash_support(argv=None):
     parser.parse_args(argv)
     client=CarefulClient(Path('.cache/kap'))
     for company,rid,marker in [('THYAO','1565996','İng'),('PGSUS','1605480',' EN.')]:
-        source=Path('outputs/financial_notes')/company/rid
+        source=Path('data/financial_notes')/company/rid
         links=json.loads((source/'attachments.json').read_text(encoding='utf-8'))
         candidates={r['url']:r for r in links if marker in r['label']}
         if len(candidates)!=1:raise ValueError('Ambiguous official English counterpart')
         link=next(iter(candidates.values()))
-        folder=Path('outputs/fx_cash_support')/company/rid;folder.mkdir(parents=True,exist_ok=True)
+        folder=Path('data/fx_cash_support')/company/rid;folder.mkdir(parents=True,exist_ok=True)
         pdf=folder/'english_report.pdf'
         if not pdf.exists():
             response=client.request('GET',link['url']).content

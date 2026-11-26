@@ -12,7 +12,7 @@ OUTPUT=ROOT/'outputs/ttm_source_completion'
 
 def main():
     OUTPUT.mkdir(parents=True,exist_ok=True)
-    with (ROOT/'outputs/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig') as stream:
+    with (ROOT/'data/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig') as stream:
         required=list(csv.DictReader(stream))
     config=tomllib.loads((ROOT/'config/report_measurement_reviews.toml').read_text(encoding='utf-8'))
     approved={(r['company_code'],r['report_id'],r['scope']):r for r in config['reviews']}
@@ -21,13 +21,13 @@ def main():
     fx=json.loads(FX_REVIEWS.read_text(encoding='utf-8'))['reviews']
     fx_approved={(r['company_code'],r['report_id'],r['scope']):r for r in fx}
     reports={(r.company_ticker,r.source_report_id,'consolidated' if r.is_consolidated else 'solo'):r
-             for r in load_financial_reports(ROOT/'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')}
+             for r in load_financial_reports(ROOT/'data/BIST30_KAP_2025-10-23_asof_2026-10-23')}
     rows=[]
     for row in required:
         key=row['company_code'],row['report_id'],row['scope']
         proof=approved.get(key)
         fx_proof=fx_approved.get(key)
-        folder=ROOT/'outputs/financial_notes'/key[0]/key[1]
+        folder=ROOT/'data/financial_notes'/key[0]/key[1]
         pdf=folder/'financial_report.pdf'
         if proof:
             status='BASIS_REVIEWED'

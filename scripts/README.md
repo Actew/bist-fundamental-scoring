@@ -12,12 +12,11 @@ profil yolları proje köküne göre çözülür.
 
 Bu komutlar `src/services/` içindeki iş akışlarını başlatır. CSV/hash araçları
 `src/file_io.py`, incelenmiş takvim `src/market_sessions.py` içindedir.
-[Düzenleme ve birebir sonuç kontrolü](../docs/archive/maintenance/runtime_refactor_2026-11-12.md).
 
 ForInvest piyasa kanıtlarını ana girdileri değiştirmeden yeniden denetlemek için:
 
 ```powershell
-python -m scripts.audit_market_data --run-settings config/run_settings_bist50.toml --forinvest-review outputs/forinvest_market_review_20261125 --price-archive outputs/forinvest_bist50_expansion_20261123 --financial-dataset outputs/bist50_financial_inputs_20261124/kap_dataset
+python -m scripts.audit_market_data --run-settings config/run_settings_bist50.toml --forinvest-review data/forinvest_market_review_20261125 --price-archive data/forinvest_bist50_expansion_20261123 --financial-dataset data/bist50_financial_inputs_20261124/kap_dataset
 ```
 
 Bu akış günlük OHLC'yi resmî arşivle, temettü taksitlerini MCP'nin aktardığı KAP
@@ -29,7 +28,7 @@ backtest girdisi olarak kabul edilmez; düzeltilmiş fiyatlara temettü eklenmez
 Aynı arşivde yalnız KAP/ForInvest sermaye incelemesini sürdürmek için:
 
 ```powershell
-python -m scripts.audit_market_data --run-settings config/run_settings_bist50.toml --forinvest-review outputs/forinvest_market_review_20261125 --capital-followup --financial-dataset outputs/bist50_financial_inputs_20261124/kap_dataset
+python -m scripts.audit_market_data --run-settings config/run_settings_bist50.toml --forinvest-review data/forinvest_market_review_20261125 --capital-followup --financial-dataset data/bist50_financial_inputs_20261124/kap_dataset
 ```
 
 Bu seçenek fiyat veya DataStore verisi okumaz. KAP kaynakları ve veri biçimindeki
@@ -98,7 +97,6 @@ Varsayılan başlangıç 1.000.000 TL, 1 nominal işlem birimi lot ve sıfır
 komisyon/kaymadır. `--initial-cash`, `--commission-bps`, `--slippage-bps`,
 `--lot-size` ayarlanabilir. 1 baz puan %0,01'dir; maliyet oranları alış ve
 satışın her birine uygulanır. `net/` ve `gross/` ayrı çıktılardır.
-[Uygulama, testler ve araştırma sınırları](../docs/archive/reports/portfolio_engine_2026-11-12.md).
 
 Ayrı örnek stratejileri aynı veri, dönem ve maliyetle karşılaştırmak için:
 
@@ -112,7 +110,6 @@ strateji her zaman ayrıca referans olarak eklenir. Dosyaların farklı `id`
 değerleri olmalı. Ağırlıklar 1'e toplamlanır; 0 ağırlık puanlamayı kapatır,
 bağımsız filtreyi kapatmaz. `--commission-bps`, `--slippage-bps`,
 `--initial-cash`, `--lot-size` bütün stratejilere aynı uygulanır.
-[Kullanım ve gerçek karşılaştırma raporu](../docs/archive/reports/strategy_comparison_2026-11-12.md).
 
 Bu komut artık birleşik MVP raporunu da üretir: çıktı klasöründeki
 `report.html` dosyasını tarayıcıda açın. Strateji/ay/şirket seçimi; ilk beş,
@@ -121,7 +118,6 @@ yerdedir. Filtre seçicileri rapor görünümünü değiştirir; ağırlık/filt
 dosyasını değiştirdikten sonra yeni çıktı klasörüyle tekrar çalıştırmak gerekir.
 `report.json` tam hassasiyetli birleşik veriyi, `workflow.json` kaynak/çıktı
 özetlerini ve tamamlanma durumunu taşır. Ham rasyo kesiti yeniden hesaplanmaz.
-[Tek akışın kapsamı ve yerel arşiv gereksinimleri](../docs/archive/reports/mvp_workflow_2026-11-14.md).
 
 Ana stratejiye dokunmadan ağırlık ve filtre değişikliği denemek için ayrı
 eğitici varyant hazırdır:
@@ -134,7 +130,6 @@ Bu seçenek varsayılan varyant listesini dosyada değiştirmez; yalnız bu ça�
 ana strateji + verilen varyantı çalıştırır. Frontend'i kendin geliştirmek için
 `examples/frontend_demo.html` dosyası, üretilen `report.json` üzerinden sonuç
 tablosu ve aylık ilk beş için iki basit örnek içerir.
-[Deneme sonucu, JSON alanları ve örnek kullanımı](../docs/archive/reports/strategy_trial_2026-11-14.md).
 
 Tek bir varyantın üretilmiş seçimlerini ayrıca çalıştırırken `run_portfolio`
 için `--scores <skor_klasörü> --strategy <aynı_klasör/strategy.toml>` birlikte
@@ -163,14 +158,12 @@ piyasa dosyalarını okumaz. Emsal şirketler `coverage` çıktısında ayrı ro
 gösterilir ve yatırım evrenine eklenmez.
 
 Eski alt komutsuz çağrı ve `--output` seçeneği `coverage` çalıştırmayı sürdürür.
-`--help` hiçbir denetim başlatmaz. Eski `audit_financial_inputs.py` yönlendirme
-dosyası kullanıcı onayıyla kaldırıldı; yerine `inputs` alt komutunu kullanın.
+`--help` hiçbir denetim başlatmaz. Girdi incelemesi için `inputs` kullanılır.
 Kaynak dosyaları ve mevcut skor/portföy çıktıları değiştirilmez; denetim
 raporları seçilen çıktı klasörüne yazılır.
 
 Kapsam denetiminin katalog boyutu kontrolü, temettü getirisi dahil mevcut
-13 tanımı katalogdan okur. Eski sabit 12 kontrolü kaldırıldı; formüller ve
-strateji ağırlıkları değişmedi. Ham metrik listesi ve iki denetimin farklı
+13 tanımı katalogdan okur. Ham metrik listesi ve iki denetimin farklı
 kapsamları korunur.
 
 ## KAP toplama: üç ortak araç
@@ -198,16 +191,13 @@ python -m scripts.research.collect_financial_notes ttm --help
 python -m scripts.research.collect_kap_capital_evidence scope --help
 ```
 
-Eski `collect_peer_financials`, `collect_ttm_sources`, `collect_fx_cash_support`,
-`review_peer_sources`, `collect_capital_scope` ve `archive_capital_support`
-dosyaları kullanıcı onayıyla kaldırıldı. Yerlerine tablodaki ortak alt komutları
-kullanın. Üç ana modülün eski seçenekleri ve alt komutsuz
+Tablodaki alt komutları kullanın. Üç ana modülün eski seçenekleri ve alt komutsuz
 varsayılan işlemleri de korunur. Bu nedenle alt komutsuz çağrı bir toplama
 işlemi başlatabilir; seçenekleri görmek için açıkça `--help` kullanın.
 
 Ham belge yolları, manifest alanları, tarih/kapsam/sürüm ayrımı, mevcut
 kanıtlarla çelişki kontrolleri ve her işlemin önceki erişim/bekleme kuralları
-korunur. Bu düzenleme belgeleri kendiliğinden yeniden indirmez veya onaylamaz.
+korunur. Bir belgenin indirilmesi tek başına doğrulandığı anlamına gelmez.
 
 ## Sermaye inceleme: tek ortak araç
 
@@ -230,8 +220,7 @@ python -m scripts.research.build_capital_timeline timeline --help
 ```
 
 `--help` veri yüklemez ve çıktı yazmaz. Alt komutsuz eski çağrı `timeline`
-işlemini sürdürür. Diğer üç eski yönlendirme dosyası kullanıcı onayıyla
-kaldırıldı. Yeni kullanımlarda yukarıdaki alt komutları seçin. Kaynak yolları,
+işlemini sürdürür. Yukarıdaki alt komutları kullanın. Kaynak yolları,
 çıktı adları ve doğrulama koşulları korundu; tutar eşleşmesi tek başına pay
 adedini doğrulamaz. Eksik kapsam ve sınıf/birim onayları kapatılmaz.
 
@@ -255,9 +244,7 @@ Günlük rapor için bu araçları çalıştırmak gerekmez. Araştırma gerekti
 .\.venv\Scripts\python.exe -m scripts.research.borrowing_audits audit-all --help
 ```
 
-Bu 9 işlevin eski yönlendirme dosyaları kullanıcı onayıyla kaldırıldı.
-Eski komutlar yerine tablodaki ortak alt komutlar kullanılır. Ayrıntı ve eşleme:
-[birleştirme raporu](../docs/archive/maintenance/arac_birlestirme_2026-11-12.md).
+İşlemler tablodaki alt komutlarla çalıştırılır.
 
 - KAP kaynak toplama: yukarıdaki üç ortak araç.
 - `inspect_*`, `review_*`, `plan_*`: kaynak inceleme, planlama ve sicil üretme.
@@ -278,15 +265,11 @@ yoluna ekler; kopya çalıştırma dosyaları oluşturulmaz. Mevcut iç importla
 adları kullanmayı sürdürür. Aynı işlem içinde eski ve yeni adlardan alınan sınıf
 kimliklerini karşılaştıran yeni kod yazmayın; tek import adını tutarlı kullanın.
 
-ASTOR veya ertelenmiş sermaye araştırmaları bu düzenleme nedeniyle yeniden
-başlatılmaz. Bu araçlar kanıt geçmişini yeniden üretebilmek için korunmuştur.
+Bu araçlar kaynak incelemelerini yeniden çalıştırmak için kullanılır.
 
 
-Skor araştırmasının dört uygulaması artık tek modüldedir. Eski
-`audit_score_sensitivity`, `audit_materiality_impact` ve `compare_balance_review`
-dosyaları kullanıcı onayıyla kaldırıldı. Karşılıkları sırasıyla
-`audit`, `materiality`, `compare-balances`
-alt komutlarıdır. Parametresiz `analyze_score_sensitivity` önceki analizi
+Skor araştırmasında `audit`, `materiality` ve `compare-balances` alt komutları
+kullanılır. Parametresiz `analyze_score_sensitivity` varsayılan analizi
 çalıştırmaya devam eder. `--help` iş veya indirme başlatmaz.
 
 ```powershell
@@ -297,8 +280,8 @@ python -m scripts.research.analyze_score_sensitivity compare-balances --help
 ```
 
 Veri kapsamı aracı raporunu `--output` klasöründeki `report.md` dosyasına
-yazar. Geçmiş raporlar `docs/archive/`, öğrenme belgeleri `docs/learning/`
-altındadır. Güncel belge başlangıcı [docs/README.md](../docs/README.md) dosyasıdır.
+yazar.
+Güncel belge başlangıcı [docs/README.md](../docs/README.md) dosyasıdır.
 
 </details>
 

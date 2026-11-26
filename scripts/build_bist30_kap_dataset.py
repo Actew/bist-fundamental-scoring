@@ -864,7 +864,7 @@ file when exact HTML structure or source formatting is required.
 # Shared archive helpers and the explicitly reviewed comparison-only universe.
 PEER_TICKERS = ('GARFA', 'LIDFA', 'AGHOL', 'ALARK', 'DOHOL', 'KLGYO', 'OZKGY')
 PEER_CODES = dict(GARFA='959', LIDFA='1509', AGHOL='1131', ALARK='846', DOHOL='919', KLGYO='1541', OZKGY='1575')
-PEER_ROOT = Path('outputs/peer_financials')
+PEER_ROOT = Path('data/peer_financials')
 
 
 def retry_not_before(value: str, now: datetime) -> datetime:
@@ -902,7 +902,7 @@ class CarefulClient(KapClient):
         return member
 
     def request(self, method, url, **kwargs):
-        gate = Path('outputs/kap_capital_scope/access_status.json')
+        gate = Path('data/kap_capital_scope/access_status.json')
         if gate.exists() and datetime.now(ISTANBUL) < datetime.fromisoformat(json.loads(gate.read_text())['retry_not_before']):
             raise RuntimeError('KAP cooldown active')
         response = self.session.request(method, url, timeout=(15,90), **kwargs)
@@ -1167,7 +1167,7 @@ def build_universe(argv=None) -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("outputs") / "BIST30_KAP_2025-10-23_asof_2026-10-23",
+        default=Path("data") / "BIST30_KAP_2025-10-23_asof_2026-10-23",
     )
     parser.add_argument("--cache-dir", type=Path, default=Path(".cache") / "kap")
     parser.add_argument("--cutoff", type=date.fromisoformat, default=date(2026, 10, 23))

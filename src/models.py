@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    JSON,
     Numeric,
     SmallInteger,
     String,
@@ -246,6 +247,12 @@ class FinancialReport(Base):
         String(100),
         nullable=False,
         default="",
+    )
+    report_metadata: Mapped[dict] = mapped_column(
+        JSON,
+        nullable=False,
+        default=dict,
+        server_default="{}",
     )
     fetched_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

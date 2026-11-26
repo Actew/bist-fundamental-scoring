@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from src.market_sessions import expected_sessions, corporate_actions, CALENDAR_END
-from src.file_io import read_csv, write_csv, digest
+from src.file_io import data_path, read_csv, write_csv, digest
 from src.run_settings import RunSettings, load_run_settings, require_snapshot_universe
 from src.providers.datastore import load_reviewed_price_bases,load_reviewed_bonus_issues
 from src.providers.dividends import load_reviewed_dividends
@@ -80,7 +80,7 @@ class PortfolioRunRequest:
 
 def run(args: PortfolioRunRequest, *, quiet=False):
     settings=args.run_settings or load_run_settings()
-    dataset, scores, output = args.dataset.resolve(), args.scores.resolve(), args.output.resolve()
+    dataset, scores, output = data_path(args.dataset), args.scores.resolve(), args.output.resolve()
     if output.exists():
         raise FileExistsError('Use a new output directory; previous results are preserved')
     strategy_path=Path(getattr(args,'strategy',DEFAULT_STRATEGY)).resolve()
@@ -153,10 +153,10 @@ def run(args: PortfolioRunRequest, *, quiet=False):
                               if any(event.security_code == alias.source_code and alias.effective_on(event.ex_date)
                                      for event in dividends))
     review=json.loads(settings.path('price_basis_reviews').read_text(encoding='utf-8'))
-    evidence_paths.extend(settings.path('evidence_root')/e['source_path'] for e in review['evidence'])
-    evidence_paths.extend(settings.path('evidence_root')/e['source_path'] for e in review.get('bonus_events',[]))
+    evidence_paths.extend(data_path(e['source_path'], root=settings.path('evidence_root')) for e in review['evidence'])
+    evidence_paths.extend(data_path(e['source_path'], root=settings.path('evidence_root')) for e in review.get('bonus_events',[]))
     dividend_review=json.loads(settings.path('dividend_reviews').read_text(encoding='utf-8'))
-    evidence_paths.extend(settings.path('evidence_root')/e['source_path'] for e in dividend_review['events'])
+    evidence_paths.extend(data_path(e['source_path'], root=settings.path('evidence_root')) for e in dividend_review['events'])
     input_hashes={str(p):digest(p) for p in evidence_paths}
     if momentum_inputs is not None:
         input_hashes.update(momentum_inputs.input_sha256)

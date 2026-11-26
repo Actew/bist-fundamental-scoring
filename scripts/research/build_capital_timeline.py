@@ -30,7 +30,7 @@ from src.providers.share_counts import ShareCountRecord, load_share_counts, sele
 from src.ratios.issuer_market import build_issuer_market_data_point, load_issuer_class_inputs
 from src.sectors import load_sector_catalog
 
-SCOPE_ROOT = Path('outputs/kap_capital_scope')
+SCOPE_ROOT = Path('data/kap_capital_scope')
 SCOPE_START, SCOPE_END = '2025-10-23', '2026-10-23'
 REVIEW_COMPANIES = {'ISCTR', 'SAHOL', 'SASA', 'ULKER'}
 
@@ -43,11 +43,11 @@ def write_csv(path, rows, fieldnames=None, *, fields=None):
 def reconcile_sources(argv=None):
     parser = argparse.ArgumentParser(description='Reconcile observed source amounts without certifying unexplored intervals.')
     parser.parse_args(argv)
-    root = Path("outputs/kap_capital_evidence")
+    root = Path("data/kap_capital_evidence")
     with (root / "notice_manifest.csv").open(encoding="utf-8-sig", newline="") as file:
         notices = list(csv.DictReader(file))
-    reports = load_financial_reports("outputs/BIST30_KAP_2025-10-23_asof_2026-10-23")
-    shares = load_share_counts("outputs/market_data/share_count_history.csv")
+    reports = load_financial_reports("data/BIST30_KAP_2025-10-23_asof_2026-10-23")
+    shares = load_share_counts("data/market_data/share_count_history.csv")
     as_of = datetime(2026, 10, 23, 23, 59, 59, tzinfo=ISTANBUL)
     rows = []
     for ticker in load_sector_catalog().company_codes:
@@ -112,9 +112,9 @@ def reconcile_sources(argv=None):
 def review_discrepancies(argv=None):
     parser = argparse.ArgumentParser(description='Export capital observations and thirteen monthly reviews for the four issuers.')
     parser.parse_args(argv)
-    root = Path('outputs/kap_capital_evidence')
+    root = Path('data/kap_capital_evidence')
     observations = load_capital_observations(root, REVIEW_COMPANIES)
-    old = load_share_counts('outputs/market_data/share_count_history.csv')
+    old = load_share_counts('data/market_data/share_count_history.csv')
     fetched_at = datetime.now(ISTANBUL)
     # Separate review series: original source records are never overwritten.
     write_share_counts((o.as_unverified_share_record(fetched_at=fetched_at) for o in observations),
@@ -280,7 +280,7 @@ def audit_scope(argv=None):
     write_csv(SCOPE_ROOT / 'evidence_review.csv', records)
     write_csv(SCOPE_ROOT / 'attachment_review_queue.csv', attachments,
               fields=['company_code', 'disclosure_id', 'published_at', 'source_url', 'in_backtest_window', 'review_status'])
-    events = load_reviewed_capital_timeline('outputs/kap_capital_evidence', 'config/capital_timeline_reviews.csv')
+    events = load_reviewed_capital_timeline('data/kap_capital_evidence', 'config/capital_timeline_reviews.csv')
     reconciled = []
     # Independent later confirmations stay in this offline audit, rather than
     # leaking later registration/index dates into an earlier tradable snapshot.
@@ -333,11 +333,11 @@ def audit_scope(argv=None):
 def build_timeline(argv=None):
     parser = argparse.ArgumentParser(description='Build audited event/PIT exports without certifying missing evidence.')
     parser.parse_args(argv)
-    root = Path('outputs/kap_capital_evidence')
+    root = Path('data/kap_capital_evidence')
     events = load_reviewed_capital_timeline(root, 'config/capital_timeline_reviews.csv')
     write_csv(root / 'capital_timeline.csv', [{k: v.isoformat() if hasattr(v, 'isoformat') else v
                                               for k, v in asdict(e).items()} for e in events])
-    with Path('outputs/kap_capital_scope/candidate_manifest.csv').open(encoding='utf-8-sig', newline='') as stream:
+    with Path('data/kap_capital_scope/candidate_manifest.csv').open(encoding='utf-8-sig', newline='') as stream:
         scope = list(csv.DictReader(stream))
     coverage_counts = Counter(r['company_code'] for r in scope if r['download_status'] != 'DOWNLOADED')
     monthly = []
@@ -358,7 +358,7 @@ def build_timeline(argv=None):
                             'scope_review': 'INCOMPLETE_DOCUMENT_REVIEW',
                             'share_count_verified': False})
     write_csv(root / 'monthly_capital_timeline.csv', monthly)
-    untouched = [r for r in load_share_counts('outputs/market_data/share_count_history.csv')
+    untouched = [r for r in load_share_counts('data/market_data/share_count_history.csv')
                  if r.company_code not in {'ISCTR', 'SAHOL', 'SASA', 'ULKER'}]
     candidates = [ShareCountRecord(
         company_code=e.company_code, effective_date=e.effective_date,
@@ -398,7 +398,7 @@ def build_timeline(argv=None):
     inputs_path = root / 'isbank_class_inputs.json'
     inputs_path.write_text(json.dumps({'class_sets': [membership], 'capital_records': records}, indent=2), encoding='utf-8')
     memberships, records = load_issuer_class_inputs(inputs_path)
-    prices = load_daily_prices('outputs/market_data/daily_prices.csv') + load_daily_prices('outputs/isbank_class_prices/daily_prices.csv')
+    prices = load_daily_prices('data/market_data/daily_prices.csv') + load_daily_prices('data/isbank_class_prices/daily_prices.csv')
     valuations = []
     for cutoff in cutoffs:
         point = build_issuer_market_data_point(prices, records, memberships[0], as_of=cutoff)

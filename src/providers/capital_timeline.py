@@ -9,6 +9,7 @@ from typing import Iterable
 
 from bs4 import BeautifulSoup
 
+from src.file_io import data_path
 from src.normalization.financial_items import normalize_item_name
 from src.providers.kap_capital import ISTANBUL, parse_capital_html
 from src.providers.mkk_capital import parse_mkk_book_entry_issue
@@ -35,7 +36,7 @@ class CapitalTimelineEvent:
 
 
 def load_reviewed_capital_timeline(root: str | Path, review_path: str | Path) -> tuple[CapitalTimelineEvent, ...]:
-    root = Path(root)
+    root = data_path(root)
     with (root / 'notice_manifest.csv').open(encoding='utf-8-sig', newline='') as stream:
         notices = {(r['company_code'], r['disclosure_id']): r for r in csv.DictReader(stream)}
     scope_root = root.parent / 'kap_capital_scope'

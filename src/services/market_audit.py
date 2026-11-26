@@ -235,10 +235,10 @@ def audit_portfolio_inputs(dataset, output, *, with_database=False, run_settings
     db=dict(status='NOT_REQUESTED')
     if with_database:
         from sqlalchemy import select,text
-        from src.database import engine
+        from src.database import get_database_engine
         from src.datastore_models import DataStoreDailyPrice
         try:
-            with engine.connect() as connection:
+            with get_database_engine().connect() as connection:
                 connection.execute(text('SET TRANSACTION READ ONLY'))
                 connection.execute(text('SET LOCAL statement_timeout = 15000'))
                 stored=connection.execute(select(DataStoreDailyPrice.record_data)).scalars().all()

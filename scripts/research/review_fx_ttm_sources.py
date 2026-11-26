@@ -14,7 +14,7 @@ CURRENCIES={'ENKAI':'USD','EREGL':'USD','PGSUS':'EUR','TAVHL':'EUR','THYAO':'USD
 
 
 def document(row):
-    folder=ROOT/'outputs/financial_notes'/row['company_code']/row['report_id']
+    folder=ROOT/'data/financial_notes'/row['company_code']/row['report_id']
     proof=json.loads((folder/'evidence.json').read_text(encoding='utf-8'))
     if (proof['company_code']!=row['company_code'] or proof['report_id']!=row['report_id']
             or proof['scope']!=row['scope'] or proof['parent_url']!=row['source_url']):
@@ -30,11 +30,11 @@ def document(row):
 
 
 def main():
-    with (ROOT/'outputs/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig') as stream:
+    with (ROOT/'data/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig') as stream:
         rows=[r for r in csv.DictReader(stream) if r['company_code'] in CURRENCIES]
     material={(r['company_code'],r['period_end']):document(r) for r in rows}
     from src.providers.kap_dataset import load_financial_reports
-    reports={r.source_report_id:r for r in load_financial_reports(ROOT/'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')}
+    reports={r.source_report_id:r for r in load_financial_reports(ROOT/'data/BIST30_KAP_2025-10-23_asof_2026-10-23')}
     reviews=[];audit=[]
     for row in rows:
         own,pages=material[row['company_code'],row['period_end']]

@@ -26,7 +26,7 @@ def validate_note_source(report, row, *, archive_root=PROJECT_ROOT):
     published = datetime.fromisoformat(row['published_at'])
     if published != report.published_at or published > report.available_at:
         raise ValueError('Dipnot yayımlanma tarihi raporla eşleşmiyor')
-    folder = archive_root / 'outputs/financial_notes' / row['company_code'] / row['report_id']
+    folder = archive_root / 'data/financial_notes' / row['company_code'] / row['report_id']
     evidence = json.loads((folder / 'evidence.json').read_text(encoding='utf-8'))
     for field in ('company_code', 'report_id', 'period_end', 'scope', 'published_at', 'source_url', 'parent_sha256'):
         if evidence[field] != row[field]:

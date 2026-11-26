@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from src.file_io import data_path
 
 from openpyxl import load_workbook
 
@@ -317,7 +318,7 @@ def load_reviewed_price_bases(dataset, *, reviews_path=None, archive_root=None):
     review = json.loads(review_path.read_text(encoding="utf-8"))
     if review.get("schema_version") != 1 or review.get("ohlc_basis") != "RAW_TRADED":
         raise DataStoreValidationError("Unsupported price-basis review")
-    dataset = Path(dataset)
+    dataset = data_path(dataset)
     for filename, expected in review["dataset_sha256"].items():
         if filename not in {"manifest.json", "datastore_daily_prices.csv"}:
             raise DataStoreValidationError("Invalid reviewed dataset file")
@@ -326,7 +327,7 @@ def load_reviewed_price_bases(dataset, *, reviews_path=None, archive_root=None):
     if set(review["dataset_sha256"]) != {"manifest.json", "datastore_daily_prices.csv"}:
         raise DataStoreValidationError("Incomplete reviewed dataset identity")
     for evidence in review["evidence"]:
-        path = (root / evidence["source_path"]).resolve()
+        path = data_path(evidence["source_path"], root=root)
         if not path.is_relative_to(root):
             raise DataStoreValidationError("Evidence path escapes archive")
         if hashlib.sha256(path.read_bytes()).hexdigest() != evidence["source_sha256"]:
@@ -362,7 +363,7 @@ def load_reviewed_bonus_issues(*, reviews_path, archive_root):
     review=json.loads(Path(reviews_path).read_text(encoding='utf-8'))
     result={}
     for row in review.get('bonus_events',[]):
-        path=(root/row['source_path']).resolve()
+        path=data_path(row['source_path'], root=root)
         if (not path.is_relative_to(root) or not row['source_url'].startswith('https://www.kap.org.tr/tr/Bildirim/')
             or row['source_url'].rsplit('/',1)[-1]!=str(row['source_id'])):
             raise DataStoreValidationError('Invalid bonus evidence location')

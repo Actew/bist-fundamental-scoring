@@ -32,7 +32,7 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     sectors = load_sector_catalog()
     extended, approved, peer_reports = load_peer_data(sectors)
-    reports = load_financial_reports(ROOT/'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
+    reports = load_financial_reports(ROOT/'data/BIST30_KAP_2025-10-23_asof_2026-10-23')
     by_company = defaultdict(list)
     for report in reports+peer_reports:
         by_company[report.company_ticker].append(report)

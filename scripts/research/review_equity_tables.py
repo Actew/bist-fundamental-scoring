@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     sectors = load_sector_catalog()
     _, approved, peers = load_peer_data(sectors)
-    reports = load_financial_reports(ROOT/'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23') + peers
+    reports = load_financial_reports(ROOT/'data/BIST30_KAP_2025-10-23_asof_2026-10-23') + peers
     accepted, audit = [], []
     for report in reports:
         if (report.company_ticker not in set(sectors.company_codes)|set(approved)
@@ -24,7 +24,7 @@ def main():
                 or report.period == 'FY' or not report.is_consolidated
                 or report.available_at.date().isoformat() > '2026-10-23'):
             continue
-        folder = ROOT/'outputs/financial_notes'/report.company_ticker/report.source_report_id
+        folder = ROOT/'data/financial_notes'/report.company_ticker/report.source_report_id
         pages = folder/'pages.json'
         if not pages.exists() or not (folder/'evidence.json').exists():
             continue

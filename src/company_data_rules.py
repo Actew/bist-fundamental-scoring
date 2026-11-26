@@ -6,6 +6,7 @@ from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
+from src.file_io import data_path
 from urllib.parse import urlparse
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -100,7 +101,7 @@ def forinvest_price_policy(*,rules_path=DEFAULT_RULES,evidence_root=ROOT):
     policy=load_company_data_rules(rules_path)['price_policies']['FORINVEST_DAILY']
     root=Path(evidence_root).resolve()
     for evidence in policy['evidence']:
-        path=(root/evidence['path']).resolve()
+        path=data_path(evidence['path'], root=root)
         if not path.is_relative_to(root) or hashlib.sha256(path.read_bytes()).hexdigest()!=evidence['sha256']:
             raise ValueError('Adjusted-price policy evidence changed or escaped archive')
     return policy

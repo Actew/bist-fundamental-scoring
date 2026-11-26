@@ -9,6 +9,7 @@ import hashlib
 from pathlib import Path
 import tomllib
 
+from src.file_io import data_path
 from src.providers.data import FinancialItemData, FinancialReportData
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,7 @@ def load_supplemental_reports(base_reports, *, reviews_path=DEFAULT_REVIEWS, arc
         if not any(r.company_ticker == row['company_code'] and r.source_report_id == row['anchor_report_id']
                    for r in base_reports):
             continue
-        folder = archive_root / row['archive_folder']
+        folder = data_path(row['archive_folder'], root=archive_root)
         for source in row['sources']:
             path = folder / source['file']
             if hashlib.sha256(path.read_bytes()).hexdigest() != source['sha256']:

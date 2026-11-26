@@ -6,6 +6,7 @@ from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
+from src.file_io import data_path
 import tomllib
 import re
 import unicodedata
@@ -137,10 +138,10 @@ def resolve_measurement_basis(report, *, reviews_path=DEFAULT_REVIEWS, archive_r
                 or report.published_at > report.available_at or row['parent_url'] != report.source_url):
             raise ValueError('Measurement source identity/scope/unit/publication mismatch')
         for key, digest in [('pdf_path', 'sha256'), ('parent_path', 'parent_sha256')]:
-            path = Path(archive_root) / row[key]
+            path = data_path(row[key], root=archive_root)
             if hashlib.sha256(path.read_bytes()).hexdigest() != row[digest]:
                 raise ValueError('Measurement source file hash mismatch')
-        pages = Path(archive_root) / row['pages_path']
+        pages = data_path(row['pages_path'], root=archive_root)
         if hashlib.sha256(pages.read_bytes()).hexdigest() != row['pages_sha256']:
             raise ValueError('Measurement header extraction changed')
         page = next(p for p in json.loads(pages.read_text(encoding='utf-8')) if p['page'] == row['basis_page'])

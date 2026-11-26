@@ -23,7 +23,7 @@ class BorrowingNoteTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(dir=scratch)
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        self.folder = self.root / 'outputs/financial_notes/BIMAS/123'
+        self.folder = self.root / 'data/financial_notes/BIMAS/123'
         self.folder.mkdir(parents=True)
         pdf, parent = b'%PDF-test independent source fixture', b'<html>source fixture</html>'
         (self.folder / 'financial_report.pdf').write_bytes(pdf)

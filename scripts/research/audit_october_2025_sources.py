@@ -18,7 +18,7 @@ FOLDER=Path('outputs/october_2025_source_review')
 def main():
     sectors=load_sector_catalog()
     _,_,peers=load_peer_data(sectors)
-    reports=load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')+peers
+    reports=load_financial_reports('data/BIST30_KAP_2025-10-23_asof_2026-10-23')+peers
     indexed={(r.company_ticker,r.source_report_id,'consolidated' if r.is_consolidated else 'solo'):r for r in reports}
     with (FOLDER/'requested_sources.csv').open(encoding='utf-8-sig',newline='') as stream:
         requested=list(csv.DictReader(stream))
@@ -28,7 +28,7 @@ def main():
         report=indexed[request['company_code'],request['report_id'],request['scope']]
         if report.available_at>cutoff or report.period_end.isoformat()!=request['period_end']:
             raise ValueError('Requested historical report/date mismatch')
-        archive=Path('outputs/financial_notes')/report.company_ticker/report.source_report_id
+        archive=Path('data/financial_notes')/report.company_ticker/report.source_report_id
         complete=all((archive/name).exists() for name in ('financial_report.pdf','notice.html','pages.json','evidence.json'))
         evidence={}
         if complete:

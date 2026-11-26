@@ -54,7 +54,7 @@ def test_empty_optional_audit_output_retains_explicit_header(tmp_path):
 @pytest.mark.parametrize('task',['discrepancies','audit-scope'])
 def test_tampered_html_is_rejected_without_changing_source(task,tmp_path,monkeypatch):
     monkeypatch.chdir(tmp_path)
-    relative='outputs/kap_capital_evidence' if task=='discrepancies' else 'outputs/kap_capital_scope'
+    relative='data/kap_capital_evidence' if task=='discrepancies' else 'data/kap_capital_scope'
     root=tmp_path/relative
     source=root/'notices/ISCTR/1/notice.html'
     source.parent.mkdir(parents=True)
@@ -76,7 +76,7 @@ def test_tampered_html_is_rejected_without_changing_source(task,tmp_path,monkeyp
 
 def test_matching_capital_is_still_an_unverified_observation(tmp_path,monkeypatch):
     monkeypatch.chdir(tmp_path)
-    root=tmp_path/'outputs/kap_capital_evidence'
+    root=tmp_path/'data/kap_capital_evidence'
     notice=dict(company_code='AEFES',disclosure_id='1',download_status='DOWNLOADED',parse_status='PARSED',
                 published_at='2025-10-10T12:00:00+03:00',registration_date='2025-10-09',target_capital='100',
                 rights_start_date='2025-10-11',capital_increase_date='2025-10-09',source_url='https://kap.org.tr/1')
@@ -102,9 +102,9 @@ def test_timeline_preserves_publication_lag_and_unverified_classes(tmp_path,monk
     monkeypatch.setattr(tools,'load_reviewed_capital_timeline',lambda *_args:[event])
     monkeypatch.setattr(tools,'load_share_counts',lambda *_args:())
     monkeypatch.setattr(tools,'load_daily_prices',lambda *_args:())
-    rows(tmp_path/'outputs/kap_capital_scope/candidate_manifest.csv',
+    rows(tmp_path/'data/kap_capital_scope/candidate_manifest.csv',
          [dict(company_code='SASA',download_status='NOT_DOWNLOADED')])
-    root=tmp_path/'outputs/kap_capital_evidence'
+    root=tmp_path/'data/kap_capital_evidence'
     source=root/'notices/ISCTR/1267845/notice.html'
     source.parent.mkdir(parents=True)
     html='''<table><tr><td>Mevcut Sermaye (TL)</td><td>100</td></tr>

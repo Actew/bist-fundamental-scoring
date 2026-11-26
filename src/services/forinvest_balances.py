@@ -5,7 +5,7 @@ from html import escape
 import json
 from pathlib import Path
 
-from src.file_io import digest, read_csv, write_csv
+from src.file_io import data_path, digest, read_csv, write_csv
 from src.normalization.financial_items import FinancialItemMapper
 from src.providers.data import FinancialReportData
 from src.providers.forinvest import load_balance_snapshots
@@ -44,7 +44,7 @@ def load_reviewed_balance_versions(*, reviews_path=DEFAULT_VERSION_REVIEWS, arch
         raise ValueError('Unsupported financial version review registry')
 
     def source(name):
-        path = (root / name).resolve()
+        path = data_path(name, root=root)
         if not path.is_relative_to(root) or name not in config['source_sha256'] or digest(path) != config['source_sha256'][name]:
             raise ValueError('Financial version source hash/path mismatch')
         return path
@@ -52,7 +52,7 @@ def load_reviewed_balance_versions(*, reviews_path=DEFAULT_VERSION_REVIEWS, arch
     for name in config['source_sha256']:
         source(name)
     source(config['kap_dataset'] + '/manifest.csv')
-    originals = load_financial_reports(root / config['kap_dataset'], supplemental_reviews_path=None)
+    originals = load_financial_reports(data_path(config['kap_dataset'], root=root), supplemental_reviews_path=None)
     comparisons = read_csv(source(config['comparison_path']))
     mapper = FinancialItemMapper.from_csv()
     wanted = set(config['item_xbrl_tags'])
@@ -244,7 +244,7 @@ def review_forinvest_collection(*, collection_root, output, kap_reference_root=N
     from src.services.portfolio_policy import PortfolioPolicy,adjusted_interval_return
     from src.providers.forinvest import (read_forinvest_archive,statement_periods,
                                          daily_candles,ForInvestBalanceError)
-    root,target=Path(collection_root).resolve(),Path(output).resolve()
+    root,target=data_path(Path(collection_root)/'responses').parent,Path(output).resolve()
     if target.exists() or root==target or root.is_relative_to(target) or target.is_relative_to(root/'responses'):
         raise ValueError('Choose a new review directory outside the source files')
     plan=json.loads((root/'collection_plan.json').read_text(encoding='utf-8'))

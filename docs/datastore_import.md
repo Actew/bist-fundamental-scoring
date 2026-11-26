@@ -29,7 +29,7 @@ Excel okumak için `openpyxl` gereklidir; yeni Excel dosyası yazılmaz.
 .\.venv\Scripts\python.exe -m scripts.import_datastore `
   --valuations outputs/datastore_sample_202506/oran202506.xlsx `
   --prices "C:\Users\HALİL\Downloads\PP_GUNSONUFIYATHACIM.M.202610.csv" `
-  --output outputs/datastore_import_sample_v2
+  --output data/datastore_import_sample_v2
 ```
 
 Orijinal ZIP mevcutsa `--valuations` doğrudan ZIP yolunu kabul eder. İlk ZIP
@@ -100,7 +100,6 @@ Tüm kayıtlar `SOURCE_REPORTED`, fiyat düzeltme türü `UNKNOWN` durumundadır
 bülten tanımları ve kaynak hash'leriyle ayrı bir katmanda `RAW_TRADED` olarak
 onaylandı. Orijinal `UNKNOWN` alanı değiştirilmedi. Bu onay tarihsel yayımlanma
 saatini veya başka bir dosyayı kapsamaz.
-[Fiyat ve temettü politikası raporu](archive/reports/portfolio_price_dividend_policy_2026-11-12.md).
 `published_at` ve `available_at` bilinmiyorsa boştur; finansal rapor dönemi ve
 solo/konsolide kapsamı tahmin edilmez. Düzeltilmiş fiyat sütunu yaratılmaz.
 Bu nedenle çıktı mevcut `DailyPriceBar` dosya biçimi gibi davranmaz ve mevcut
@@ -172,15 +171,14 @@ Veritabanı testleri dahil **257 test ve 168 alt test geçti**.
 
 Sonraki masaüstü toplu aktarımında Haziran örneği kaldırıldı. Kod eşleştirmesinden
 önce kapsam 379 aylık ve 7.329 günlük kayıttı; 13 aylık dosya aralığı
-tamamlanmıştı. Ayrıntılar
-[8 Kasım toplu aktarım raporunda](archive/reports/datastore_desktop_import_2026-11-08.md).
+tamamlanmıştı.
 Yeni biçim uyarlamaları dahil 259 test ve 170 alt test geçti.
 
 KOZAL/TRALT tarihli eşleştirmesiyle güncel toplam **390 aylık ve 7.560 günlük**
 kayıttır. Her ay ve her gözlenen işlem tarihinde sabit 30 şirket de bulunur.
-265 test ve 170 alt test geçti. [Kimlik eşleştirme raporu](archive/reports/datastore_kozal_identity_2026-11-08.md).
+Kimlik ve kaynak doğrulaması aktarım sırasında ayrıca yapılır.
 
-Kimlik politikası, resmî Borsa İstanbul PDF'sinin `outputs/datastore_ticker_evidence/`
+Kimlik politikası, resmî Borsa İstanbul PDF'sinin `data/datastore_ticker_evidence/`
 altındaki kopyasını kullanıldığı anda SHA-256 ile kontrol eder. Bu arşiv Git dışında
 olduğundan yeni bilgisayarda yapılandırmadaki URL'den aynı dosya geri konmalıdır.
 Kanıt eksik veya değişmişse eşleştirme durur; başka kod için varsayım üretilmez.

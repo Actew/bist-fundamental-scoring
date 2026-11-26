@@ -9,6 +9,7 @@ import re
 
 from bs4 import BeautifulSoup
 
+from src.file_io import data_path
 from src.normalization.financial_items import normalize_item_name
 from src.normalization.numbers import parse_financial_number
 from src.providers.kap_capital import ISTANBUL
@@ -126,7 +127,7 @@ def load_reviewed_dividends(*, reviews_path=DEFAULT_REVIEWS, archive_root=ROOT, 
         key=(row['company_code'],row['ex_date'])
         if key in seen: raise ValueError('Duplicate dividend event review')
         seen.add(key)
-        path=(Path(archive_root)/row['source_path']).resolve()
+        path=data_path(row['source_path'], root=archive_root)
         if not path.is_relative_to(Path(archive_root).resolve()): raise ValueError('Source path escapes archive')
         content=path.read_bytes()
         if hashlib.sha256(content).hexdigest()!=row['source_sha256']: raise ValueError('Dividend source hash changed')

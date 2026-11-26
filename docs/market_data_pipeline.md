@@ -1,8 +1,7 @@
 # BIST Scoring Piyasa Verisi Hattı
 
-Güncel DataStore günlük fiyatları ve şirket işlemlerinin getiri hesabına
-uygunluğu için [12 Kasım portföy veri denetimini](archive/reports/portfolio_data_readiness_2026-11-12.md)
-okuyun. Aşağıdaki prototip hattının veri statüleri ayrı tutulur.
+Güncel DataStore aktarımı ve kaynak doğrulaması [aktarım rehberinde](datastore_import.md)
+anlatılır. Aşağıdaki prototip hattının veri statüleri ayrı tutulur.
 
 Sürüm: 1.0.0  
 Tarih: 30 Ekim 2026
@@ -30,7 +29,7 @@ KAP yedeği gelecekte yayımlanan raporu geçmişe taşımaz. Sermaye artırım�
 
 ## Dosyalar
 
-`outputs/market_data/` altında:
+`data/market_data/` altında:
 
 - `daily_prices.csv`: Ham ve düzeltilmiş günlük OHLCV
 - `share_count_history.csv`: Pay adedi ve sermaye kaynak geçmişi
@@ -43,18 +42,18 @@ KAP yedeği gelecekte yayımlanan raporu geçmişe taşımaz. Sermaye artırım�
 python -m scripts.download_market_data `
   --start 2024-10-01 `
   --end 2026-10-23 `
-  --kap-dataset-root outputs/BIST30_KAP_2025-10-23_asof_2026-10-23 `
-  --output outputs/market_data
+  --kap-dataset-root data/BIST30_KAP_2025-10-23_asof_2026-10-23 `
+  --output data/market_data
 ```
 
 Rasyo motoruna bağlamak için:
 
 ```powershell
 python -m scripts.calculate_raw_ratios `
-  outputs/BIST30_KAP_2025-10-23_asof_2026-10-23 `
+  data/BIST30_KAP_2025-10-23_asof_2026-10-23 `
   --as-of 2026-10-23T23:59:59+03:00 `
-  --prices outputs/market_data/daily_prices.csv `
-  --share-counts outputs/market_data/share_count_history.csv `
+  --prices data/market_data/daily_prices.csv `
+  --share-counts data/market_data/share_count_history.csv `
   --output outputs/raw_ratios.csv
 ```
 

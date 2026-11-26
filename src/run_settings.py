@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import tomllib
 
+from src.file_io import data_path
 from src.services.portfolio import PortfolioSettings
 from src.market_sessions import expected_sessions, selection_cutoffs
 
@@ -83,7 +84,7 @@ def load_run_settings(path=DEFAULT_RUN_SETTINGS, *, root=ROOT):
     def resolved(value):
         if not isinstance(value,str) or not value.strip():
             raise ValueError('Run paths must be nonempty strings')
-        return (root/Path(value)).resolve()
+        return data_path(value, root=root)
     financial_sources=data.get('financial_sources',{'kap_datasets':[]})
     if (not isinstance(financial_sources,dict) or set(financial_sources)!={'kap_datasets'}
             or not isinstance(financial_sources['kap_datasets'],list)):

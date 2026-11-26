@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from bs4 import BeautifulSoup
+from src.file_io import data_path
 from src.providers.price_index import normalized
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -91,12 +92,12 @@ def load_verified_review(report, *, reviews_path=REVIEWS, archive_root=ROOT):
                 or not doc['parent_url'].endswith('/'+doc['report_id'])):
             raise ValueError('FX policy document is from another issuer/scope or the future')
         for path,digest in [('pdf_path','sha256'),('parent_path','parent_sha256'),('pages_path','pages_sha256')]:
-            if hashlib.sha256((Path(archive_root)/doc[path]).read_bytes()).hexdigest()!=doc[digest]:
+            if hashlib.sha256(data_path(doc[path], root=archive_root).read_bytes()).hexdigest()!=doc[digest]:
                 raise ValueError('FX evidence source changed')
-        parent=BeautifulSoup((Path(archive_root)/doc['parent_path']).read_bytes(),'html.parser').get_text(' ',strip=True)
+        parent=BeautifulSoup(data_path(doc['parent_path'], root=archive_root).read_bytes(),'html.parser').get_text(' ',strip=True)
         if datetime.fromisoformat(doc['published_at']).strftime('%d.%m.%Y %H:%M:%S') not in parent:
             raise ValueError('FX policy publication not bound to official notice')
-        documents[doc['report_id']]=(doc,json.loads((Path(archive_root)/doc['pages_path']).read_text(encoding='utf-8')))
+        documents[doc['report_id']]=(doc,json.loads(data_path(doc['pages_path'], root=archive_root).read_text(encoding='utf-8')))
     if report.source_report_id not in documents:raise ValueError('Current FX document missing')
     current_doc,current_pages=documents[report.source_report_id]
     if (current_doc['parent_url']!=report.source_url or current_doc['period_end']!=row['period_end']

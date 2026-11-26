@@ -311,8 +311,8 @@ def test_inventory_uses_current_catalog_and_keeps_peers_out_of_market_inputs(tmp
     for name in ('fixture.csv','fixture.xls'):
         (dataset/name).write_text('fixture',encoding='utf-8')
     write_csv(dataset/'missing.csv',[],fields=['company_code','financial_period','reason'])
-    for name in ('outputs/market_data/daily_prices.csv',
-                 'outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv',
+    for name in ('data/market_data/daily_prices.csv',
+                 'data/kap_capital_evidence/share_count_history_reviewed_candidates.csv',
                  'config/financial_item_mappings.csv'):
         path=tmp_path/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text('fixture',encoding='utf-8')
     (tmp_path/'config/scoring_strategy.toml').write_bytes(DEFAULT_STRATEGY.read_bytes())

@@ -18,7 +18,7 @@ BALANCE_OUTPUT = ROOT / 'outputs/balance_source_recovery_2026-11-05'
 def load_context():
     sectors = load_sector_catalog()
     extended, approved, peers = load_peer_data(sectors)
-    records = load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23') + peers
+    records = load_financial_reports('data/BIST30_KAP_2025-10-23_asof_2026-10-23') + peers
     return (sectors, extended, approved, records)
 
 def plan_ttm():
@@ -60,7 +60,7 @@ def plan_ttm():
                 needed[key] = report
                 usage[key].add(cut.date().isoformat())
     rows = [dict(company_code=r.company_ticker, report_id=r.source_report_id, scope='consolidated' if r.is_consolidated else 'solo', period_end=r.period_end, published_at=r.published_at.isoformat(), currency=r.currency, unit_multiplier=r.unit_multiplier, source_url=r.source_url, affected_cut_count=len(usage[key])) for key, r in needed.items()]
-    folder = Path('outputs/ttm_source_collection')
+    folder = Path('data/ttm_source_collection')
     folder.mkdir(parents=True, exist_ok=True)
     write_csv(folder / 'required_sources.csv', rows, list(rows[0]))
     print('Required report/scope sources:', len(rows))
@@ -86,7 +86,7 @@ def plan_balances():
             for report in sources:
                 key = (company, report.source_report_id, report.is_consolidated)
                 if key not in needed:
-                    folder = ROOT / 'outputs/financial_notes' / company / report.source_report_id
+                    folder = ROOT / 'data/financial_notes' / company / report.source_report_id
                     archived = all(((folder / f).exists() for f in ('financial_report.pdf', 'notice.html', 'pages.json', 'evidence.json')))
                     basis = balance_basis(report)
                     needed[key] = dict(company_code=company, report_id=report.source_report_id, period_end=report.period_end.isoformat(), scope='consolidated' if report.is_consolidated else 'solo', currency=report.currency, published_at=report.published_at.isoformat(), source_url=report.source_url, source_name=report.source_name, affected_cut_count=0, archived=archived, regime=basis.regime, status='VERIFIED' if basis.regime in {'nominal', 'restated'} else 'OPEN', held_astor=company == 'ASTOR', reason=basis.error)
@@ -114,7 +114,7 @@ def plan_october():
         lag = _latest_reports_by_period(eligible, is_consolidated=current.is_consolidated).get(current.period_end.replace(year=current.year - 1))
         if lag is None or company == 'ASTOR' or lag.source_name != 'KAP':
             continue
-        archive = Path('outputs/financial_notes') / company / lag.source_report_id
+        archive = Path('data/financial_notes') / company / lag.source_report_id
         if all(((archive / name).exists() for name in ('financial_report.pdf', 'pages.json', 'notice.html', 'evidence.json'))):
             continue
         needed.append(dict(company_code=company, report_id=lag.source_report_id, period_end=lag.period_end.isoformat(), scope='consolidated' if lag.is_consolidated else 'solo', currency=lag.currency, published_at=lag.published_at.isoformat(), source_url=lag.source_url, affected_cut_count=1))

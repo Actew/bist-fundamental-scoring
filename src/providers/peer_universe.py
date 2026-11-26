@@ -8,15 +8,17 @@ from pathlib import Path
 import tomllib
 from types import MappingProxyType
 
+from src.file_io import data_path
 from src.providers.kap_dataset import load_financial_reports
 from src.sectors.catalog import CompanySectorRecord
 
 ROOT = Path(__file__).resolve().parents[2]
 REVIEWS = ROOT/'config/peer_company_reviews.toml'
-DATASET = ROOT/'outputs/peer_financials'
+DATASET = ROOT/'data/peer_financials'
 
 
 def load_peer_data(base_catalog, *, reviews_path=REVIEWS, dataset=DATASET):
+    dataset=data_path(dataset)
     config=tomllib.loads(Path(reviews_path).read_text(encoding='utf-8'))
     if config.get('schema_version')!=1:raise ValueError('Unsupported peer schema')
     for file,field in [('manifest.csv','manifest_sha256'),('disclosures.json','disclosures_sha256')]:

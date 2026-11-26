@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
+from src.file_io import data_path
 from src.providers.datastore import DataStoreValidationError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -85,7 +86,7 @@ def load_datastore_ticker_history(path: str | Path = DEFAULT_TICKER_HISTORY,
                 source_code=value["source_code"], company_code=value["company_code"],
                 valid_from=value["valid_from"], valid_to=value.get("valid_to"),
                 announcement_date=value["announcement_date"], source_url=value["source_url"],
-                evidence_path=evidence_path if evidence_path.is_absolute() else Path(archive_root) / evidence_path,
+                evidence_path=data_path(evidence_path, root=archive_root),
                 evidence_sha256=value["evidence_sha256"], confirmation_url=value["confirmation_url"],
                 confirmation_published_at=confirmed)
             valid = (

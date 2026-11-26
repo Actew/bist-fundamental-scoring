@@ -77,7 +77,7 @@ currency = "TRY"
 unit_multiplier = 1000
 published_date = "2025-01-22"
 publication_precision = "date"
-archive_folder = "outputs/financial_notes/BIMAS/123"
+archive_folder = "data/financial_notes/BIMAS/123"
 source_url = "https://example.invalid/issuer.pdf"
 sources = [{file="financial_report.pdf", sha256="''' + digest + '''"}]
 items = [{code="TOTAL_ASSETS", name="assets", value="100"}]

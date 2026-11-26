@@ -1,6 +1,9 @@
 # Sermaye zaman çizelgesi ve ISCTR çok sınıflı değerleme
 
-**Güncelleme — 2 Kasım 2026:** Aşağıdaki 31 Ekim incelemesindeki 172 eksik belgenin 100'ü indirildi. [Yeni rapor](archive/reports/kap_capital_progress_2026-11-02.md), 191/263 kapsamı ve MKK kaynaklarıyla düzeltilen sermaye zamanlarını açıklar. Mayıs/Haziran kayıtları artık 12 Mayıs/9 Haziran kaydi ihraç tarihleriyle ve o gün yayımlanan MKK kaynaklarıyla yüklenir; eski şirket tamamlama tarihleri yalnızca ayrı karşılaştırma kanıtlarıdır. Bu dosyanın aşağıdaki sonuçları önceki çalışma anını belgeler.
+Mayıs/Haziran kayıtları 12 Mayıs/9 Haziran kaydi ihraç tarihleriyle ve o gün
+yayımlanan MKK kaynaklarıyla yüklenir. Şirketin tamamlama açıklaması ile
+piyasada yürürlüğe girme tarihi ayrı tutulur. Aşağıdaki kapsam sayıları
+eski incelemeye aittir; güncel kapsam kaynak sicilinden kontrol edilmelidir.
 
 31 Ekim 2026. Katalog sürümü 1.2.0. Backtest kapsamı 23 Ekim 2025–23 Ekim 2026.
 
@@ -17,13 +20,13 @@ Motor ve veri çıktıları oluşturuldu; bütün tarihsel kanıtların doğrula
 | 2025 | 602 |
 | 1 Ocak–23 Ekim 2026 | 571 |
 
-Ham yanıtlar, tam sorgu gövdesi, kaynak özeti ve indirme anı `outputs/kap_capital_scope/` altında tutulur. Yanıtlar ilişkili başka kuruluşların bildirimlerini de içerir; toplam 2.675 yanıt kaydı 2.675 şirket sermaye olayı değildir.
+Ham yanıtlar, tam sorgu gövdesi, kaynak özeti ve indirme anı `data/kap_capital_scope/` altında tutulur. Yanıtlar ilişkili başka kuruluşların bildirimlerini de içerir; toplam 2.675 yanıt kaydı 2.675 şirket sermaye olayı değildir.
 
 Kendi pay koduyla eşleşen şirket bildirimleri ile Borsa İstanbul/MKK tarafından `relatedStocks` üzerinden duyurulan işlemler ayrı kaynak türleridir. Diğer şirketlerin veya fonların ilişkili payları, ihraççı sermaye bildirimi sayılmaz. Borsa/MKK hak kullanım bildirimleri ise piyasa yürürlük tarihi incelemesi için ayrıca adaydır.
 
 Geniş aday filtresi sonunda 263 kayıt indekslendi: 91'inin belgesi mevcut, 172'sinin belgesi eksik. İlk geniş filtreyle indirilen ve daraltılmış filtreye girmeyen ham dosyalar da korunmuştur. Bu 172 kayıt 172 gerçekleşmiş sermaye değişimi anlamına gelmez; tavan, başvuru, tahvil, temettü veya bağlı ortaklık işlemleri de adaydır. Belgeler incelenmeden kapsam tam kabul edilmez.
 
-Eksik aday belge sayıları: ISCTR 41, SAHOL 25, SASA 93, ULKER 13. Ayrıntılı liste `outputs/kap_capital_scope/candidate_manifest.csv` dosyasındadır. Sorgu kapsamının arşivlenmesi ile bütün aday belgelerin incelenmesi birbirinden ayrı durumlardır.
+Eksik aday belge sayıları: ISCTR 41, SAHOL 25, SASA 93, ULKER 13. Ayrıntılı liste `data/kap_capital_scope/candidate_manifest.csv` dosyasındadır. Sorgu kapsamının arşivlenmesi ile bütün aday belgelerin incelenmesi birbirinden ayrı durumlardır.
 
 İlk sonraki inceleme öncelikleri, yalnızca indeks bilgileri görülmüş olan MKK bildirimleridir:
 
@@ -97,20 +100,20 @@ A'nın tek eski fiyatı ileri taşınmadı. 13 aylık banka değerleme denemesi 
 
 ## Çıktılar ve tekrar üretme
 
-- `outputs/kap_capital_scope/query_coverage.csv`: dört sorgu ve kaynak özetleri.
-- `outputs/kap_capital_scope/candidate_manifest.csv`: belge bazında indirme eksikleri ve kaynak türleri.
-- `outputs/kap_capital_evidence/capital_timeline.csv`: yedi kaynaklı başlangıç/olay kaydı.
-- `outputs/kap_capital_evidence/monthly_capital_timeline.csv`: 52 aylık sermaye gözlemi.
-- `outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv`: diğer şirketleri de koruyan aday tarihçe.
-- `outputs/kap_capital_evidence/isbank_class_inputs.json`: A/B/C aday sınıf girdileri.
-- `outputs/kap_capital_evidence/monthly_isbank_valuation.csv`: 13 banka değerleme denemesi ve son sınıf bar tarihleri.
-- `outputs/isbank_class_prices/`: A/B ham ve düzeltilmiş fiyat adayları.
+- `data/kap_capital_scope/query_coverage.csv`: dört sorgu ve kaynak özetleri.
+- `data/kap_capital_scope/candidate_manifest.csv`: belge bazında indirme eksikleri ve kaynak türleri.
+- `data/kap_capital_evidence/capital_timeline.csv`: yedi kaynaklı başlangıç/olay kaydı.
+- `data/kap_capital_evidence/monthly_capital_timeline.csv`: 52 aylık sermaye gözlemi.
+- `data/kap_capital_evidence/share_count_history_reviewed_candidates.csv`: diğer şirketleri de koruyan aday tarihçe.
+- `data/kap_capital_evidence/isbank_class_inputs.json`: A/B/C aday sınıf girdileri.
+- `data/kap_capital_evidence/monthly_isbank_valuation.csv`: 13 banka değerleme denemesi ve son sınıf bar tarihleri.
+- `data/isbank_class_prices/`: A/B ham ve düzeltilmiş fiyat adayları.
 - `outputs/raw_ratios_multiclass_review_2026-10-23.csv`: 360 sonuçlu deneme.
 
 ```powershell
 python -m scripts.research.collect_kap_capital_evidence scope --offline
 python -m scripts.research.build_capital_timeline timeline
-python -m scripts.calculate_raw_ratios outputs/BIST30_KAP_2025-10-23_asof_2026-10-23 --as-of 2026-10-23T23:59:59+03:00 --prices outputs/market_data/daily_prices.csv --share-counts outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv --additional-prices outputs/isbank_class_prices/daily_prices.csv --issuer-class-inputs outputs/kap_capital_evidence/isbank_class_inputs.json --output outputs/raw_ratios_multiclass_review_2026-10-23.csv
+python -m scripts.calculate_raw_ratios data/BIST30_KAP_2025-10-23_asof_2026-10-23 --as-of 2026-10-23T23:59:59+03:00 --prices data/market_data/daily_prices.csv --share-counts data/kap_capital_evidence/share_count_history_reviewed_candidates.csv --additional-prices data/isbank_class_prices/daily_prices.csv --issuer-class-inputs data/kap_capital_evidence/isbank_class_inputs.json --output outputs/raw_ratios_multiclass_review_2026-10-23.csv
 python -m pytest -q
 ```
 

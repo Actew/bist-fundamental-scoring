@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from src.file_io import data_path
 from typing import Callable, Iterable, Protocol
 from zoneinfo import ZoneInfo
 
@@ -308,7 +309,7 @@ def write_daily_prices(
 
 
 def load_daily_prices(input_path: str | Path) -> tuple[DailyPriceBar, ...]:
-    source = Path(input_path)
+    source = data_path(input_path)
     if not source.is_file():
         raise FileNotFoundError(f"Fiyat CSV dosyası bulunamadı: {source}")
     bars: list[DailyPriceBar] = []

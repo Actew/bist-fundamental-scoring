@@ -11,6 +11,7 @@ from typing import Iterable, Mapping
 
 import pandas as pd
 
+from src.file_io import data_path
 from src.normalization.financial_items import FinancialItemMapper, normalize_item_name
 from src.normalization.numbers import parse_financial_number
 from src.providers.data import FinancialItemData, FinancialReportData
@@ -70,7 +71,7 @@ def validate_manifest_columns(manifest: pd.DataFrame) -> None:
 
 def load_manifest(dataset_root: str | Path) -> pd.DataFrame:
     """Veri seti kökündeki manifest.csv dosyasını ham metin değerleriyle oku."""
-    manifest_path = Path(dataset_root) / "manifest.csv"
+    manifest_path = data_path(dataset_root) / "manifest.csv"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"KAP manifesti bulunamadı: {manifest_path}")
 
@@ -153,7 +154,7 @@ def parse_manifest_record(
     if version <= 0:
         raise ValueError("version pozitif olmalı")
 
-    dataset_root_path = Path(dataset_root).resolve()
+    dataset_root_path = data_path(dataset_root)
     csv_path = (dataset_root_path / row["csv_file"].strip()).resolve()
     try:
         csv_path.relative_to(dataset_root_path)

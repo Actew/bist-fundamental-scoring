@@ -38,7 +38,7 @@ def main(argv=None):
     parser.add_argument('--period', required=True, help='Exact YYYY-3/6/9/12 reporting period')
     parser.add_argument('--companies', required=True, nargs='+', help='Explicit company codes')
     parser.add_argument('--kap-dataset', type=Path,
-                        default=Path('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23'))
+                        default=Path('data/BIST30_KAP_2025-10-23_asof_2026-10-23'))
     parser.add_argument('--output', required=True, type=Path, help='New isolated directory; never overwritten')
     args = parser.parse_args(tokens)
     result = compare_forinvest_balances(response_path=args.response, kap_root=args.kap_dataset,

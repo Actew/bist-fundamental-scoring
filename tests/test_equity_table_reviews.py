@@ -51,7 +51,7 @@ def reviewed(tmp_path):
         available_at=datetime(2026,5,1,tzinfo=timezone.utc),source_report_id='110',
         values={'EQUITY_ATTRIBUTABLE_TO_OWNERS':100,'TOTAL_EQUITY':120},unit_multiplier=1000)
     report=replace(report,source_name='KAP',source_url='https://www.kap.org.tr/tr/Bildirim/110')
-    folder=tmp_path/'outputs/financial_notes/ASELS/110';folder.mkdir(parents=True)
+    folder=tmp_path/'data/financial_notes/ASELS/110';folder.mkdir(parents=True)
     pdf=b'reviewed-source-pdf';parent=b'reviewed-source-notice'
     (folder/'financial_report.pdf').write_bytes(pdf);(folder/'notice.html').write_bytes(parent)
     row=dict(company_code='ASELS',report_id='110',period_end='2026-03-31',scope='consolidated',

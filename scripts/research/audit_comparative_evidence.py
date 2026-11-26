@@ -10,7 +10,7 @@ from src.providers.supplemental_financials import DEFAULT_REVIEWS as SUPPLEMENTA
 
 
 def main():
-    reports = load_financial_reports('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
+    reports = load_financial_reports('data/BIST30_KAP_2025-10-23_asof_2026-10-23')
     by_id = {r.source_report_id: r for r in reports}
     rows = []
     for review in tomllib.loads(DEFAULT_REVIEWS.read_text(encoding='utf-8'))['reviews']:
@@ -46,7 +46,7 @@ def main():
                              source_url=report.source_url,
                              sha256=sources['financial_report.pdf'],
                              physical_pdf_page=item_specs[item.item_code]['physical_pdf_page']))
-    path = Path('outputs/financial_notes/comparative_reconciliation.csv')
+    path = Path('data/financial_notes/comparative_reconciliation.csv')
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))

@@ -403,7 +403,7 @@ def test_research_source_manifest_hashes_are_callable_and_include_selection_fing
                              write=lambda p:p.mkdir(parents=True))
     data = SimpleNamespace(reports=(), valuations=(), prices=(), mapping_sha256='fixture')
     session = MagicMock()
-    monkeypatch.setattr(command, 'SessionLocal', session)
+    monkeypatch.setattr(command, 'get_session_factory', lambda: session)
     monkeypatch.setattr(command, 'load_database_ratio_inputs', lambda *a,**k:data)
     monkeypatch.setattr(command, 'calculate_database_ratios', lambda **k:result)
     from src.run_settings import load_run_settings

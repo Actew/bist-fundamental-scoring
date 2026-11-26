@@ -7,6 +7,7 @@ import hashlib
 from pathlib import Path
 from typing import Iterable
 
+from src.file_io import data_path
 from src.providers.kap_capital import ISTANBUL, parse_capital_html
 from src.providers.share_counts import ShareCountRecord
 
@@ -54,7 +55,7 @@ class CapitalObservation:
 
 
 def load_capital_observations(root: str | Path, company_codes: set[str]) -> tuple[CapitalObservation, ...]:
-    root = Path(root)
+    root = data_path(root)
     observations = []
     with (root / 'notice_manifest.csv').open(encoding='utf-8-sig', newline='') as stream:
         for row in csv.DictReader(stream):

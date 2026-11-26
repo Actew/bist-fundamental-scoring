@@ -14,7 +14,7 @@ import time
 import zipfile
 import re
 
-from src.file_io import digest, write_csv
+from src.file_io import data_path, digest, write_csv
 from src.providers.datastore import read_daily_prices
 from src.providers.forinvest import daily_candles, read_forinvest_archive
 from src.providers.kap_dataset import load_financial_reports
@@ -35,7 +35,7 @@ def collect_capital_evidence(review_root, sources, *, pause_seconds=3):
     from urllib.parse import urlparse
     if pause_seconds < 1:
         raise ValueError('At least one second between new KAP requests')
-    root = Path(review_root)
+    root = data_path(Path(review_root)/'responses').parent
     bundle = root / 'capital_evidence.zip'
     with zipfile.ZipFile(bundle, 'a', compression=zipfile.ZIP_DEFLATED) as archive:
         names = set(archive.namelist())
@@ -321,7 +321,7 @@ def build_class_scope_review(*, review_root, kap_dataset, companies, start, end,
     from src.providers.kap_capital import ISTANBUL, parse_capital_html
     from src.normalization.financial_items import normalize_item_name as norm
     from src.normalization.numbers import parse_financial_number as number
-    root, dataset = Path(review_root), Path(kap_dataset)
+    root, dataset = data_path(Path(review_root)/'responses').parent, data_path(kap_dataset)
     codes, aliases = set(companies), {'TRMET': 'KOZAA'}
     members = json.loads((dataset/'members.json').read_text(encoding='utf-8'))
     wanted_oids = {members[c]['mkkMemberOid'] for c in codes}
@@ -409,7 +409,7 @@ def build_class_scope_review(*, review_root, kap_dataset, companies, start, end,
         _, history = read_message(root/'responses/actions_full_current.json')
         pinned = json.loads((root/'review_summary.json').read_text(encoding='utf-8'))['source_sha256']
         history_path = root/'responses/actions_full_current.json'
-        expected_hashes = {h for name,h in pinned.items() if Path(name).resolve()==history_path.resolve()}
+        expected_hashes = {h for name,h in pinned.items() if data_path(name)==history_path.resolve()}
         if expected_hashes != {digest(history_path)}:
             raise ValueError('ForInvest event history no longer matches the reviewed source')
         history = {aliases.get(c,c):rows for c,rows in history.items()}
@@ -601,7 +601,7 @@ def build_capital_followup(*, review_root, kap_dataset, companies, cutoffs):
     from src.normalization.numbers import parse_financial_number as number
     from src.providers.kap_capital import ISTANBUL, parse_capital_html
     from urllib.parse import urlparse
-    root, financial = Path(review_root), Path(kap_dataset)
+    root, financial = data_path(Path(review_root)/'responses').parent, data_path(kap_dataset)
     codes = set(companies)
     source_hashes = {}
     receipt = json.loads((financial / 'collection_receipt.json').read_text(encoding='utf-8'))
@@ -614,7 +614,7 @@ def build_capital_followup(*, review_root, kap_dataset, companies, cutoffs):
     forinvest = {}
     for name in ('actions_full_current.json', 'current_market_anchor.json'):
         path = root / 'responses' / name
-        hashes = [h for p, h in previous['source_sha256'].items() if Path(p).resolve() == path.resolve()]
+        hashes = [h for p, h in previous['source_sha256'].items() if data_path(p) == path.resolve()]
         if hashes != [digest(path)]:
             raise ValueError('ForInvest source changed since the first review')
         source_hashes[str(path)] = digest(path)
@@ -798,7 +798,7 @@ def read_message(path=None, *, content=None):
     if (path is None) == (content is None):
         raise ValueError('Supply one message path or byte payload')
     label = Path(path).name if path is not None else 'ZIP message'
-    text = Path(path).read_text(encoding='utf-8-sig') if path is not None else content.decode('utf-8-sig')
+    text = data_path(path).read_text(encoding='utf-8-sig') if path is not None else content.decode('utf-8-sig')
     envelope = json.loads(text, parse_float=Decimal)
     stamp = datetime.fromisoformat(envelope['received_at'])
     if stamp.utcoffset() is None:
@@ -965,7 +965,9 @@ def notice_coverage_complete(coverages, start, end):
 def build_market_review(*, review_root, price_archive, datastore, kap_dataset, companies,
                         aliases, start, end):
     """Reproducible isolated CSV review; no SQL, strategy or default config writes."""
-    root, prices_root, datastore, kap_dataset = map(Path, (review_root, price_archive, datastore, kap_dataset))
+    root = data_path(Path(review_root)/'responses').parent
+    prices_root = data_path(Path(price_archive)/'responses').parent
+    datastore, kap_dataset = data_path(datastore), data_path(kap_dataset)
     codes = set(companies)
     if set(aliases.values()) - codes:
         raise ValueError('Alias target is outside the requested universe')

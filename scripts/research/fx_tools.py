@@ -14,12 +14,12 @@ FX_OUTPUT = ROOT / 'outputs/fx_ttm_review'
 CASH_OUTPUT = ROOT / 'outputs/cash_fx_review'
 
 def inspect_fx():
-    with (ROOT / 'outputs/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig') as stream:
+    with (ROOT / 'data/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig') as stream:
         rows = [r for r in csv.DictReader(stream) if r['company_code'] in {'ENKAI', 'EREGL', 'PGSUS', 'TAVHL', 'THYAO'}]
     FX_OUTPUT.mkdir(parents=True, exist_ok=True)
     matches = []
     for row in rows:
-        pages = json.loads((ROOT / 'outputs/financial_notes' / row['company_code'] / row['report_id'] / 'pages.json').read_text(encoding='utf-8'))
+        pages = json.loads((ROOT / 'data/financial_notes' / row['company_code'] / row['report_id'] / 'pages.json').read_text(encoding='utf-8'))
         lines = []
         for page in pages:
             if page['page'] > 40:
@@ -33,7 +33,7 @@ def inspect_fx():
 
 def inspect_cash():
     reviews = json.loads((ROOT / 'config/fx_measurement_reviews.json').read_text(encoding='utf-8'))['reviews']
-    reports = {r.source_report_id: r for r in load_financial_reports(ROOT / 'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')}
+    reports = {r.source_report_id: r for r in load_financial_reports(ROOT / 'data/BIST30_KAP_2025-10-23_asof_2026-10-23')}
     output = []
     for row in reviews:
         report = reports[row['report_id']]

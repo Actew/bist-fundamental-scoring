@@ -9,7 +9,7 @@ import shutil
 
 from src.file_io import write_csv, digest
 
-from src.database import SessionLocal
+from src.database import get_session_factory
 from src.providers.database_ratios import load_database_ratio_inputs
 from src.sectors import load_sector_catalog
 from src.services.database_ratios import calculate_database_ratios, load_local_ratio_inputs, universe_input_coverage, summarize_monthly_metric_inputs
@@ -43,7 +43,8 @@ def main():
         from datetime import datetime,time
         from src.providers.kap_capital import ISTANBUL
         from sqlalchemy import text
-        with SessionLocal() as session:
+        session_factory = get_session_factory()
+        with session_factory() as session:
             session.execute(text('SET TRANSACTION READ ONLY'))
             data=load_database_ratio_inputs(session,company_codes=sectors.company_codes,
                                            as_of=datetime.combine(settings.end,time(23,59,59),tzinfo=ISTANBUL))

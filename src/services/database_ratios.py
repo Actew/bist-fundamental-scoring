@@ -10,7 +10,8 @@ from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from src.database import SessionLocal
+from src.file_io import data_path
+from src.database import get_session_factory
 from src.providers.database_ratios import DatabaseRatioInputs, filter_database_ratio_inputs, load_database_ratio_inputs, normalize_stored_items
 from src.ratios.financial_ratios import RawRatioEngine
 from src.ratios.metrics import MetricIssue, MetricSnapshot, MetricValue, build_metric_snapshot
@@ -37,7 +38,7 @@ def load_local_ratio_inputs(*, kap_dataset, datastore_dataset, company_codes, ad
     from src.services.import_datastore import DAILY_COLUMNS, MONTHLY_COLUMNS, import_datastore_sources
     from src.services.persist_datastore import _json_value
     import hashlib
-    root=Path(datastore_dataset).resolve()
+    root=data_path(datastore_dataset)
     manifest=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
     paths=defaultdict(list)
     for source in manifest['sources']:
@@ -69,7 +70,7 @@ def load_local_ratio_inputs(*, kap_dataset, datastore_dataset, company_codes, ad
     financial_reports=[]
     for dataset in (kap_dataset,*additional_kap_datasets):
         if dataset in additional_kap_datasets:
-            financial_root=Path(dataset).resolve()
+            financial_root=data_path(dataset)
             receipt_path=financial_root/'collection_receipt.json'
             if receipt_path.exists():
                 receipt=json.loads(receipt_path.read_text(encoding='utf-8'))
@@ -223,7 +224,7 @@ class DatabaseRatioBatch:
 
 
 def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="historical",
-                              valuation_date: date | None = None, session_factory=SessionLocal,
+                              valuation_date: date | None = None, session_factory=None,
                               max_report_age_days=200, sector_catalog=None, database_inputs=None,
                               audit_company_codes=()) -> DatabaseRatioBatch:
     if mode not in {"historical", "research"} or as_of.tzinfo is None:
@@ -237,6 +238,8 @@ def calculate_database_ratios(*, as_of: datetime, company_codes=None, mode="hist
     if audited-set(codes):
         raise ValueError('Audited companies must be in the selected ratio universe')
     if database_inputs is None:
+        if session_factory is None:
+            session_factory = get_session_factory()
         with session_factory() as session:
             data = load_database_ratio_inputs(session, company_codes=codes, as_of=as_of, valuation_date=valuation_date)
     else:

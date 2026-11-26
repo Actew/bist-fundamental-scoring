@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import tomllib
 
-from src.file_io import digest, read_csv
+from src.file_io import data_path, digest, read_csv
 
 REPORT_FILES = ('report.html', 'report.json', 'workflow.json')
 LIMITATIONS = {
@@ -35,7 +35,7 @@ def write_combined_report(folder):
     inputs = {}
 
     def track(path):
-        path = Path(path).resolve()
+        path = data_path(path)
         actual = digest(path)
         if str(path) in inputs and inputs[str(path)] != actual:
             raise ValueError('Report source changed while reading: ' + str(path))

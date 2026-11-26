@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from src.file_io import data_path
 from src.providers.data import FinancialReportData
 
 
@@ -285,7 +286,7 @@ def write_share_counts(
 
 
 def load_share_counts(input_path: str | Path) -> tuple[ShareCountRecord, ...]:
-    source = Path(input_path)
+    source = data_path(input_path)
     if not source.is_file():
         raise FileNotFoundError(f"Pay adedi CSV dosyası bulunamadı: {source}")
     records: list[ShareCountRecord] = []

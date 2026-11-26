@@ -3,6 +3,9 @@ from dataclasses import replace
 from datetime import date, datetime, timezone
 from decimal import Decimal as D
 import json
+import os
+import subprocess
+import sys
 import pytest
 from src.file_io import read_csv,write_csv
 from src.providers.data import FinancialItemData,FinancialReportData
@@ -36,6 +39,35 @@ def test_local_inputs_preserve_source_values_unknown_availability_and_db_represe
     assert data.reports[0].published_at==report.published_at
     assert data.valuations[0].available_at is None and data.valuations[0].published_at is None
     assert data.valuations[0].market_cap_try==D('1234567')
+
+
+@pytest.mark.parametrize('database_url', [None, 'invalid-database://unused'])
+def test_local_loading_and_calculation_do_not_use_database_configuration(archives, database_url):
+    folder,_ = archives
+    code = """
+import sys, sqlalchemy
+from datetime import datetime, timezone
+from decimal import Decimal
+from unittest.mock import patch
+def forbidden(*args, **kwargs):
+    raise AssertionError('Local calculation must not create a database engine')
+sqlalchemy.create_engine = forbidden
+from src.services.database_ratios import load_local_ratio_inputs, calculate_database_ratios
+with patch('src.providers.kap_dataset.load_financial_reports', return_value=()):
+    data = load_local_ratio_inputs(kap_dataset='unused', datastore_dataset=sys.argv[1], company_codes=('TEST',))
+assert data.valuations[0].market_cap_try == Decimal('1234567')
+assert data.valuations[0].available_at is None
+result = calculate_database_ratios(as_of=datetime(2026,10,23,tzinfo=timezone.utc),
+    company_codes=('AEFES',), mode='research', database_inputs=data)
+assert len(result.batch.results) == 13
+"""
+    environment = dict(os.environ, PYTHON_DOTENV_DISABLED='1')
+    environment.pop('DATABASE_URL', None)
+    if database_url is not None:
+        environment['DATABASE_URL'] = database_url
+    result = subprocess.run([sys.executable,'-B','-c',code,str(folder)],
+        cwd=Path(__file__).resolve().parents[1],env=environment,capture_output=True,text=True,timeout=30)
+    assert result.returncode == 0, result.stderr
 
 @pytest.mark.parametrize('damage',['archive','csv','path','source_id'])
 def test_modified_sources_or_staged_rows_are_not_silently_loaded(archives,damage):

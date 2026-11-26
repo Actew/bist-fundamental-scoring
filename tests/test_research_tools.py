@@ -76,12 +76,12 @@ def prepare_case(module, task, root, monkeypatch):
         if hasattr(module,name): monkeypatch.setattr(module,name,value)
     pages = [dict(page=1,text='Gelir ve gider kur çevrim. Nakit akış kur çevrim.'),
              dict(page=2,text='Gider toplamı amortisman 1.234')]
-    put('outputs/financial_notes/ENKAI/one/pages.json',pages)
+    put('data/financial_notes/ENKAI/one/pages.json',pages)
     review = dict(company_code='ENKAI',report_id='one',
-                  documents=[dict(pages_path='outputs/financial_notes/ENKAI/one/pages.json')],
+                  documents=[dict(pages_path='data/financial_notes/ENKAI/one/pages.json')],
                   policy_evidence=[dict(kind='cash_flow',cash_bridge=[dict(residual='0')])])
     put('config/fx_measurement_reviews.json',dict(reviews=[review]))
-    write('outputs/ttm_source_collection/required_sources.csv',
+    write('data/ttm_source_collection/required_sources.csv',
           [dict(company_code='ENKAI',report_id='one',period_end='2025-06-30')])
     recovered = dict(as_of='2025-10-23T23:59:59+03:00',company_code='ENKAI',metric_code='D_AND_A_TTM',
         measurement_status='VERIFIED',status='OK',value='1234',
@@ -113,7 +113,7 @@ def prepare_case(module, task, root, monkeypatch):
             dict(common,ratio_code='DEBT_TO_EQUITY',status='OK',value='1'),
             dict(common,ratio_code='NET_DEBT_TO_EBITDA',status='INVALID_DENOMINATOR',value='')])
     root.joinpath('outputs/october_2025_source_review').mkdir(exist_ok=True)
-    root.joinpath('outputs/peer_financials').mkdir(exist_ok=True)
+    root.joinpath('data/peer_financials').mkdir(exist_ok=True)
     return recovered, blocked
 
 
@@ -133,10 +133,10 @@ def test_consolidated_tasks_keep_evidence_contracts(legacy, tmp_path, monkeypatc
         summary=json.loads((tmp_path/f'outputs/{folder}/summary.json').read_text())
         assert summary['remaining_ttm_rows' if function=='audit_cash' else 'remaining_ttm_metric_rows']==1
     elif function=='audit_klgyo':
-        summary=json.loads((tmp_path/'outputs/peer_financials/klgyo_borrowing_audit.json').read_text())
+        summary=json.loads((tmp_path/'data/peer_financials/klgyo_borrowing_audit.json').read_text())
         assert summary['statuses']=={'OK':7,'INVALID_DENOMINATOR':7}
     elif function=='plan_ttm':
-        rows=list(csv.DictReader((tmp_path/'outputs/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig')))
+        rows=list(csv.DictReader((tmp_path/'data/ttm_source_collection/required_sources.csv').open(encoding='utf-8-sig')))
         assert {r['report_id'] for r in rows}=={'one','fy','old'}
     elif function=='plan_october':
         rows=list(csv.DictReader((tmp_path/'outputs/october_2025_source_review/missing_sources.csv').open(encoding='utf-8-sig')))

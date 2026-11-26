@@ -91,7 +91,7 @@ def analyze():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     sectors = load_sector_catalog()
     peer_catalog, approved, peer_reports = load_peer_data(sectors)
-    reports = load_financial_reports(ROOT / 'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
+    reports = load_financial_reports(ROOT / 'data/BIST30_KAP_2025-10-23_asof_2026-10-23')
     all_reports = defaultdict(list)
     for report in reports + peer_reports:
         all_reports[report.company_ticker].append(report)
@@ -221,8 +221,8 @@ def analyze():
              ROOT/'config/equity_comparative_reviews.toml', ROOT/'config/supplemental_financial_reports.toml',
              ROOT/'config/company_sector_history.csv', ROOT/'config/sector_ratio_profiles.toml',
              ROOT/'config/ratio_definitions.toml', ROOT/'config/metric_definitions.toml',
-             ROOT/'outputs/peer_financials/manifest.csv',
-             ROOT/'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23/manifest.csv',
+             ROOT/'data/peer_financials/manifest.csv',
+             ROOT/'data/BIST30_KAP_2025-10-23_asof_2026-10-23/manifest.csv',
              Path(__file__), ROOT/'src/services/score_sensitivity.py',
              ROOT/'src/file_io.py', ROOT/'scripts/research/__init__.py',
              ROOT/'src/services/score_companies.py', ROOT/'src/ratios/metrics.py',

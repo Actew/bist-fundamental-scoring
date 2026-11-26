@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import pytest
 from dataclasses import replace
 from datetime import date,datetime,timezone
 from decimal import Decimal
@@ -11,11 +12,139 @@ from sqlalchemy.orm import sessionmaker
 
 from src.datastore_models import DataStoreDailyPrice,DataStoreMonthlyValuation,DataStoreSource
 from src.models import Company,FinancialReport,FinancialItem
-from src.providers.database_ratios import normalize_stored_items, report_from_database
+from src.providers.database_ratios import normalize_stored_items, report_from_database, serialize_report_metadata
 from src.normalization.financial_items import FinancialItemMapper
 from src.ratios.results import RatioStatus
 from src.services.database_ratios import calculate_database_ratios
 from src.services.score_companies import score_companies
+
+
+def _stored_report(report):
+    from dataclasses import asdict
+    from src.services.point_in_time import report_known_at
+    values = {key: getattr(report, key) for key in (
+        'year', 'period', 'period_end', 'version', 'published_at', 'is_consolidated',
+        'currency', 'unit_multiplier', 'source_name', 'source_report_id', 'source_url', 'correction_status')}
+    return SimpleNamespace(**values, available_at=report_known_at(report),
+        report_metadata=serialize_report_metadata(report),
+        items=[SimpleNamespace(id=i, **asdict(item)) for i,item in enumerate(report.items, 1)])
+
+
+def test_sql_adapter_preserves_report_revision_and_measurement_metadata():
+    from tests.test_point_in_time import version_pair
+    from src.services.point_in_time import report_known_at, select_report_versions_as_of
+    old,revised = version_pair()
+    restored = report_from_database(_stored_report(revised), revised.company_ticker)
+    assert restored == replace(revised, available_at=report_known_at(revised))
+    assert restored.measurement_date != restored.period_end
+    assert not select_report_versions_as_of((restored,), datetime(2026,10,23,tzinfo=timezone.utc))
+    assert select_report_versions_as_of((restored,), datetime(2026,11,6,tzinfo=timezone.utc))
+
+
+def test_sql_adapter_preserves_false_certification_and_exact_observation_boundary():
+    from tests.test_point_in_time import version_pair
+    from src.services.point_in_time import select_report_versions_as_of
+    from datetime import timedelta
+    _,revised = version_pair()
+    observed = replace(revised, source_name='FORINVEST', historical_version_certified=False,
+        observed_at=datetime(2026,11,26,12,tzinfo=timezone.utc))
+    restored = report_from_database(_stored_report(observed), observed.company_ticker)
+    assert restored.historical_version_certified is False
+    assert restored.observed_at == observed.observed_at
+    assert restored.version_id == observed.version_id
+    assert not select_report_versions_as_of((restored,), observed.observed_at-timedelta(microseconds=1))
+    assert select_report_versions_as_of((restored,), observed.observed_at)[0] == restored
+
+
+@pytest.mark.parametrize('damage', ['missing', 'empty', 'schema', 'certification', 'observation', 'evidence'])
+def test_sql_adapter_does_not_certify_missing_or_corrupt_provider_metadata(damage):
+    from tests.test_point_in_time import version_pair
+    _,report = version_pair()
+    report = replace(report, source_name='FORINVEST', historical_version_certified=False,
+        observed_at=datetime(2026,11,26,tzinfo=timezone.utc))
+    row = _stored_report(report)
+    if damage == 'missing': del row.report_metadata
+    elif damage == 'empty': row.report_metadata = {}
+    elif damage == 'schema': row.report_metadata['schema_version'] = True
+    elif damage == 'certification': row.report_metadata['historical_version_certified'] = 'false'
+    elif damage == 'observation': row.report_metadata['observed_at'] = None
+    else: row.report_metadata['measurement_evidence'] = 'not-a-list'
+    with pytest.raises(ValueError):
+        report_from_database(row, report.company_ticker)
+
+
+def test_postgresql_report_metadata_roundtrip_and_revision_selection():
+    """Use real PostgreSQL temp tables; never write to finance source tables."""
+    import os
+    from unittest.mock import patch
+    from sqlalchemy import MetaData, select
+    from sqlalchemy.schema import CreateTable
+    from src.database import Base, create_database_engine
+    from src.services.import_financial_reports import import_kap_dataset
+    from src.providers.database_ratios import load_database_ratio_inputs
+    from src.services.point_in_time import report_known_at, select_report_as_of
+    from src.providers.data import FinancialItemData
+    from src.financial_report_queries import get_preferred_report_as_of, get_latest_report_as_of, get_universe_reports_as_of
+    from tests.test_point_in_time import version_pair
+
+    url = os.environ.get('SQL_TEST_POSTGRES_URL')
+    if not url:
+        pytest.skip('Set SQL_TEST_POSTGRES_URL for isolated PostgreSQL integration')
+    engine = create_database_engine(url)
+    assert engine.dialect.name == 'postgresql'
+    old,revised = version_pair()
+    item = FinancialItemData('balance_sheet', 'TOTAL_CURRENT_ASSETS', 'Dönen Varlıklar',
+        Decimal('123.4567'), period_end=old.period_end, comparative_value=Decimal('100.0001'),
+        comparative_period_end=date(2024,12,31), comparative_basis='same_filing_reported_comparative',
+        comparative_source_column=4)
+    old = replace(old, source_name='KAP', items=(item,))
+    revised = replace(revised, source_name='KAP', items=(replace(item,value=Decimal('234.5678')),))
+    observed = replace(revised, source_name='FORINVEST', source_report_id='provider-snapshot',
+        version=99, version_id='provider-version', historical_version_certified=False,
+        observed_at=datetime(2026,11,26,12,tzinfo=timezone.utc))
+    correction = replace(old, source_report_id='correction', version=3, version_id='correction',
+        published_at=datetime(2026,11,10,tzinfo=timezone.utc),
+        available_at=datetime(2026,11,10,tzinfo=timezone.utc))
+    reports = (old,revised,observed,correction)
+    temporary = MetaData()
+    for table in Base.metadata.sorted_tables:
+        table.to_metadata(temporary, schema='pg_temp', referred_schema_fn=lambda *args:'pg_temp')
+    try:
+        with engine.connect().execution_options(schema_translate_map={'finance':'pg_temp'}) as connection:
+            transaction = connection.begin()
+            try:
+                for table in temporary.sorted_tables:
+                    assert table.schema == 'pg_temp'
+                    ddl = str(CreateTable(table).compile(dialect=connection.dialect))
+                    assert 'CREATE TABLE' in ddl
+                    connection.exec_driver_sql(ddl.replace('CREATE TABLE','CREATE TEMPORARY TABLE',1))
+                factory = sessionmaker(bind=connection,expire_on_commit=False,join_transaction_mode='create_savepoint')
+                companies = [dict(ticker='THYAO',company_name='Integration fixture',sector=None,kap_member_id=None)]
+                with patch('src.services.import_financial_reports.load_company_rows',return_value=companies), \
+                     patch('src.services.import_financial_reports.load_financial_reports',return_value=reports):
+                    import_kap_dataset('unused',session_factory=factory)
+                    import_kap_dataset('unused',session_factory=factory)
+                with factory() as session:
+                    rows = session.scalars(select(FinancialReport)).all()
+                    assert len(rows) == 4
+                    restored = {(r.source_name,r.source_report_id):report_from_database(r,'THYAO') for r in rows}
+                    for original in reports:
+                        actual = restored[original.source_name,original.source_report_id]
+                        assert actual == replace(original,available_at=report_known_at(original))
+                    for stamp,expected in [(datetime(2026,10,23,tzinfo=timezone.utc),old),
+                        (datetime(2026,11,6,tzinfo=timezone.utc),revised),
+                        (datetime(2026,11,27,tzinfo=timezone.utc),correction)]:
+                        data = load_database_ratio_inputs(session,company_codes=('THYAO',),as_of=stamp)
+                        assert select_report_as_of(data.reports,stamp).source_report_id == expected.source_report_id
+                        assert get_preferred_report_as_of(session,'THYAO',stamp).source_report_id == expected.source_report_id
+                        company_id = rows[0].company_id
+                        assert get_latest_report_as_of(session,company_id,stamp).source_report_id == expected.source_report_id
+                        assert get_universe_reports_as_of(session,('THYAO',),stamp)[0].source_report_id == expected.source_report_id
+                    assert restored['FORINVEST','provider-snapshot'].historical_version_certified is False
+            finally:
+                transaction.rollback()
+    finally:
+        engine.dispose()
 
 AS_OF=datetime(2026,10,23,20,59,59,tzinfo=timezone.utc)
 

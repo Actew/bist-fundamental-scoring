@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import re
 
-from src.file_io import read_csv, write_csv, digest
+from src.file_io import data_path, read_csv, write_csv, digest
 from src.run_settings import RunSettings, load_run_settings, require_snapshot_universe
 from src.company_data_rules import DEFAULT_RULES
 from src.services.portfolio_runs import PortfolioRunRequest, run as run_portfolio_analysis
@@ -192,7 +192,7 @@ class StrategyComparisonRequest:
 
 def compare_strategy_runs(args: StrategyComparisonRequest, *, portfolio_runner=run_portfolio_analysis):
     settings=args.run_settings or load_run_settings()
-    snapshot,dataset,output=args.snapshot.resolve(),args.dataset.resolve(),args.output.resolve()
+    snapshot,dataset,output=args.snapshot.resolve(),data_path(args.dataset),args.output.resolve()
     if output.exists() or output.is_relative_to(snapshot) or output.is_relative_to(dataset):
         raise ValueError('Choose a new output directory outside the preserved source datasets')
     strategies=[settings.path('strategy'),*[Path(p).resolve() for p in args.strategies]]

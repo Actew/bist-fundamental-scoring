@@ -38,7 +38,7 @@ SOURCES = {
 
 def collect_notices(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=Path("outputs/kap_capital_evidence"))
+    parser.add_argument("--output", type=Path, default=Path("data/kap_capital_evidence"))
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--limit", type=int, default=100)
     args = parser.parse_args(argv)
@@ -130,7 +130,7 @@ def collect_scope(argv=None):
     args = parser.parse_args(argv)
     if not math.isfinite(args.request_delay) or args.request_delay < 2:
         parser.error('--request-delay must be finite and at least 2 seconds')
-    root = Path('outputs/kap_capital_scope')
+    root = Path('data/kap_capital_scope')
     root.mkdir(parents=True, exist_ok=True)
     access_log = root / 'access_status.json'
     network_allowed = not args.offline
@@ -193,7 +193,7 @@ def collect_scope(argv=None):
             continue
         folder = root / 'notices' / ticker / disclosure_id
         raw = folder / 'notice.html'
-        existing = Path('outputs/kap_capital_evidence/notices') / ticker / disclosure_id / 'notice.html'
+        existing = Path('data/kap_capital_evidence/notices') / ticker / disclosure_id / 'notice.html'
         if not raw.exists():
             if existing.exists():
                 content = existing.read_bytes()
@@ -236,7 +236,7 @@ def collect_scope(argv=None):
 def archive_support(argv=None):
     parser = argparse.ArgumentParser(description='Archive a small, explicit set of official supporting documents, byte for byte.\n\nObserved company pages are current snapshots, never historical PIT evidence.\nNo retry is attempted after an access denial or a rate-limit response.')
     parser.parse_args(argv)
-    root = Path('outputs/kap_capital_evidence/support')
+    root = Path('data/kap_capital_evidence/support')
     root.mkdir(parents=True, exist_ok=True)
     status_path = root / 'manifest.json'
     status = json.loads(status_path.read_text(encoding='utf-8')) if status_path.exists() else {}

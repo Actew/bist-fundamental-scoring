@@ -29,7 +29,7 @@ from src.sectors import load_sector_catalog
 from src.services.market_data_pipeline import build_market_data_point
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET = ROOT / 'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23'
+DATASET = ROOT / 'data/BIST30_KAP_2025-10-23_asof_2026-10-23'
 CUTOFF = datetime(2026, 10, 23, 23, 59, 59, tzinfo=ISTANBUL)
 RAW_FIELDS = {
     'CURRENT_ASSETS': ('Dönen varlıklar', 'balance_sheet', ('TOTAL_CURRENT_ASSETS',)),
@@ -91,10 +91,10 @@ def group_reports(reports, *, archive_cutoff=None):
 
 def load_market_inputs(root):
     """Read existing candidates; no fetching or promotion of unverified inputs."""
-    prices = load_daily_prices(root / 'outputs/market_data/daily_prices.csv')
-    class_prices = load_daily_prices(root / 'outputs/isbank_class_prices/daily_prices.csv')
-    shares = load_share_counts(root / 'outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv')
-    class_sets, class_capital = load_issuer_class_inputs(root / 'outputs/kap_capital_evidence/isbank_class_inputs.json')
+    prices = load_daily_prices(root / 'data/market_data/daily_prices.csv')
+    class_prices = load_daily_prices(root / 'data/isbank_class_prices/daily_prices.csv')
+    shares = load_share_counts(root / 'data/kap_capital_evidence/share_count_history_reviewed_candidates.csv')
+    class_sets, class_capital = load_issuer_class_inputs(root / 'data/kap_capital_evidence/isbank_class_inputs.json')
     return prices, class_prices, shares, class_sets, class_capital
 
 
@@ -344,8 +344,8 @@ def audit_coverage(argv=None):
                'Metric PRESENT with warnings is permitted by current engine rules, not an unconditional source-quality certification.',
                'Average balance measurement bases have not received the separate TTM source-validation audit.'])
     source_paths = [DATASET/'manifest.csv', DATASET/'missing.csv',
-                    ROOT/'outputs/market_data/daily_prices.csv',
-                    ROOT/'outputs/kap_capital_evidence/share_count_history_reviewed_candidates.csv']
+                    ROOT/'data/market_data/daily_prices.csv',
+                    ROOT/'data/kap_capital_evidence/share_count_history_reviewed_candidates.csv']
     source_paths += list((ROOT/'config').glob('*.toml')) + list((ROOT/'config').glob('*reviews.json'))
     source_paths += [ROOT/'config/financial_item_mappings.csv']
     summary['input_sha256'] = {str(p.relative_to(ROOT)): digest(p) for p in source_paths}
@@ -537,7 +537,7 @@ def audit_inputs(argv=None):
                         help='Also attach existing local price/share candidates; no downloads')
     args = parser.parse_args(argv)
     args.output.mkdir(parents=True, exist_ok=True)
-    reports = load_financial_reports(Path('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23'))
+    reports = load_financial_reports(Path('data/BIST30_KAP_2025-10-23_asof_2026-10-23'))
     sectors = load_sector_catalog()
     engine = RawRatioEngine(sectors)
     by_company = group_reports(reports)

@@ -11,7 +11,7 @@ from src.sectors import load_sector_catalog
 def main():
     base=load_sector_catalog()
     catalog,approved,reports=load_peer_data(base)
-    root=Path('outputs/peer_financials')
+    root=Path('data/peer_financials')
     with (root/'manifest.csv').open(encoding='utf-8-sig') as f:manifest=list(csv.DictReader(f))
     observed=set()
     for row in manifest:

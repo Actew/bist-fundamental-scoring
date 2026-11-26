@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 from pathlib import Path
+from src.file_io import data_path
 import re
 import tomllib
 import unicodedata
@@ -152,18 +153,18 @@ def resolve_price_index_ratio(start, end, *, as_of, preferred_company='', review
     for _, published, row, observations in sorted(candidates, key=lambda r: (r[0], r[1], r[2]['report_id'])):
         try:
             for path, digest in [('pdf_path','sha256'), ('parent_path','parent_sha256'), ('pages_path','pages_sha256')]:
-                if hashlib.sha256((Path(archive_root)/row[path]).read_bytes()).hexdigest() != row[digest]:
+                if hashlib.sha256(data_path(row[path], root=archive_root).read_bytes()).hexdigest() != row[digest]:
                     raise ValueError('Price index source changed')
             # File bytes are hashed EVERY call. Only parsing of already matching
             # content+metadata is cached; changed files or dates never reuse approval.
             key=json.dumps(row,sort_keys=True)
             if key not in _VALIDATED_TABLES:
                 from bs4 import BeautifulSoup
-                parent_text=BeautifulSoup((Path(archive_root)/row['parent_path']).read_bytes(), 'html.parser').get_text(' ',strip=True)
+                parent_text=BeautifulSoup(data_path(row['parent_path'], root=archive_root).read_bytes(), 'html.parser').get_text(' ',strip=True)
                 if (published.strftime('%d.%m.%Y %H:%M:%S') not in parent_text
                         or not row['parent_url'].endswith('/'+row['report_id'])):
                     raise ValueError('Price-index publication/identity not bound to official notice')
-                page = next(p for p in json.loads((Path(archive_root)/row['pages_path']).read_text(encoding='utf-8'))
+                page = next(p for p in json.loads(data_path(row['pages_path'], root=archive_root).read_text(encoding='utf-8'))
                             if p['page'] == row['index_page'])
                 parsed = extract_cpi_table(page['text'], date.fromisoformat(row['table_target']))
                 if not parsed or parsed['status'] != 'VERIFIED' or parsed['observations'] != row['observations']:

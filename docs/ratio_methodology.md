@@ -146,7 +146,7 @@ Her sonuç şu denetim izini taşır:
 
 ```powershell
 python -m scripts.calculate_raw_ratios `
-  outputs/BIST30_KAP_2025-10-23_asof_2026-10-23 `
+  data/BIST30_KAP_2025-10-23_asof_2026-10-23 `
   --as-of 2026-10-23T23:59:59+03:00 `
   --output outputs/raw_ratios.csv
 ```

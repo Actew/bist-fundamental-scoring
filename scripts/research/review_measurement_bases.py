@@ -12,18 +12,18 @@ def main():
     from src.providers.kap_dataset import load_financial_reports
     from src.providers.peer_universe import load_peer_data
     from src.sectors import load_sector_catalog
-    reports = load_financial_reports(ROOT/'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23')
+    reports = load_financial_reports(ROOT/'data/BIST30_KAP_2025-10-23_asof_2026-10-23')
     _, _, peers = load_peer_data(load_sector_catalog())
     reports += peers
     rows = []
     for report in reports:
         # Only inspect existing archived documents, including ASTOR's existing
         # reports; this does not resume the paused historical-source search.
-        folder = ROOT/'outputs/financial_notes'/report.company_ticker/report.source_report_id
+        folder = ROOT/'data/financial_notes'/report.company_ticker/report.source_report_id
         pdf, parent, pages, evidence_path = (folder/'financial_report.pdf', folder/'notice.html',
                                             folder/'pages.json', folder/'evidence.json')
         if not evidence_path.exists():
-            folder = ROOT/'outputs/peer_financials/reviews'/report.company_ticker
+            folder = ROOT/'data/peer_financials/reviews'/report.company_ticker
             pdf, parent, pages, evidence_path = (folder/'annual.pdf', folder/'notice.html',
                                                 folder/'pages.json', folder/'evidence.json')
         if not all(p.exists() for p in (pdf, parent, pages, evidence_path)):

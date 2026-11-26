@@ -53,7 +53,7 @@ def test_legacy_io_and_calendar_names_share_the_application_implementations():
 
 def test_default_run_profile_preserves_existing_paths_dates_and_costs():
     settings=load_run_settings()
-    assert settings.path('dataset')==ROOT/'outputs/datastore_identity_complete_20261108'
+    assert settings.path('dataset')==ROOT/'data/datastore_identity_complete_20261108'
     assert settings.path('scores')==ROOT/'outputs/research_month_end_scores_20261121'
     assert settings.selection_rule=='month_end' and len(settings.cutoffs())==12
     assert (settings.start,settings.end)==(date(2025,10,23),date(2026,10,23))
@@ -76,9 +76,9 @@ def test_relative_paths_are_project_anchored_even_when_profile_and_cwd_are_elsew
     path=profile(tmp_path)
     monkeypatch.chdir(tmp_path)
     settings=load_run_settings(path)
-    assert settings.path('dataset')==ROOT/'outputs/datastore_identity_complete_20261108'
+    assert settings.path('dataset')==ROOT/'data/datastore_identity_complete_20261108'
     overridden=load_run_settings(path,root=tmp_path)
-    assert overridden.path('dataset')==tmp_path/'outputs/datastore_identity_complete_20261108'
+    assert overridden.path('dataset')==tmp_path/'data/datastore_identity_complete_20261108'
 
 
 @pytest.mark.parametrize('old,new',[
@@ -130,7 +130,9 @@ def test_command_override_precedence_and_configured_variants(tmp_path,monkeypatc
     assert seen[-1].strategies==()  # Explicit baseline-only remains different from omitted flag.
 
 
-@pytest.mark.parametrize('module',['scripts.run_portfolio','scripts.compare_strategies','scripts.audit_market_data'])
+@pytest.mark.parametrize('module',['scripts.run_portfolio','scripts.compare_strategies','scripts.audit_market_data',
+    'scripts.build_research_scores','scripts.build_financial_scores','scripts.calculate_raw_ratios',
+    'scripts.calculate_database_ratios'])
 def test_active_help_needs_neither_database_nor_a_valid_source_profile(module):
     code=("import os,dotenv,runpy,sys; dotenv.load_dotenv=lambda *a,**k:False; "
           "os.environ.pop('DATABASE_URL',None); "
@@ -159,3 +161,55 @@ def test_extracted_services_and_active_commands_have_no_command_to_command_impor
         for node in ast.walk(tree):
             if isinstance(node,ast.ImportFrom):assert not (node.module or '').startswith('scripts'),name
             if isinstance(node,ast.Import):assert all(not alias.name.startswith('scripts') for alias in node.names),name
+
+
+
+def test_source_paths_are_separate_from_run_outputs(tmp_path, monkeypatch):
+    from src import file_io
+    config = tmp_path / 'paths.toml'
+    config.write_text('[storage.paths]\n"outputs/archive" = "data/archive"\n', encoding='utf-8')
+    monkeypatch.setattr(file_io, 'DATA_CONFIG', config)
+    target = tmp_path / 'data/archive/manifest.csv'
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b'company,value\r\nASTOR,1\r\n')
+    old = tmp_path / 'outputs/archive/manifest.csv'
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b'company,value\r\nASTOR,999\r\n')
+    assert file_io.data_path(old) == old  # An unrelated absolute project is not redirected.
+    assert file_io.data_path(old, root=tmp_path) == target
+    assert file_io.data_path('outputs/archive/manifest.csv', root=tmp_path) == target
+    assert file_io.data_path(target, root=tmp_path) == target
+    assert file_io.data_path('outputs/scores/result.csv', root=tmp_path) == tmp_path / 'outputs/scores/result.csv'
+    monkeypatch.setattr(file_io, 'PROJECT_ROOT', tmp_path)
+    assert file_io.read_csv(old) == [{'company': 'ASTOR', 'value': '1'}]
+    assert file_io.digest(old) == file_io.digest(target)
+    target.unlink()
+    with pytest.raises(FileNotFoundError):
+        file_io.read_csv(old)  # Never silently reuse an old copy after a missing archive.
+
+
+@pytest.mark.parametrize('source,target', [
+    ('outputs/archive', '../data/archive'),
+    ('outputs/archive', 'outputs/archive'),
+    ('outputs/../archive', 'data/archive'),
+    ('src/app.py', 'data/archive'),
+    ('outputs/archive', ''),
+])
+def test_source_path_mappings_reject_invalid_locations(tmp_path, monkeypatch, source, target):
+    from src import file_io
+    import json
+    config = tmp_path / 'paths.toml'
+    config.write_text('[storage.paths]\n' + json.dumps(source) + ' = ' + json.dumps(target), encoding='utf-8')
+    monkeypatch.setattr(file_io, 'DATA_CONFIG', config)
+    with pytest.raises(ValueError):
+        file_io.data_path('outputs/archive', root=tmp_path)
+
+
+def test_legacy_archive_paths_are_explicit_and_complete():
+    from src.file_io import data_path, DATA_CONFIG
+    import tomllib
+    paths = tomllib.loads(DATA_CONFIG.read_text(encoding='utf-8'))['storage']['paths']
+    for old, new in paths.items():
+        assert data_path(old, root=ROOT) == ROOT / new
+        assert data_path(ROOT / old) == ROOT / new
+    assert data_path(ROOT / 'outputs/new_run') == ROOT / 'outputs/new_run'

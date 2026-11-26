@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-from src.database import SessionLocal
+from src.database import get_session_factory
 from src.datastore_models import DataStoreDailyPrice, DataStoreMonthlyValuation, DataStoreSource
 from src.services.import_datastore import DataStoreDataset
 
@@ -32,7 +32,7 @@ def _json_value(value):
     raise TypeError(f"Unsupported JSON type: {type(value).__name__}")
 
 
-def persist_datastore(dataset: DataStoreDataset, *, session_factory=SessionLocal) -> DataStoreDatabaseSummary:
+def persist_datastore(dataset: DataStoreDataset, *, session_factory=None) -> DataStoreDatabaseSummary:
     """Atomic, insert-only persistence. Same source can safely extend a date/universe subset.
 
     Historical source versions coexist by source hash. No automatic latest-version
@@ -44,6 +44,8 @@ def persist_datastore(dataset: DataStoreDataset, *, session_factory=SessionLocal
             raise ValueError("Source changed before database import")
     added_sources = existing = 0
     counts = []
+    if session_factory is None:
+        session_factory = get_session_factory()
     with session_factory.begin() as session:
         dialect = session.get_bind().dialect.name
         insert = pg_insert if dialect == "postgresql" else sqlite_insert if dialect == "sqlite" else None

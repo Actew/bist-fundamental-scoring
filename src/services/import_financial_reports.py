@@ -9,10 +9,12 @@ from sqlalchemy import delete, insert, select, tuple_
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.orm import Session, sessionmaker
 
-from src.database import SessionLocal
+from src.database import get_session_factory
 from src.models import Company, CompanySectorHistory, FinancialItem, FinancialReport
 from src.providers.data import FinancialReportData
+from src.providers.database_ratios import serialize_report_metadata
 from src.providers.kap_dataset import load_financial_reports
+from src.services.point_in_time import report_known_at
 from src.sectors import SectorCatalog, load_sector_catalog
 
 
@@ -91,7 +93,7 @@ def apply_latest_sector_classifications(
 def import_kap_dataset(
     dataset_root: str | Path,
     *,
-    session_factory: sessionmaker[Session] = SessionLocal,
+    session_factory: sessionmaker[Session] | None = None,
     sector_catalog: SectorCatalog | None = None,
     selected_company_codes: tuple[str, ...] | None = None,
 ) -> ImportSummary:
@@ -121,6 +123,8 @@ def import_kap_dataset(
         },
     )
 
+    if session_factory is None:
+        session_factory = get_session_factory()
     with session_factory.begin() as session:
         session.execute(company_statement)
         company_ids = dict(
@@ -174,7 +178,7 @@ def import_kap_dataset(
                 "period_end": report.period_end,
                 "version": report.version,
                 "published_at": report.published_at,
-                "available_at": report.available_at,
+                "available_at": report_known_at(report),
                 "is_consolidated": report.is_consolidated,
                 "currency": report.currency,
                 "unit_multiplier": report.unit_multiplier,
@@ -182,6 +186,7 @@ def import_kap_dataset(
                 "source_report_id": report.source_report_id,
                 "source_url": report.source_url,
                 "correction_status": report.correction_status,
+                "report_metadata": serialize_report_metadata(report),
             }
             for report in reports
         ]
@@ -201,6 +206,7 @@ def import_kap_dataset(
                 "unit_multiplier": report_statement.excluded.unit_multiplier,
                 "source_url": report_statement.excluded.source_url,
                 "correction_status": report_statement.excluded.correction_status,
+                "report_metadata": report_statement.excluded.report_metadata,
             },
         )
         session.execute(report_statement)

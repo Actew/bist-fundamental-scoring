@@ -22,13 +22,13 @@ TARGETS = (
 
 def main():
     reports = {r.source_report_id: r for r in load_financial_reports(
-        'outputs/BIST30_KAP_2025-10-23_asof_2026-10-23', supplemental_reviews_path=None)
+        'data/BIST30_KAP_2025-10-23_asof_2026-10-23', supplemental_reviews_path=None)
         if r.company_ticker == 'ASTOR'}
     rows = []
     for report_id, item_code, ratio, cuts in TARGETS:
         report = reports[report_id]
         values = [i.value for i in report.items if i.item_code == item_code]
-        folder = Path('outputs/financial_notes/ASTOR') / report_id
+        folder = Path('data/financial_notes/ASTOR') / report_id
         pdf, evidence_path = folder/'financial_report.pdf', folder/'evidence.json'
         evidence = json.loads(evidence_path.read_text(encoding='utf-8')) if evidence_path.exists() else {}
         digest = hashlib.sha256(pdf.read_bytes()).hexdigest() if pdf.exists() else ''
@@ -56,7 +56,7 @@ def main():
                          attachment_source_url=evidence.get('source_url', ''), pdf_sha256=digest,
                          archive_verified=archive_verified, calculation_approved=False,
                          research_status=reason if value is not None else 'ITEM_NOT_FOUND'))
-    out = Path('outputs/astor_scope_research/historical_candidates.csv')
+    out = Path('data/astor_scope_research/historical_candidates.csv')
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))

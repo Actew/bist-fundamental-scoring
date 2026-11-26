@@ -15,8 +15,8 @@ CUTS = ('2025-10-23', '2026-03-23', '2026-04-23', '2026-05-23', '2026-06-23', '2
 
 def audit_all(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('--dataset', type=Path, default=Path('outputs/BIST30_KAP_2025-10-23_asof_2026-10-23'))
-    parser.add_argument('--output', type=Path, default=Path('outputs/financial_notes/borrowing_reconciliation.csv'))
+    parser.add_argument('--dataset', type=Path, default=Path('data/BIST30_KAP_2025-10-23_asof_2026-10-23'))
+    parser.add_argument('--output', type=Path, default=Path('data/financial_notes/borrowing_reconciliation.csv'))
     args = parser.parse_args(argv)
     reports = {(r.company_ticker, r.source_report_id): r for r in load_financial_reports(args.dataset)}
     reviews = tomllib.loads(DEFAULT_REVIEWS.read_text(encoding='utf-8'))['reviews']
@@ -33,7 +33,7 @@ def audit_all(argv=None):
         raise SystemExit(1)
 
 def audit_klgyo():
-    root = Path('outputs/peer_financials')
+    root = Path('data/peer_financials')
     reports = {r.source_report_id: r for r in load_financial_reports(root, supplemental_reviews_path=None) if r.company_ticker == 'KLGYO'}
     for report_id, expected in EXPECTED_DEBT_TRY.items():
         review = resolve_reviewed_borrowings(reports[report_id])

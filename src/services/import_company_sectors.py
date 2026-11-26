@@ -6,7 +6,7 @@ from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.orm import Session, sessionmaker
 
-from src.database import SessionLocal
+from src.database import get_session_factory
 from src.models import Company, CompanySectorHistory
 from src.sectors import SectorCatalog, load_sector_catalog
 
@@ -19,13 +19,15 @@ class SectorImportSummary:
 
 def import_company_sector_history(
     *,
-    session_factory: sessionmaker[Session] = SessionLocal,
+    session_factory: sessionmaker[Session] | None = None,
     sector_catalog: SectorCatalog | None = None,
 ) -> SectorImportSummary:
     """Doğrulanmış sektör kataloğunu mevcut şirketlere idempotent olarak aktar."""
     sectors = sector_catalog or load_sector_catalog()
     tickers = list(sectors.company_codes)
 
+    if session_factory is None:
+        session_factory = get_session_factory()
     with session_factory.begin() as session:
         company_ids = dict(
             session.execute(

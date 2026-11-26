@@ -8,7 +8,7 @@ from src.services.calculate_raw_ratios import RawRatioBatch, calculate_raw_ratio
 
 
 def main():
-    reports = load_financial_reports("outputs/BIST30_KAP_2025-10-23_asof_2026-10-23")
+    reports = load_financial_reports("data/BIST30_KAP_2025-10-23_asof_2026-10-23")
     results = []
     for offset in range(13):
         month_number = 2025 * 12 + 9 + offset

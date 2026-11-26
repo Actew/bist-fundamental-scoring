@@ -98,33 +98,33 @@ def prepare_collection_case(module, task, root, monkeypatch):
         write_rows(root, 'inventory.csv', [report])
         selected = dict(company_code='BIMAS', report_id='9001', source_url=file_url)
         write_rows(root, 'config/financial_note_documents.csv', [selected])
-        (root/'outputs/kap_capital_scope').mkdir(parents=True)
+        (root/'data/kap_capital_scope').mkdir(parents=True)
         args = ['--inventory-path', 'inventory.csv', '--download-selected', '--only-report-ids', '9001']
-        expected = 'outputs/financial_notes/BIMAS/9001/financial_report.pdf'
+        expected = 'data/financial_notes/BIMAS/9001/financial_report.pdf'
     elif task == 'ttm':
         write_rows(root, 'sources.csv', [dict(report, report_id='9001', currency='TRY', affected_cut_count='2')])
         args = ['--source-list', 'sources.csv', '--limit', '1']
-        expected = 'outputs/financial_notes/BIMAS/9001/financial_report.pdf'
+        expected = 'data/financial_notes/BIMAS/9001/financial_report.pdf'
     elif task == 'fx-cash':
         for ticker, rid, label in [('THYAO','1565996','Rapor İng'), ('PGSUS','1605480','Report EN.')]:
-            put(root, f'outputs/financial_notes/{ticker}/{rid}/attachments.json', [dict(url=file_url, label=label)])
-            put(root, f'outputs/financial_notes/{ticker}/{rid}/notice.html', parent)
-        expected = 'outputs/fx_cash_support/THYAO/1565996/english_report.pdf'
+            put(root, f'data/financial_notes/{ticker}/{rid}/attachments.json', [dict(url=file_url, label=label)])
+            put(root, f'data/financial_notes/{ticker}/{rid}/notice.html', parent)
+        expected = 'data/fx_cash_support/THYAO/1565996/english_report.pdf'
     elif task == 'peer-reviews':
         annual = module.PEER_ANNUAL if hasattr(module, 'PEER_ANNUAL') else module.ANNUAL
         put(root, '.cache/kap/disclosures/2025-01-01_fixture.json', [dict(disclosureIndex=rid, stockCodes=ticker,
             year=2024, period=4, subject='Finansal Rapor') for ticker, rid in annual.items()])
-        expected = 'outputs/peer_financials/reviews/GARFA/annual.pdf'
+        expected = 'data/peer_financials/reviews/GARFA/annual.pdf'
     elif task == 'support':
         monkeypatch.setattr(module, 'SOURCES', {'fixture.pdf':file_url})
-        expected = 'outputs/kap_capital_evidence/support/fixture.pdf'
+        expected = 'data/kap_capital_evidence/support/fixture.pdf'
     elif task == 'notices':
         notices = [SimpleNamespace(company_code='SASA', disclosure_id='9001',
             published_at=FixedClock(2025,10,10,18,tzinfo=ISTANBUL), summary='Sermaye', source_url=parent_url)]
         monkeypatch.setattr(module, 'index_capital_notices', lambda *_args, **_kwargs: notices)
         monkeypatch.setattr(module, 'load_sector_catalog', lambda: SimpleNamespace(company_codes=('SASA',)))
         args = ['--download', '--limit', '1']
-        expected = 'outputs/kap_capital_evidence/notices/SASA/9001/notice.html'
+        expected = 'data/kap_capital_evidence/notices/SASA/9001/notice.html'
     elif task == 'scope':
         companies = module.SCOPE_COMPANIES if hasattr(module,'SCOPE_COMPANIES') else module.COMPANIES
         for ticker in companies:
@@ -132,14 +132,14 @@ def prepare_collection_case(module, task, root, monkeypatch):
         for year in range(2023,2027):
             payload = [dict(disclosureIndex=9001, stockCodes='SASA', publishDate='10.10.2025 18:00:00',
                             subject='Sermaye Artırımı', summary='Sermaye', kapTitle='SASA')] if year==2025 else []
-            raw = put(root, f'outputs/kap_capital_scope/{year}.response.json', payload)
+            raw = put(root, f'data/kap_capital_scope/{year}.response.json', payload)
             body = dict(fromDate=f'{year}-01-01', toDate='2026-10-23' if year==2026 else f'{year}-12-31',
                         mkkMemberOidList=list(companies), subjectList=[])
-            put(root, f'outputs/kap_capital_scope/{year}.query.json',
+            put(root, f'data/kap_capital_scope/{year}.query.json',
                 dict(request=body, sha256=hashlib.sha256(raw.read_bytes()).hexdigest(), fetched_at=FixedClock.now(ISTANBUL).isoformat()))
-        put(root, 'outputs/kap_capital_evidence/notices/SASA/9001/notice.html', parent)
+        put(root, 'data/kap_capital_evidence/notices/SASA/9001/notice.html', parent)
         args = ['--offline']
-        expected = 'outputs/kap_capital_scope/notices/SASA/9001/notice.html'
+        expected = 'data/kap_capital_scope/notices/SASA/9001/notice.html'
     elif task in ('universe','peers'):
         ticker = 'AEFES' if task=='universe' else 'GARFA'
         html = ('<html><body><p>Sunum Para Birimi TL Finansal Tablo Niteliği Konsolide</p>'+
@@ -174,7 +174,7 @@ def prepare_collection_case(module, task, root, monkeypatch):
             monkeypatch.setattr(module, 'CarefulClient', TableClient)
             monkeypatch.setattr(module, 'PEER_CODES' if hasattr(module,'PEER_CODES') else 'EXPECTED_CODES', {ticker:'fixture'})
             monkeypatch.setattr(module, 'PEER_TICKERS' if hasattr(module,'PEER_TICKERS') else 'TICKERS', (ticker,))
-            expected='outputs/peer_financials/manifest.csv'
+            expected='data/peer_financials/manifest.csv'
     else:
         raise ValueError(task)
     return SimpleNamespace(args=args, expected=root/expected, pdf=pdf, parent=parent, calls=calls)
@@ -235,7 +235,7 @@ def test_careful_client_stops_after_one_denial_and_honors_saved_cooldown(status,
     monkeypatch.setattr(client.session,'request',denied)
     with pytest.raises(RuntimeError,match='no retry'):
         client.request('GET','https://www.kap.org.tr/fixture')
-    gate=json.loads((tmp_path/'outputs/kap_capital_scope/access_status.json').read_text())
+    gate=json.loads((tmp_path/'data/kap_capital_scope/access_status.json').read_text())
     assert datetime.fromisoformat(gate['retry_not_before'])==FixedClock.now(ISTANBUL)+timedelta(hours=1)
     with pytest.raises(RuntimeError,match='cooldown active'):
         client.request('GET','https://www.kap.org.tr/fixture')
@@ -244,13 +244,13 @@ def test_careful_client_stops_after_one_denial_and_honors_saved_cooldown(status,
 
 def test_ttm_conflicting_evidence_is_not_overwritten(tmp_path,monkeypatch):
     case=prepare_collection_case(documents,'ttm',tmp_path,monkeypatch)
-    folder=tmp_path/'outputs/financial_notes/BIMAS/9001'
+    folder=tmp_path/'data/financial_notes/BIMAS/9001'
     put(tmp_path,str(folder.relative_to(tmp_path)/'financial_report.pdf'),case.pdf)
     evidence=put(tmp_path,str(folder.relative_to(tmp_path)/'evidence.json'),dict(sha256='wrong',report_id='9001'))
     before=evidence.read_bytes()
     documents.collect_ttm_sources(case.args)
     assert evidence.read_bytes()==before
-    log=json.loads((tmp_path/'outputs/ttm_source_collection/latest_run.json').read_text())
+    log=json.loads((tmp_path/'data/ttm_source_collection/latest_run.json').read_text())
     assert log[0]['status']=='STOPPED' and 'conflicts' in log[0]['error']
 
 
@@ -306,7 +306,7 @@ def test_capital_collection_does_not_retry_or_certify_after_denial(tmp_path,monk
     monkeypatch.setattr(requests.Session,'get',denied)
     capital.collect_notices(['--download'])
     assert len(calls)==1
-    folder=tmp_path/'outputs/kap_capital_evidence'
+    folder=tmp_path/'data/kap_capital_evidence'
     rows=list(csv.DictReader((folder/'notice_manifest.csv').open(encoding='utf-8-sig')))
     assert [r['download_status'] for r in rows]==['RATE_LIMITED','NOT_DOWNLOADED','NOT_DOWNLOADED']
     assert all(r['share_count_verified']=='False' for r in rows)

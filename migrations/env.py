@@ -1,6 +1,6 @@
 import configparser
 
-from src.database import Base, DATABASE_URL
+from src.database import Base, get_database_url
 from src import models
 
 from logging.config import fileConfig
@@ -25,7 +25,7 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
 
-config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
+config.set_main_option("sqlalchemy.url", get_database_url().replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

@@ -86,7 +86,7 @@ def resolve_equity_table_comparative(report, *, period_end, reviews_path=REVIEWS
         validate_note_source(report, row, archive_root=archive_root)
         if period_end != report.period_end.replace(year=report.year-1):
             raise ValueError('Wrong same-quarter comparative date')
-        folder = Path(archive_root)/'outputs/financial_notes'/report.company_ticker/report.source_report_id
+        folder = Path(archive_root)/'data/financial_notes'/report.company_ticker/report.source_report_id
         pages = folder/'pages.json'
         if hashlib.sha256(pages.read_bytes()).hexdigest() != row['pages_sha256']:
             raise ValueError('Equity extraction changed')

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import tomllib
 
+from src.file_io import data_path
 from src.ratios.results import RatioStatus
 from src.sectors import load_sector_catalog
 
@@ -212,14 +213,14 @@ def load_momentum_inputs(dataset, *, settings):
     from src.providers.datastore import load_reviewed_price_bases
     from src.providers.dividends import load_reviewed_dividends
     from src.providers.datastore_identity import DEFAULT_TICKER_HISTORY,load_datastore_ticker_history
-    dataset=Path(dataset)
+    dataset=data_path(dataset)
     identity=load_datastore_ticker_history(archive_root=settings.path('evidence_root'))
     paths=[dataset/'manifest.json',dataset/'datastore_daily_prices.csv',settings.path('capital_timeline'),
            settings.path('dividend_reviews'),settings.path('price_basis_reviews'),DEFAULT_TICKER_HISTORY]
     paths.extend(a.evidence_path for a in identity.aliases)
     for name,key in [('dividend_reviews','events'),('price_basis_reviews','evidence')]:
         review=json.loads(settings.path(name).read_text(encoding='utf-8'))
-        paths.extend(settings.path('evidence_root')/r['source_path'] for r in review[key])
+        paths.extend(data_path(r['source_path'], root=settings.path('evidence_root')) for r in review[key])
     hashes={str(p.resolve()):digest(p) for p in paths}
     if any(digest(a.evidence_path)!=a.evidence_sha256 for a in identity.aliases):
         raise ValueError('Momentum ticker identity evidence changed')

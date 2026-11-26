@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import DateTime, Select, case, cast, func, select
 from sqlalchemy.orm import Session
 
 from src.models import Company, FinancialReport
@@ -9,6 +9,16 @@ from src.models import Company, FinancialReport
 def _validate_as_of(as_of: datetime) -> None:
     if as_of.tzinfo is None:
         raise ValueError("as_of saat dilimi içermeli")
+
+
+def _revision_order():
+    metadata = FinancialReport.report_metadata
+    revision_time = func.coalesce(
+        cast(metadata['origin_published_at'].as_string(), DateTime(timezone=True)),
+        case((func.coalesce(metadata['version_id'].as_string(), '') != '', FinancialReport.published_at),
+             else_=FinancialReport.available_at),
+    )
+    return revision_time.desc(), FinancialReport.version.desc(), FinancialReport.available_at.desc()
 
 
 def build_latest_report_as_of_query(
@@ -28,8 +38,7 @@ def build_latest_report_as_of_query(
         )
         .order_by(
             FinancialReport.period_end.desc(),
-            FinancialReport.available_at.desc(),
-            FinancialReport.version.desc(),
+            *_revision_order(),
         )
         .limit(1)
     )
@@ -68,8 +77,7 @@ def build_preferred_report_as_of_query(
         .order_by(
             FinancialReport.period_end.desc(),
             FinancialReport.is_consolidated.desc(),
-            FinancialReport.available_at.desc(),
-            FinancialReport.version.desc(),
+            *_revision_order(),
         )
         .limit(1)
     )
@@ -103,8 +111,7 @@ def build_universe_reports_as_of_query(
         order_by=(
             FinancialReport.period_end.desc(),
             FinancialReport.is_consolidated.desc(),
-            FinancialReport.available_at.desc(),
-            FinancialReport.version.desc(),
+            *_revision_order(),
         ),
     ).label("report_rank")
     ranked_reports = (
