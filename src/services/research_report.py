@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import tomllib
 
-from src.file_io import data_path, digest, read_csv
+from src.file_io import data_path, digest, display_path, read_csv
 
 REPORT_FILES = ('report.html', 'report.json', 'workflow.json')
 LIMITATIONS = {
@@ -146,7 +146,7 @@ def write_combined_report(folder):
         historical_validated=False, fully_validated_backtest=False,
         automatic_winner_selection=False, start_date=start, end_date=end,
         selection_rule=manifest.get('selection_rule','day_23'),
-        ratio_snapshot=manifest['snapshot'], ratio_months=manifest['ratio_months'],
+        ratio_snapshot=display_path(manifest['snapshot']), ratio_months=manifest['ratio_months'],
         selection_universe=scores['selection_universe'],
         ratio_catalog={r['code']: {k: r[k] for k in ('name_tr', 'unit', 'formula', 'sector_notes')}
                        for r in catalog['ratios']},

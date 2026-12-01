@@ -70,3 +70,14 @@ def write_csv(path, rows, fields=None, *, fallback_fields=None):
 
 def digest(path):
     return hashlib.sha256(data_path(path).read_bytes()).hexdigest()
+
+
+def display_path(path):
+    """Path for shareable reports: relative to the project, never the user's home.
+
+    Paths outside the project keep only their file or folder name.
+    """
+    resolved = Path(path).resolve()
+    if resolved.is_relative_to(PROJECT_ROOT):
+        return resolved.relative_to(PROJECT_ROOT).as_posix()
+    return resolved.name

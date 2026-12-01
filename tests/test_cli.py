@@ -55,3 +55,9 @@ def test_parse_no_arguments_rejects_unknown_options():
 def test_parse_no_arguments_accepts_no_options():
     from src.cli import parse_no_arguments
     parse_no_arguments('Audit something.', [])
+
+
+def test_display_path_hides_home_directory(tmp_path):
+    from src.file_io import PROJECT_ROOT, display_path
+    assert display_path(PROJECT_ROOT / 'outputs' / 'scores') == 'outputs/scores'
+    assert display_path(tmp_path / 'outside' / 'scores') == 'scores'
