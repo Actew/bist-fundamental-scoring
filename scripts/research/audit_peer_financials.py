@@ -4,6 +4,7 @@ import json
 import hashlib
 from collections import Counter
 from pathlib import Path
+from src.cli import run_main
 from src.providers.peer_universe import load_peer_data
 from src.sectors import load_sector_catalog
 
@@ -53,4 +54,5 @@ def main():
     print(json.dumps(summary))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    run_main(main)

@@ -2,6 +2,7 @@ import argparse
 from datetime import date
 from pathlib import Path
 
+from src.cli import run_main
 from src.file_io import write_csv
 from src.sectors import load_company_registry, load_sector_catalog
 from src.sectors.catalog import DEFAULT_COMPANY_SECTORS_PATH, DEFAULT_ADDITIONAL_SECTORS_PATH
@@ -67,4 +68,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)

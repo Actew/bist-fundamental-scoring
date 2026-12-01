@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 
+from src.cli import run_main
 from src.market_sessions import (CALENDAR_START,CALENDAR_END,CLOSED,HALF_DAYS,ACTION_CODES,
     expected_sessions,corporate_actions,holding_event_eligible,price_issues)
 from src.services.market_audit import audit,audit_portfolio_inputs
@@ -57,4 +58,5 @@ def main():
               args.output or settings.path('market_audit_output'),run_settings=settings)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    run_main(main)

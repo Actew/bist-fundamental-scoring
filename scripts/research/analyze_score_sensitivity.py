@@ -11,6 +11,7 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
+from src.cli import run_main
 from src.file_io import read_csv, write_csv as _write_csv
 from src.providers.materiality import load_policy, WARNING
 from scripts.research import run_tool
@@ -456,4 +457,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

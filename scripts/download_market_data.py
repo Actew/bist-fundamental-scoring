@@ -4,6 +4,7 @@ import argparse
 from datetime import date
 from pathlib import Path
 
+from src.cli import run_main
 from src.sectors import load_sector_catalog
 from src.providers.kap_dataset import load_financial_reports
 from src.services.market_data_pipeline import (
@@ -88,4 +89,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)

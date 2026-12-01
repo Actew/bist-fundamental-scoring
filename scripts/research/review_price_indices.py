@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tomllib
 
+from src.cli import run_main
 from src.providers.price_index import extract_cpi_table
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,4 +43,5 @@ def main():
     print(json.dumps(dict(verified_tables=len(accepted), rejected_tables=sum(r['status']=='REJECTED' for r in audit))))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    run_main(main)

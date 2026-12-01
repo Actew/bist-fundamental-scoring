@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from src.cli import run_main
 from src.providers.fx_measurement import INCOME_METRICS, income_policy, cash_policy, unchanged_policy, policy_continuity
 from src.providers.cash_flow_evidence import corroborate_depreciation, cash_bridge
 
@@ -101,4 +102,5 @@ def main():
                           depreciation_verified=sum(r['depreciation_status']=='VERIFIED' for r in audit))))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    run_main(main)

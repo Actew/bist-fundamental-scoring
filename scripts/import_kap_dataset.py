@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from src.cli import run_main
 from src.services.import_financial_reports import import_kap_dataset, load_company_rows
 from src.sectors import load_sector_catalog
 
@@ -31,4 +32,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)

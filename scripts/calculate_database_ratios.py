@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 
 from scripts.calculate_raw_ratios import _aware_datetime
+from src.cli import run_main
 from src.services.database_ratios import calculate_database_ratios
 from src.sectors import load_sector_catalog
 
@@ -27,4 +28,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)

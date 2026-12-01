@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 import re
+from src.cli import run_main
 from src.providers.price_index import normalized
 from src.providers.kap_dataset import load_financial_reports
 from src.providers.fx_measurement import compact
@@ -119,4 +120,4 @@ def audit_cash():
 def main(argv=None):
     run_tool({'inspect-fx': inspect_fx, 'inspect-cash': inspect_cash, 'audit-fx': audit_fx, 'audit-cash': audit_cash}, argv=argv, passthrough={'audit-all'})
 if __name__ == '__main__':
-    main()
+    run_main(main)

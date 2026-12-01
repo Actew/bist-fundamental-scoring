@@ -18,6 +18,7 @@ import sys
 from bs4 import BeautifulSoup
 
 from scripts.research import run_tool
+from src.cli import run_main
 from src.file_io import write_csv as _write_csv
 from src.normalization.financial_items import normalize_item_name
 from src.providers.capital_timeline import load_reviewed_capital_timeline, select_capital_event
@@ -424,4 +425,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

@@ -3,6 +3,7 @@ from scripts.research import write_csv, run_tool
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
+from src.cli import run_main
 from src.providers.kap_dataset import load_financial_reports
 from src.providers.peer_universe import load_peer_data
 from src.providers.kap_capital import ISTANBUL
@@ -126,4 +127,4 @@ def plan_october():
 def main(argv=None):
     run_tool({'plan-ttm': plan_ttm, 'plan-balances': plan_balances, 'plan-october': plan_october}, argv=argv, passthrough={'audit-all'})
 if __name__ == '__main__':
-    main()
+    run_main(main)

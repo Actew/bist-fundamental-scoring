@@ -5,6 +5,7 @@ from fnmatch import fnmatchcase
 from datetime import date
 from pathlib import Path
 
+from src.cli import run_main
 from src.sectors import load_sector_catalog
 from src.services.import_datastore import import_datastore_sources
 
@@ -68,4 +69,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)

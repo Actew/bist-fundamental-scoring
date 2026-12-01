@@ -19,6 +19,7 @@ import requests
 
 from scripts.build_bist30_kap_dataset import pdf_payload, retry_not_before
 from scripts.research import run_tool
+from src.cli import run_main
 from src.normalization.financial_items import normalize_item_name
 from src.providers.kap_capital import ISTANBUL, index_capital_notices, parse_capital_html
 from src.sectors import load_sector_catalog
@@ -292,4 +293,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

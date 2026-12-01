@@ -28,6 +28,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from scripts.research import run_tool
+from src.cli import run_main
 from src.providers.kap_capital import ISTANBUL
 
 
@@ -1185,6 +1186,6 @@ def main(argv=None):
 
 if __name__ == '__main__':
     try:
-        main()
+        run_main(main)
     except KeyboardInterrupt:
         sys.exit(130)

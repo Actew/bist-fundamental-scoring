@@ -3,6 +3,7 @@ from datetime import date, datetime
 import hashlib
 import json
 from pathlib import Path
+from src.cli import run_main
 from src.providers.measurement_basis import header_proves_restated_date, policy_proves_nominal_date, policy_proves_restated_date
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,4 +78,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

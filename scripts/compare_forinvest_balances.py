@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import sys
 
+from src.cli import run_main
 from src.services.forinvest_balances import compare_forinvest_balances,review_forinvest_collection
 
 
@@ -50,4 +51,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

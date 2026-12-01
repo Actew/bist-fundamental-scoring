@@ -4,6 +4,7 @@ import argparse
 import csv
 from pathlib import Path
 import tomllib
+from src.cli import run_main
 from src.providers.borrowing_notes import DEFAULT_REVIEWS, resolve_reviewed_borrowings
 from src.providers.kap_dataset import load_financial_reports
 import json
@@ -77,4 +78,4 @@ def audit_klgyo():
 def main(argv=None):
     run_tool({'audit-all': audit_all, 'audit-klgyo': audit_klgyo}, argv=argv, passthrough={'audit-all'})
 if __name__ == '__main__':
-    main()
+    run_main(main)

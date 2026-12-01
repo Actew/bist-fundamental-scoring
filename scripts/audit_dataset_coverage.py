@@ -15,6 +15,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from scripts.research import run_tool
+from src.cli import run_main
 from src.file_io import read_csv, write_csv as _write_csv, digest
 from src.market_sessions import monthly_cutoffs
 from src.providers.kap_capital import ISTANBUL
@@ -632,4 +633,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

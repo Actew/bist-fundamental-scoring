@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 
+from src.cli import run_main
 from src.file_io import write_csv, digest
 from src.market_sessions import monthly_cutoffs
 from src.run_settings import DEFAULT_RUN_SETTINGS, load_run_settings, run_settings_from_args
@@ -97,4 +98,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

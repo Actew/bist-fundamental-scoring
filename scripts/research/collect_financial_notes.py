@@ -20,6 +20,7 @@ from pypdf import PdfReader
 
 from scripts.build_bist30_kap_dataset import CarefulClient, PEER_ROOT, pdf_payload, retry_not_before, sha256
 from scripts.research import run_tool
+from src.cli import run_main
 from src.providers.kap_capital import ISTANBUL
 
 ROOT = Path('data/financial_notes')
@@ -324,4 +325,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
+    run_main(main)

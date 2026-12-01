@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from src.cli import run_main
 from src.providers.kap_dataset import load_financial_reports
 from src.services.calculate_raw_ratios import RawRatioBatch, calculate_raw_ratio_universe
 
@@ -28,4 +29,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)
