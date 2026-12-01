@@ -1,7 +1,6 @@
-import configparser
 
 from src.database import Base, get_database_url
-from src import models
+from src import models  # noqa: F401  (registers models on Base.metadata)
 
 from logging.config import fileConfig
 

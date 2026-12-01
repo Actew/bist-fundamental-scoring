@@ -1,0 +1,31 @@
+[project]
+name = "bist-fundamental-scoring"
+version = "0.1.0"
+description = "Point-in-time fundamental scoring, stock selection and backtesting for Borsa Istanbul (BIST) using KAP financial statements"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Halil İbrahim Akalan" }]
+requires-python = ">=3.14"
+# Runtime dependencies are pinned in requirements.txt.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = [".venv", "outputs", ".cache", ".git", ".idea"]
+
+[tool.ruff]
+target-version = "py314"
+extend-exclude = ["data", "outputs"]
+
+[tool.ruff.lint]
+# Default rules (E4, E7, E9, F). The code base uses a compact one-line style,
+# so these style-only rules are ignored until a separate formatting pass.
+ignore = [
+    "E701", # multiple statements on one line (colon)
+    "E702", # multiple statements on one line (semicolon)
+    "E731", # lambda assignment
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts re-export helpers that tests import or patch through them.
+"scripts/**" = ["F401"]
