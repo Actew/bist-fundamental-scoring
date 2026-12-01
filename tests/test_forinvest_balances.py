@@ -27,6 +27,27 @@ OBSERVED = datetime(2026, 11, 22, 15, tzinfo=timezone.utc)
 PUBLISHED = datetime(2026, 8, 17, 19, tzinfo=timezone.utc)
 
 
+@pytest.fixture(autouse=True)
+def isolated_price_policy(tmp_path, monkeypatch):
+    """Point the adjusted-price policy at temporary evidence files.
+
+    The real evidence lives in the local, git-ignored data archive, so tests
+    must not depend on it.
+    """
+    import src.company_data_rules as rules
+    policy = rules.load_company_data_rules()['price_policies']['FORINVEST_DAILY']
+    evidence_dir = tmp_path / 'price_policy_evidence'
+    evidence_dir.mkdir()
+    evidence = []
+    for item in policy['evidence']:
+        path = evidence_dir / Path(item['path']).name
+        path.write_text('{}', encoding='utf-8')
+        evidence.append({'path': str(path),
+                         'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+    monkeypatch.setattr(rules, 'forinvest_price_policy',
+                        lambda **_: {**policy, 'evidence': evidence})
+
+
 def envelope():
     data = {}
     for company in ('ASTOR', 'EKGYO'):
