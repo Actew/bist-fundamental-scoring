@@ -52,10 +52,10 @@ connections blocked: zero connection attempts and identical results.
 
 | Threat | Where | Current control | Gap |
 |---|---|---|---|
-| Tampering with archived data | B2 | SHA-256 receipts, new-output-only folders | Some research scripts overwrite files in `data/` |
+| Tampering with archived data | B2 | SHA-256 receipts, new-output-only folders; option-less scripts only run without arguments | Some research scripts rewrite their fixed files in `data/` |
 | Spoofed source | B1 | HTTPS, fixed host lists | MCP server identity depends on the client setup |
 | Secret disclosure | `.env`, MCP session | `.env` git-ignored, password never in code | Dev-side MCP token storage not reviewed yet |
-| Information disclosure | B4 | – | Outputs record absolute local paths |
+| Information disclosure | B4 | `report.html` shows project-relative paths | JSON receipts (`summary.json`, `manifest.json`, `workflow.json`) keep absolute local paths for provenance; do not share them |
 | Injection | B3, B4 | ORM only, no raw SQL with input | `report.html` escaping and CSV formula injection not reviewed yet |
 | Denial of service (self) | B1 | Rate-limit stop, pause between KAP requests | – |
 | Supply chain | dependencies | Version ranges, pip-audit clean for fresh install | No lock file; unofficial `borsapy` |
