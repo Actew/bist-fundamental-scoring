@@ -1,0 +1,72 @@
+# Security and threat model
+
+BIST Fundamental Scoring is a local, single-user research tool. It has no web
+server, no login and no public API. Security work therefore focuses on three
+assets:
+
+1. **Data integrity**: point-in-time correctness is the value of the project.
+   A silently changed archive would produce wrong scores and backtests.
+2. **Secrets**: the PostgreSQL password in `.env` and the OAuth session of the
+   ForInvest MCP client.
+3. **Public repository hygiene**: no secrets, licensed data or personal data
+   in git.
+
+## Data flow and trust boundaries
+
+```
+ External sources (untrusted)          Local archive (trusted after checks)        Outputs
+ ----------------------------          ------------------------------------        -------
+ KAP  www.kap.org.tr  ── requests ──►  data/  ZIP + JSON receipts (sha256)  ──┐
+ Borsa Istanbul DataStore ── manual ─►  data/  CSV downloads + manifest      ──┼─► parse/normalize ─► ratios ─► scores ─► portfolio ─► outputs/
+ ForInvest  (MCP, OAuth)  ── agent ──►  data/  MCP CallToolResult JSON       ──┤         │                                              (CSV, JSON,
+ borsapy (unofficial)     ── library ─► data/market_data (prototype only)   ──┘         └─► PostgreSQL (optional, --input-source database)   report.html)
+```
+
+Trust boundaries:
+
+- **B1 Internet → archive.** Only collection commands cross it. They use HTTPS,
+  fixed hosts, timeouts, and stop on HTTP 403/429 without retrying.
+- **B2 Archive → calculation.** Inputs are read from `data/` and checked against
+  recorded SHA-256 receipts. Reports carry `available_at`/`observed_at`, so no
+  value can be used before it was public.
+- **B3 Calculation → database.** Optional. Database access uses SQLAlchemy ORM
+  with bound parameters; credentials come only from `DATABASE_URL`.
+- **B4 Outputs → people.** `report.html` and CSV files may be shared. Text in
+  them comes from external sources.
+
+## External APIs and runtime dependency
+
+| Source | How it is collected | Stored in | Needed at runtime? |
+|---|---|---|---|
+| KAP | `requests`, HTTPS, fixed host | `data/` ZIP/JSON with sha256 | No |
+| Borsa Istanbul DataStore | Manual download with the user's own account | `data/datastore_*` + manifest | No |
+| ForInvest | MCP client with OAuth (outside this repo) | `data/forinvest_*` JSON | No |
+| borsapy (unofficial) | Python library | `data/market_data` | No |
+| PostgreSQL | Docker Compose | Docker volume | No (optional input source) |
+
+The main workflow (`build_research_scores --input-source local`,
+`run_portfolio`, `compare_strategies`) was run with all outbound network
+connections blocked: zero connection attempts and identical results.
+
+## Threats (STRIDE, short)
+
+| Threat | Where | Current control | Gap |
+|---|---|---|---|
+| Tampering with archived data | B2 | SHA-256 receipts, new-output-only folders | Some research scripts overwrite files in `data/` |
+| Spoofed source | B1 | HTTPS, fixed host lists | MCP server identity depends on the client setup |
+| Secret disclosure | `.env`, MCP session | `.env` git-ignored, password never in code | Dev-side MCP token storage not reviewed yet |
+| Information disclosure | B4 | – | Outputs record absolute local paths |
+| Injection | B3, B4 | ORM only, no raw SQL with input | `report.html` escaping and CSV formula injection not reviewed yet |
+| Denial of service (self) | B1 | Rate-limit stop, pause between KAP requests | – |
+| Supply chain | dependencies | Version ranges, pip-audit clean for fresh install | No lock file; unofficial `borsapy` |
+
+## Data licensing
+
+DataStore and ForInvest data are licensed to the user and are **not** part of
+this repository (`data/` and `outputs/` are git-ignored). Any demo dataset must
+be synthetic or clearly redistributable.
+
+## Reporting
+
+This is a personal research project. Please report security issues privately
+to the repository owner through GitHub.
