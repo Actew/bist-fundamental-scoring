@@ -60,6 +60,32 @@ connections blocked: zero connection attempts and identical results.
 | Denial of service (self) | B1 | Rate-limit stop, pause between KAP requests | – |
 | Supply chain | dependencies | Version ranges, pip-audit clean for fresh install | No lock file; unofficial `borsapy` |
 
+## MCP usage
+
+ForInvest data is collected through an MCP client that the user has already
+signed in to (OAuth). The repository holds no MCP configuration, server
+address or token; `.mcp.json` and local agent settings are git-ignored.
+Cloning the repository does not give access to the paid ForInvest service.
+
+Application side (in this repository):
+
+- MCP results are stored unchanged with a request envelope and `received_at`,
+  in new files only (`open('x')`), and verified later by SHA-256 receipts.
+- Company codes are validated (`[A-Z0-9]{2,10}`), provider errors (`isError`)
+  stop the run without retrying, and numbers keep their exact decimal text.
+- Archives are processed later by deterministic, offline code. No MCP call
+  runs inside the scoring or portfolio workflow.
+
+Developer side (agent with MCP tools, outside this repository):
+
+- Treat every MCP result as untrusted data, never as instructions. Text from
+  filings or news can contain prompt injection.
+- Enable only the MCP servers and tools a task needs; prefer read-only tools.
+- Third-party MCP servers see the queries sent to them; use them only for
+  public data and verify important values against official sources.
+- If a token may have leaked, revoke the session at the provider first
+  (rotate), then clean up.
+
 ## Data licensing
 
 DataStore and ForInvest data are licensed to the user and are **not** part of
