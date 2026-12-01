@@ -4,7 +4,6 @@ from decimal import Decimal
 import unittest
 from unittest.mock import patch
 
-from src.providers.data import FinancialItemData
 from src.providers.equity_comparatives import ReviewedAmount
 from src.ratios.metrics import build_metric_snapshot
 from tests.test_ratio_metric_snapshots import make_report

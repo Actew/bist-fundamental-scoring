@@ -77,7 +77,9 @@ def test_mavi_interim_balance_recognizes_previous_january_year_end(tmp_path):
 
 
 def test_expansion_archive_uses_exact_cached_kap_notice_without_network(tmp_path,monkeypatch):
-    import hashlib,json,zipfile
+    import hashlib
+    import json
+    import zipfile
     from types import SimpleNamespace
     from scripts.build_bist30_kap_dataset import build_expansion_dataset,quarter_slices
     import requests

@@ -4,7 +4,7 @@ from decimal import Decimal
 import unittest
 
 from src.providers.data import FinancialItemData, FinancialReportData
-from src.ratios.metrics import MetricValue, make_metric_snapshot
+from src.ratios.metrics import make_metric_snapshot
 from src.services.score_sensitivity import (compare_decisions, normalize_weights,
     perturb_one_weight, transitive_cross_release_metrics, transform_snapshot)
 

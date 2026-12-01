@@ -1,11 +1,9 @@
 """Editable strategy controls, source-snapshot replay and comparison isolation."""
 import argparse
-from collections import Counter
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal as D
 import json
-from pathlib import Path
 
 import pytest
 
@@ -134,7 +132,7 @@ def snapshot_fixture(tmp_path):
     scored=score_saved_batches((source,))
     # Produce the frozen score files using the actual production writer.
     score_folder=tmp_path/'reference'
-    info=write_saved_scores(score_folder,batches=(source,),scored=scored,strategy_path=DEFAULT_STRATEGY,snapshot_folder=folder)
+    write_saved_scores(score_folder,batches=(source,),scored=scored,strategy_path=DEFAULT_STRATEGY,snapshot_folder=folder)
     for name in ('company_scores.csv','ratio_score_components.csv','selected_candidates.csv','strategy.toml','summary.json'):
         (folder/name).write_bytes((score_folder/name).read_bytes())
     return folder,source,base

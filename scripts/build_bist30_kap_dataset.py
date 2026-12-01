@@ -1023,7 +1023,6 @@ def build_expansion_dataset(argv=None):
     plan_path.write_text(serialized,encoding='utf-8')
 
     class ExpansionClient(KapClient):
-        request = CarefulClient.request
         request_json = CarefulClient.request_json
 
         def request(self, method, url, **kwargs):

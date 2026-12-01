@@ -9,7 +9,6 @@ import unittest
 from unittest.mock import patch
 
 from scripts.research.collect_financial_notes import choose_attachment
-from src.providers.data import FinancialItemData
 from src.providers.measurement_basis import MeasurementBasis
 from src.providers.measurement_basis import guard_ttm_measurement_bases
 from src.providers.price_index import extract_cpi_table, resolve_price_index_ratio

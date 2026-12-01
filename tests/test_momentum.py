@@ -2,7 +2,6 @@
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from decimal import Decimal as D
-from pathlib import Path
 from types import SimpleNamespace
 import json
 
@@ -110,7 +109,7 @@ def test_action_on_anchor_day_is_not_adjusted_twice():
 
 
 def test_variant_keeps_all_financial_rules_and_filters_before_top_five():
-    from tests.test_strategy_experiments import batch,STAMP
+    from tests.test_strategy_experiments import batch
     base=load_research_strategy()[0];variant=load_research_strategy(VARIANT)[0]
     assert all(base[k]==variant[k] for k in ('weights','filters','caps'))
     assert all(v==variant['strategy'][k] for k,v in base['strategy'].items() if k!='id')

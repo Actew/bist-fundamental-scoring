@@ -366,7 +366,7 @@ def write_report(output):
 
     summary = json.loads((output / 'summary.json').read_text(encoding='utf-8'))
     companies, periods, metrics = read('company_summary.csv'), read('company_period_items.csv'), read('monthly_metrics.csv')
-    ratios, raw, market = read('monthly_ratios.csv'), read('report_items.csv'), read('monthly_market_inputs.csv')
+    ratios, _raw, market = read('monthly_ratios.csv'), read('report_items.csv'), read('monthly_market_inputs.csv')
     selected = [r for r in companies if r['role'] == 'selection']
     quality = [r for r in ratios if r['role'] == 'selection' and r['in_financial_quality_score'] == 'True']
     gaps = [r for r in metrics if r['role'] == 'selection' and r['required_by_quality_score'] == 'True'

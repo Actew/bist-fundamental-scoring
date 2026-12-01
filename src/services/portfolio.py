@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from datetime import date, datetime, time
 from decimal import Decimal, ROUND_FLOOR, localcontext
 
-from src.providers.dividends import CashDividendEvent
 from src.providers.kap_capital import ISTANBUL
 from src.services.portfolio_policy import PortfolioPolicy, dividend_cash_per_unit
 from src.company_data_rules import TradingHalt

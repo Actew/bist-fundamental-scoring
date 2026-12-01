@@ -1,5 +1,4 @@
 """Onboarding cannot silently widen fixed selection or change sector/scope rules."""
-import csv
 from dataclasses import replace
 from datetime import date, datetime, timezone
 import json

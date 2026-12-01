@@ -4,7 +4,6 @@ from decimal import Decimal
 import unittest
 
 from src.providers.cash_flow_evidence import cash_bridge, corroborate_depreciation
-from src.providers.data import FinancialItemData
 from src.providers.fx_measurement import cash_policy, policy_continuity
 from tests.test_ratio_metric_snapshots import make_report
 

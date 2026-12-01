@@ -1,7 +1,6 @@
 """Consolidated research commands keep source, warning and selection invariants."""
 from collections import Counter
 from decimal import Decimal
-import hashlib
 import json
 from pathlib import Path
 import subprocess

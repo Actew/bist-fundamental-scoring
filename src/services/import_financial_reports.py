@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from src.database import get_session_factory
 from src.models import Company, CompanySectorHistory, FinancialItem, FinancialReport
-from src.providers.data import FinancialReportData
 from src.providers.database_ratios import serialize_report_metadata
 from src.providers.kap_dataset import load_financial_reports
 from src.services.point_in_time import report_known_at

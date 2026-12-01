@@ -3,7 +3,6 @@ from dataclasses import replace
 from datetime import date, datetime
 from decimal import Decimal as D, localcontext
 import csv
-import hashlib
 import json
 
 import pytest
