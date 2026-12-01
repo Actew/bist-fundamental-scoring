@@ -28,7 +28,7 @@ Excel okumak için `openpyxl` gereklidir; yeni Excel dosyası yazılmaz.
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.import_datastore `
   --valuations outputs/datastore_sample_202506/oran202506.xlsx `
-  --prices "C:\Users\HALİL\Downloads\PP_GUNSONUFIYATHACIM.M.202610.csv" `
+  --prices "$env:USERPROFILE\Downloads\PP_GUNSONUFIYATHACIM.M.202610.csv" `
   --output data/datastore_import_sample_v2
 ```
 
@@ -43,8 +43,8 @@ Dosyaları ürün bazında iki klasörde tutmak yeterlidir. Komutu proje kökün
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.import_datastore `
-  --valuations "C:\Users\HALİL\Downloads\bist_degerleme" `
-  --prices "C:\Users\HALİL\Downloads\bist_gunluk" `
+  --valuations "$env:USERPROFILE\Downloads\bist_degerleme" `
+  --prices "$env:USERPROFILE\Downloads\bist_gunluk" `
   --price-start 2025-10-23 --price-end 2026-10-23 `
   --valuation-start 2025-09-01 --valuation-end 2026-09-30 `
   --output outputs/datastore_full_v1
