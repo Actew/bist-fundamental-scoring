@@ -4,7 +4,7 @@ import json
 import hashlib
 from collections import Counter
 from pathlib import Path
-from src.cli import run_main
+from src.cli import parse_no_arguments, run_main
 from src.providers.peer_universe import load_peer_data
 from src.sectors import load_sector_catalog
 
@@ -55,4 +55,5 @@ def main():
 
 
 if __name__=='__main__':
+    parse_no_arguments(__doc__)
     run_main(main)

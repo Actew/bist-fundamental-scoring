@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from src.cli import run_main
+from src.cli import parse_no_arguments, run_main
 from src.providers.fx_measurement import INCOME_METRICS, income_policy, cash_policy, unchanged_policy, policy_continuity
 from src.providers.cash_flow_evidence import corroborate_depreciation, cash_bridge
 
@@ -103,4 +103,5 @@ def main():
 
 
 if __name__=='__main__':
+    parse_no_arguments(__doc__)
     run_main(main)

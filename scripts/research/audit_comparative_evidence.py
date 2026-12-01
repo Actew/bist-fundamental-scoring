@@ -4,7 +4,7 @@ from datetime import date
 from pathlib import Path
 import tomllib
 
-from src.cli import run_main
+from src.cli import parse_no_arguments, run_main
 from src.providers.equity_comparatives import DEFAULT_REVIEWS, resolve_equity_comparative, resolve_prior_fy_profit
 from src.providers.kap_dataset import load_financial_reports
 from src.providers.supplemental_financials import DEFAULT_REVIEWS as SUPPLEMENTAL_REVIEWS
@@ -60,4 +60,5 @@ def main():
 
 
 if __name__ == '__main__':
+    parse_no_arguments(__doc__)
     run_main(main)

@@ -35,3 +35,23 @@ def test_success_returns_normally():
     calls = []
     run_main(lambda: calls.append(True))
     assert calls == [True]
+
+
+def test_parse_no_arguments_supports_help(capsys):
+    from src.cli import parse_no_arguments
+    with pytest.raises(SystemExit) as exit_info:
+        parse_no_arguments('Audit something.', ['--help'])
+    assert exit_info.value.code == 0
+    assert 'Audit something.' in capsys.readouterr().out
+
+
+def test_parse_no_arguments_rejects_unknown_options():
+    from src.cli import parse_no_arguments
+    with pytest.raises(SystemExit) as exit_info:
+        parse_no_arguments('Audit something.', ['--output', 'x'])
+    assert exit_info.value.code == 2
+
+
+def test_parse_no_arguments_accepts_no_options():
+    from src.cli import parse_no_arguments
+    parse_no_arguments('Audit something.', [])

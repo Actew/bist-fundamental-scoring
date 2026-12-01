@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import tomllib
 from collections import Counter
-from src.cli import run_main
+from src.cli import parse_no_arguments, run_main
 
 ROOT=Path(__file__).resolve().parents[2]
 OUTPUT=ROOT/'outputs/ttm_source_completion'
@@ -101,4 +101,5 @@ def main():
 
 
 if __name__=='__main__':
+    parse_no_arguments(__doc__)
     run_main(main)

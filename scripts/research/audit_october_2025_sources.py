@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from src.cli import run_main
+from src.cli import parse_no_arguments, run_main
 from src.providers.balance_measurement import balance_basis
 from src.providers.borrowing_notes import validate_note_source
 from src.providers.kap_dataset import load_financial_reports
@@ -57,4 +57,5 @@ def main():
 
 
 if __name__=='__main__':
+    parse_no_arguments(__doc__)
     run_main(main)
