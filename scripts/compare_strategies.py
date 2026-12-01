@@ -3,6 +3,7 @@ import argparse
 from decimal import Decimal
 from pathlib import Path
 
+from src.cli import run_main
 from src.run_settings import DEFAULT_RUN_SETTINGS, RunSettings, load_run_settings, portfolio_settings_from_args, run_settings_from_args
 from src.services.portfolio_runs import run as run_portfolio_command
 from src.services.strategy_experiments import StrategyComparisonRequest, compare_strategy_runs
@@ -41,4 +42,5 @@ def main():
     print(report['status'],str((args.output/'report.html').resolve()))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    run_main(main)

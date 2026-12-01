@@ -3,6 +3,7 @@ import argparse
 from decimal import Decimal
 from pathlib import Path
 
+from src.cli import run_main
 from src.file_io import read_csv, write_csv, digest
 from src.run_settings import DEFAULT_RUN_SETTINGS, RunSettings, load_run_settings, portfolio_settings_from_args, run_settings_from_args
 from src.services.portfolio_runs import PortfolioRunRequest, load_frozen_signals
@@ -37,4 +38,5 @@ def main():
     if summary['status']=='BLOCKED':raise SystemExit(2)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    run_main(main)

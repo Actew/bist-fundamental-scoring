@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import shutil
 
+from src.cli import run_main
 from src.file_io import write_csv, digest
 
 from src.database import get_session_factory
@@ -123,4 +124,5 @@ def main():
     print('COMPLETE',len(months),'months',summary['selected_records'],'selections',flush=True)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    run_main(main)

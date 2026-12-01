@@ -1,0 +1,37 @@
+import pytest
+
+from src.cli import run_main
+
+
+def fail_with(error):
+    def main():
+        raise error
+    return main
+
+
+@pytest.mark.parametrize('error', [ValueError('bad cost'), FileExistsError('output exists')])
+def test_user_error_prints_short_message_and_exits_2(error, capsys, monkeypatch):
+    monkeypatch.delenv('BIST_DEBUG', raising=False)
+    with pytest.raises(SystemExit) as exit_info:
+        run_main(fail_with(error))
+    assert exit_info.value.code == 2
+    stderr = capsys.readouterr().err
+    assert f'error: {error}' in stderr and 'Traceback' not in stderr
+
+
+def test_debug_env_shows_original_exception(monkeypatch):
+    monkeypatch.setenv('BIST_DEBUG', '1')
+    with pytest.raises(ValueError, match='bad cost'):
+        run_main(fail_with(ValueError('bad cost')))
+
+
+def test_unexpected_errors_keep_traceback(monkeypatch):
+    monkeypatch.delenv('BIST_DEBUG', raising=False)
+    with pytest.raises(KeyError):
+        run_main(fail_with(KeyError('bug')))
+
+
+def test_success_returns_normally():
+    calls = []
+    run_main(lambda: calls.append(True))
+    assert calls == [True]
