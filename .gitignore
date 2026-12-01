@@ -8,3 +8,19 @@ outputs/
 data/
 tmp/
 *.zip
+
+# Secrets and local credentials
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# MCP client and agent settings can hold tokens
+.mcp.json
+.claude/settings.local.json
+
+# Tool caches and logs
+.pytest_cache/
+.ruff_cache/
+*.log
