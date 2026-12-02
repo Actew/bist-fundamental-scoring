@@ -1,0 +1,5 @@
+# Optional: only for scripts.download_market_data (prototype market data).
+# borsapy is unofficial; its dependency tradingview-screener is no longer on PyPI,
+# so this install can fail. The main pipeline does not need it.
+-r requirements.txt
+borsapy>=0.11,<0.12
