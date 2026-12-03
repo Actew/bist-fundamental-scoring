@@ -1,0 +1,289 @@
+"""Month-end valuation rows for the BIST 50 research profile from archived evidence.
+
+build:  for each selection cutoff, derive the four fields the engine reads from a
+        DataStore monthly row, using only what was public at that cutoff:
+          market cap   = official BIST close x ForInvest market capital candidate
+                         (capital reconciled with KAP financial statements)
+          dividends    = trailing 12-month net cash dividends per share (ForInvest
+                         events matched to KAP notices) x shares on the ex-date
+          net income   = owner net income TTM from KAP filings as first published
+          equity       = owner equity from the latest published KAP filing
+        ForInvest statement values are not used: they show later inflation
+        restatements, which were not known at past cutoffs. Writes a new folder only.
+scores: run scripts.build_research_scores unchanged, adding these rows to the
+        loaded inputs in memory. The ratio engine and its rules are untouched.
+
+Rows are assumptions, not DataStore values: source_name=FORINVEST_DERIVED and
+verification_status=PROVIDER_DERIVED_ASSUMED. Missing evidence leaves a field empty.
+"""
+import argparse
+from collections import defaultdict
+import csv
+from dataclasses import replace
+from datetime import date, datetime, time
+from decimal import Decimal
+import hashlib
+import json
+from pathlib import Path
+import sys
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
+
+from src.cli import run_main
+
+ISTANBUL = ZoneInfo('Europe/Istanbul')
+REVIEW = Path('data/forinvest_market_review_20261125')
+KAP_DATASET = Path('data/bist50_financial_inputs_20261124/kap_dataset')
+SOURCE_NAME = 'FORINVEST_DERIVED'
+STATUS = 'PROVIDER_DERIVED_ASSUMED'
+# The close is known after the session; filings must be published before this time.
+VALUATION_TIME = time(18, 30)
+NET_INCOME = 'NET_INCOME_ATTRIBUTABLE_TO_OWNERS'
+EQUITY = 'EQUITY_ATTRIBUTABLE_TO_OWNERS'
+# Bank filings map only total equity; it is used with a flag when owner equity is absent.
+TOTAL_EQUITY = 'TOTAL_EQUITY'
+COLUMNS = ('source_id', 'source_row', 'source_name', 'source_url', 'verification_status', 'published_at',
+           'available_at', 'snapshot_date', 'company_code', 'instrument_code', 'currency',
+           'source_unit_multiplier', 'statement_scope', 'financial_period_end', 'raw_fields_json',
+           'market_cap_try', 'net_income_ttm_try', 'net_cash_dividend_try', 'equity_try',
+           'pe', 'dividend_yield_pct', 'pb', 'missing_fields_json')
+AMOUNTS = ('market_cap_try', 'net_income_ttm_try', 'net_cash_dividend_try', 'equity_try')
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def known_filings(filings, known_at):
+    """Latest published version per (fiscal year, period); consolidated preferred."""
+    chosen = {}
+    for filing in filings:
+        if filing['published_at'] > known_at:
+            continue
+        key = (filing['year'], filing['period'])
+        rank = (filing['consolidated'], filing['version'], filing['published_at'])
+        if key not in chosen or rank > chosen[key][0]:
+            chosen[key] = (rank, filing)
+    return {key: value[1] for key, value in chosen.items()}
+
+
+def ttm_net_income(filings):
+    """FY, or year-to-date + previous FY - previous same period; one scope throughout."""
+    with_income = {k: f for k, f in filings.items() if f.get(NET_INCOME) is not None}
+    if not with_income:
+        return None, None
+    order = {'Q1': 1, 'H1': 2, 'Q3': 3, 'FY': 4}
+    year, period = max(with_income, key=lambda k: (k[0], order[k[1]]))
+    latest = with_income[(year, period)]
+    if period == 'FY':
+        return latest[NET_INCOME], latest
+    parts = [with_income.get((year - 1, 'FY')), with_income.get((year - 1, period))]
+    if any(p is None or p['consolidated'] != latest['consolidated'] for p in parts):
+        return None, latest
+    return latest[NET_INCOME] + parts[0][NET_INCOME] - parts[1][NET_INCOME], latest
+
+
+def shares_at(day, candidates, anchors):
+    """Market capital candidate on/before a date; before the window, the latest reported anchor."""
+    known = [d for d in candidates if d <= day]
+    if known:
+        return candidates[max(known)]
+    reported = [d for d in anchors if d <= day]
+    return anchors[max(reported)] if reported else None
+
+
+def dividends_ttm(events, cutoff, candidates, anchors):
+    start = date(cutoff.year - 1, cutoff.month, cutoff.day)
+    total, used = Decimal(0), []
+    for event in events:
+        if start < event['ex_date'] <= cutoff:
+            shares = shares_at(event['ex_date'], candidates, anchors)
+            if shares is None:
+                return None, used
+            total += event['net_amount'] * shares
+            used.append(event['source_url'])
+    return total, used
+
+
+def load_filings(kap_dataset=KAP_DATASET):
+    from src.normalization.financial_items import FinancialItemMapper
+    from src.providers.kap_dataset import load_financial_reports
+    mapper = FinancialItemMapper.from_csv()
+    filings = defaultdict(list)
+    for report in load_financial_reports(kap_dataset):
+        values = {}
+        for item in report.items:
+            code = mapper.standard_code(item.statement_type, item.item_name)
+            if code in (NET_INCOME, EQUITY, TOTAL_EQUITY) and item.value is not None and code not in values:
+                values[code] = item.value * report.unit_multiplier
+        filings[report.company_ticker].append(dict(
+            year=report.year, period=report.period, period_end=report.period_end, version=report.version,
+            consolidated=report.is_consolidated, published_at=report.published_at,
+            report_id=report.source_report_id, currency=report.currency, **values))
+    return filings
+
+
+def load_evidence(review=REVIEW, kap_dataset=KAP_DATASET):
+    files = [Path(review) / name for name in ('capital_followup.csv', 'daily_price_verification.csv',
+                                              'dividend_verification.csv', 'capital_followup_report.json')]
+    files.append(Path(kap_dataset) / 'manifest.csv')
+    read = lambda name: list(csv.DictReader(open(Path(review) / name, encoding='utf-8-sig')))
+    candidates, anchors = defaultdict(dict), defaultdict(dict)
+    for row in read('capital_followup.csv'):
+        if row['record_type'] == 'MONTHLY_MARKET_CAPITAL_CANDIDATE':
+            candidates[row['company_code']][date.fromisoformat(row['observation_date'])] = Decimal(row['market_capital_candidate'])
+        elif row['record_type'] == 'FINANCIAL_CAPITAL_ANCHOR' and row['consolidated'] == 'True':
+            anchors[row['company_code']][date.fromisoformat(row['observation_date'])] = Decimal(row['reported_capital'])
+    closes = {(r['company_code'], date.fromisoformat(r['session_date'])): Decimal(r['bist_close'])
+              for r in read('daily_price_verification.csv') if r['status'] == 'MATCH_AFTER_ADJUSTMENT'}
+    dividends = defaultdict(list)
+    for row in read('dividend_verification.csv'):
+        if row['status'] == 'MATCH_KAP_NOTICE_VIA_FORINVEST':
+            dividends[row['company_code']].append(dict(ex_date=date.fromisoformat(row['ex_date']),
+                net_amount=Decimal(row['net_amount']), source_url=row['source_url']))
+    report = json.loads((Path(review) / 'capital_followup_report.json').read_text(encoding='utf-8'))
+    return dict(files={p.as_posix(): sha256(p) for p in files}, filings=load_filings(kap_dataset),
+                candidates=candidates, anchors=anchors, closes=closes, dividends=dividends,
+                excluded=set(report.get('source_nominal_conflicts', [])))
+
+
+def build_row(evidence, code, cutoff, source_id, row_number):
+    known_at = datetime.combine(cutoff, VALUATION_TIME, tzinfo=ISTANBUL)
+    missing, flags = {}, ['FORINVEST_DERIVED_MARKET_INPUTS', 'KAP_FIRST_PUBLISHED_FINANCIALS']
+    close = evidence['closes'].get((code, cutoff))
+    shares = evidence['candidates'][code].get(cutoff)
+    if code in evidence['excluded']:
+        missing['market_cap_try'] = 'source nominal capital conflict'
+    elif close is None or shares is None:
+        missing['market_cap_try'] = 'no official close or capital candidate on cutoff'
+    market_cap = None if 'market_cap_try' in missing else close * shares
+
+    filings = known_filings(evidence['filings'].get(code, []), known_at)
+    net_income, income_filing = ttm_net_income(filings)
+    if net_income is None:
+        missing['net_income_ttm_try'] = 'TTM filings not published or missing'
+    elif income_filing['period'] != 'FY':
+        flags.append('CROSS_FILING_TTM_MEASUREMENT_UNVERIFIED')
+    order = {'Q1': 1, 'H1': 2, 'Q3': 3, 'FY': 4}
+    with_equity = [k for k, f in filings.items() if f.get(EQUITY, f.get(TOTAL_EQUITY)) is not None]
+    equity_filing = filings[max(with_equity, key=lambda k: (k[0], order[k[1]]))] if with_equity else None
+    equity = equity_filing.get(EQUITY, equity_filing.get(TOTAL_EQUITY)) if equity_filing else None
+    if equity_filing and equity_filing.get(EQUITY) is None:
+        flags.append('TOTAL_EQUITY_INCLUDES_MINORITY')
+    if equity is None:
+        missing['equity_try'] = 'owner equity filing not published or missing'
+    if any(f and not f['consolidated'] for f in (income_filing, equity_filing)):
+        flags.append('SOLO_FILING')
+
+    dividends, notices = dividends_ttm(evidence['dividends'].get(code, []), cutoff,
+                                       evidence['candidates'][code], evidence['anchors'][code])
+    if dividends is None:
+        missing['net_cash_dividend_try'] = 'shares unknown on an ex-date'
+    raw = dict(close=close, shares=shares, flags=flags, dividend_notices=notices,
+               income_report=income_filing and income_filing['report_id'],
+               equity_report=equity_filing and equity_filing['report_id'])
+    return dict(source_id=source_id, source_row=row_number, source_name=SOURCE_NAME, source_url='',
+                verification_status=STATUS, published_at=known_at.isoformat(), available_at=known_at.isoformat(),
+                snapshot_date=cutoff.isoformat(), company_code=code, instrument_code=code, currency='TRY',
+                source_unit_multiplier=1, statement_scope='CONSOLIDATED_PREFERRED',
+                financial_period_end=equity_filing['period_end'].isoformat() if equity_filing else '',
+                raw_fields_json=json.dumps(raw, default=str, ensure_ascii=False),
+                market_cap_try=market_cap, net_income_ttm_try=net_income, net_cash_dividend_try=dividends,
+                equity_try=equity, pe='', dividend_yield_pct='', pb='',
+                missing_fields_json=json.dumps(missing, ensure_ascii=False))
+
+
+def build(args):
+    from src.run_settings import load_run_settings
+    from src.sectors import load_sector_catalog
+    output = Path(args.output)
+    if output.exists():
+        raise FileExistsError('Use a new output folder')
+    settings = load_run_settings(args.run_settings)
+    codes = sorted(set(settings.sectors().company_codes) - set(load_sector_catalog().company_codes))
+    evidence = load_evidence()
+    source_id = hashlib.sha256(json.dumps(evidence['files'], sort_keys=True).encode()).hexdigest()
+    pairs = [(cutoff.date(), code) for cutoff in settings.cutoffs() for code in codes]
+    rows = [build_row(evidence, code, cutoff, source_id, i) for i, (cutoff, code) in enumerate(pairs, start=1)]
+    output.mkdir(parents=True)
+    with (output / 'monthly_valuations.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=COLUMNS)
+        writer.writeheader()
+        writer.writerows({k: ('' if row[k] is None else row[k]) for k in COLUMNS} for row in rows)
+    filled = {field: sum(row[field] is not None for row in rows) for field in AMOUNTS}
+    receipt = dict(source_name=SOURCE_NAME, verification_status=STATUS, source_id=source_id,
+                   companies=codes, cutoffs=[c.isoformat() for c in settings.cutoffs()], rows=len(rows),
+                   filled=filled, excluded_market_cap=sorted(evidence['excluded'] & set(codes)),
+                   input_sha256=evidence['files'], output_sha256=sha256(output / 'monthly_valuations.csv'),
+                   research_only=True)
+    (output / 'receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps(dict(rows=len(rows), filled=filled, excluded=receipt['excluded_market_cap'])))
+
+
+def load_models(folder):
+    from src.datastore_models import DataStoreMonthlyValuation
+    folder = Path(folder)
+    receipt = json.loads((folder / 'receipt.json').read_text(encoding='utf-8'))
+    if sha256(folder / 'monthly_valuations.csv') != receipt['output_sha256']:
+        raise ValueError('ForInvest-derived valuations changed after build')
+    models = []
+    for row in csv.DictReader(open(folder / 'monthly_valuations.csv', encoding='utf-8-sig')):
+        if row['source_name'] != SOURCE_NAME or row['verification_status'] != STATUS:
+            raise ValueError('Not a ForInvest-derived valuation row')
+        amount = lambda key: Decimal(row[key]) if row[key] else None
+        models.append(DataStoreMonthlyValuation(
+            source_id=row['source_id'], instrument_code=row['instrument_code'], company_code=row['company_code'],
+            verification_status=row['verification_status'],
+            published_at=datetime.fromisoformat(row['published_at']), available_at=datetime.fromisoformat(row['available_at']),
+            record_data=dict(row, source_row=int(row['source_row'])), snapshot_date=date.fromisoformat(row['snapshot_date']),
+            **{key: amount(key) for key in AMOUNTS}, pe=None, dividend_yield_pct=None, pb=None))
+    return tuple(models), receipt
+
+
+def with_extra_valuations(data, models, company_codes):
+    extra = tuple(m for m in models if m.company_code in set(company_codes))
+    overlap = {v.company_code for v in data.valuations} & {m.company_code for m in extra}
+    if overlap:
+        raise ValueError(f'DataStore already has valuations for {sorted(overlap)}')
+    return replace(data, valuations=tuple(data.valuations) + extra)
+
+
+def scores(args, rest):
+    import scripts.build_research_scores as research_scores
+    if '--input-source' in rest and rest[rest.index('--input-source') + 1] != 'local':
+        raise ValueError('ForInvest-derived rows are added to local inputs only')
+    models, receipt = load_models(args.valuations)
+    original = research_scores.load_local_ratio_inputs
+
+    def load_with_derived(**kwargs):
+        return with_extra_valuations(original(**kwargs), models, kwargs['company_codes'])
+
+    with patch.object(research_scores, 'load_local_ratio_inputs', load_with_derived), \
+            patch.object(sys, 'argv', ['build_research_scores', *rest]):
+        research_scores.main()
+    output = Path(rest[rest.index('--output') + 1])
+    (output / 'forinvest_valuations_receipt.json').write_text(json.dumps(dict(
+        valuations=Path(args.valuations).as_posix(), receipt=receipt), ensure_ascii=False, indent=2), encoding='utf-8')
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    b = sub.add_parser('build', help='derive month-end valuation rows into a new folder')
+    b.add_argument('--output', type=Path, required=True)
+    b.add_argument('--run-settings', type=Path, default=Path('config/run_settings_bist50.toml'))
+    s = sub.add_parser('scores', help='run build_research_scores with the derived rows; other options pass through')
+    s.add_argument('--valuations', type=Path, required=True, help='folder written by build')
+    args, rest = parser.parse_known_args(argv)
+    if args.command == 'build':
+        if rest:
+            parser.error(f'unrecognized arguments: {" ".join(rest)}')
+        build(args)
+    else:
+        if '--output' not in rest:
+            parser.error('scores needs --output (passed to build_research_scores)')
+        scores(args, rest)
+
+
+if __name__ == '__main__':
+    run_main(main)
