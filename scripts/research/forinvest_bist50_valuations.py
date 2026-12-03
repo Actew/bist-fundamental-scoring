@@ -12,6 +12,9 @@ build:  for each selection cutoff, derive the four fields the engine reads from 
         restatements, which were not known at past cutoffs. Writes a new folder only.
 scores: run scripts.build_research_scores unchanged, adding these rows to the
         loaded inputs in memory. The ratio engine and its rules are untouched.
+        --fill-zero-debt-lines: when a consolidated KAP filing of a new company
+        omits a borrowing line, ForInvest shows 0 for it and the filing's other
+        borrowing lines equal ForInvest's, add that line as 0 (in memory only).
 
 Rows are assumptions, not DataStore values: source_name=FORINVEST_DERIVED and
 verification_status=PROVIDER_DERIVED_ASSUMED. Missing evidence leaves a field empty.
@@ -48,6 +51,13 @@ COLUMNS = ('source_id', 'source_row', 'source_name', 'source_url', 'verification
            'market_cap_try', 'net_income_ttm_try', 'net_cash_dividend_try', 'equity_try',
            'pe', 'dividend_yield_pct', 'pb', 'missing_fields_json')
 AMOUNTS = ('market_cap_try', 'net_income_ttm_try', 'net_cash_dividend_try', 'equity_try')
+EXPANSION = Path('data/forinvest_bist50_expansion_20261123/responses')
+# ForInvest renamed KOZAA to TRMET; the archive requested both codes.
+PROVIDER_ALIASES = {'KOZAA': ('KOZAA', 'TRMET')}
+DEBT_LINES = {'SHORT_TERM_BORROWINGS': 'Kısa Vadeli Borçlanmalar',
+              'CURRENT_PORTION_OF_LONG_TERM_BORROWINGS': 'Uzun Vadeli Borçlanmaların Kısa Vadeli Kısımları',
+              'LONG_TERM_BORROWINGS': 'Uzun Vadeli Borçlanmalar'}
+ZERO_LINE_NAME = 'FORINVEST_ZERO_LINE: '
 
 
 def sha256(path):
@@ -248,6 +258,58 @@ def with_extra_valuations(data, models, company_codes):
     return replace(data, valuations=tuple(data.valuations) + extra)
 
 
+def load_forinvest_debt(expansion=EXPANSION):
+    """{(provider_code, 'YYYY-M'): {debt code: value}} from consolidated ForInvest balance archives."""
+    debt, files = {}, {}
+    for path in sorted(Path(expansion).glob('balance_*.json')):
+        envelope = json.loads(path.read_text(encoding='utf-8'))
+        if not envelope['request'].get('consolidated') or envelope['response'].get('isError'):
+            continue
+        files[path.as_posix()] = sha256(path)
+        for code, value in json.loads(envelope['response']['content'][0]['text'], parse_float=Decimal).items():
+            if not isinstance(value, dict):
+                continue
+            for term, lines in value['statements'].items():
+                found = {c: Decimal(line['value']) for c, name in DEBT_LINES.items()
+                         for line in lines if line['description'].strip() == name}
+                if len(found) == len(DEBT_LINES):
+                    debt[(code, term)] = found
+    return debt, files
+
+
+def fill_zero_debt_lines(reports, debt, company_codes):
+    """Add omitted borrowing lines as 0 only when both sources agree; return reports and a log."""
+    from src.providers.data import FinancialItemData
+    codes, result, log = set(company_codes), [], []
+    for report in reports:
+        present = {i.item_code: i for i in report.items if i.item_code in DEBT_LINES and i.value is not None}
+        missing = [c for c in DEBT_LINES if c not in present]
+        term = f'{report.period_end.year}-{report.period_end.month}'
+        provider = next((debt[(alias, term)] for alias in PROVIDER_ALIASES.get(report.company_ticker,
+                         (report.company_ticker,)) if (alias, term) in debt), None)
+        if (report.company_ticker not in codes or not report.is_consolidated or not missing
+                or not present or provider is None):
+            result.append(report)
+            continue
+        unit = Decimal(report.unit_multiplier)
+        agrees = all(abs(item.value * unit - provider[c]) <= unit for c, item in present.items())
+        zeros = all(provider[c] == 0 for c in missing)
+        status = 'FILLED' if agrees and zeros else 'KEPT_MISSING'
+        log.append(dict(company_code=report.company_ticker, report_id=report.source_report_id,
+                        period_end=report.period_end.isoformat(), missing=','.join(missing),
+                        provider_values=','.join(str(provider[c]) for c in missing),
+                        other_lines_agree=agrees, status=status))
+        if status != 'FILLED':
+            result.append(report)
+            continue
+        template = next(iter(present.values()))
+        added = tuple(FinancialItemData(statement_type=template.statement_type, item_code=c,
+                                        item_name=ZERO_LINE_NAME + DEBT_LINES[c], value=Decimal(0),
+                                        period_end=template.period_end) for c in missing)
+        result.append(replace(report, items=tuple(report.items) + added))
+    return tuple(result), log
+
+
 def scores(args, rest):
     import scripts.build_research_scores as research_scores
     if '--input-source' in rest and rest[rest.index('--input-source') + 1] != 'local':
@@ -255,15 +317,34 @@ def scores(args, rest):
     models, receipt = load_models(args.valuations)
     original = research_scores.load_local_ratio_inputs
 
+    debt, debt_files = load_forinvest_debt() if args.fill_zero_debt_lines else ({}, {})
+    debt_log = []
+    new_codes = {m.company_code for m in models}
+
     def load_with_derived(**kwargs):
-        return with_extra_valuations(original(**kwargs), models, kwargs['company_codes'])
+        data = with_extra_valuations(original(**kwargs), models, kwargs['company_codes'])
+        if args.fill_zero_debt_lines:
+            reports, log = fill_zero_debt_lines(data.reports, debt, new_codes)
+            debt_log.extend(log)
+            data = replace(data, reports=reports)
+        return data
 
     with patch.object(research_scores, 'load_local_ratio_inputs', load_with_derived), \
             patch.object(sys, 'argv', ['build_research_scores', *rest]):
         research_scores.main()
     output = Path(rest[rest.index('--output') + 1])
     (output / 'forinvest_valuations_receipt.json').write_text(json.dumps(dict(
-        valuations=Path(args.valuations).as_posix(), receipt=receipt), ensure_ascii=False, indent=2), encoding='utf-8')
+        valuations=Path(args.valuations).as_posix(), receipt=receipt,
+        zero_debt_lines=dict(enabled=args.fill_zero_debt_lines, input_sha256=debt_files,
+                             filled=sum(r['status'] == 'FILLED' for r in debt_log),
+                             kept_missing=sum(r['status'] != 'FILLED' for r in debt_log))),
+        ensure_ascii=False, indent=2), encoding='utf-8')
+    if args.fill_zero_debt_lines:
+        with (output / 'forinvest_zero_debt_lines.csv').open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.DictWriter(stream, fieldnames=['company_code', 'report_id', 'period_end', 'missing',
+                                                        'provider_values', 'other_lines_agree', 'status'])
+            writer.writeheader()
+            writer.writerows(debt_log)
 
 
 def main(argv=None):
@@ -274,6 +355,8 @@ def main(argv=None):
     b.add_argument('--run-settings', type=Path, default=Path('config/run_settings_bist50.toml'))
     s = sub.add_parser('scores', help='run build_research_scores with the derived rows; other options pass through')
     s.add_argument('--valuations', type=Path, required=True, help='folder written by build')
+    s.add_argument('--fill-zero-debt-lines', action='store_true',
+                   help='add omitted KAP borrowing lines as 0 where ForInvest agrees (new companies only)')
     args, rest = parser.parse_known_args(argv)
     if args.command == 'build':
         if rest:

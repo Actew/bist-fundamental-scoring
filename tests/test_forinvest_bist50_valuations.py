@@ -96,3 +96,44 @@ def test_extra_valuations_never_override_datastore_rows():
     assert [v.company_code for v in merged.valuations] == ['AKBNK', 'HALKB']
     with pytest.raises(ValueError, match='already has valuations'):
         with_extra_valuations(data, (SimpleNamespace(company_code='AKBNK'),), ['AKBNK'])
+
+
+def report(code='KOZAA', consolidated=True, **lines):
+    from src.providers.data import FinancialReportData, FinancialItemData
+    items = tuple(FinancialItemData('balance_sheet', c, c, Decimal(v), period_end=date(2026, 6, 30))
+                  for c, v in lines.items())
+    when = datetime(2026, 8, 19, tzinfo=IST)
+    return FinancialReportData(code, 2026, 'H1', date(2026, 6, 30), 1, when, when, consolidated, 'TRY', 1000,
+                               'KAP', '1', None, items)
+
+
+def provider(short, current, long):
+    return {('TRMET', '2026-6'): dict(SHORT_TERM_BORROWINGS=Decimal(short),
+                                       CURRENT_PORTION_OF_LONG_TERM_BORROWINGS=Decimal(current),
+                                       LONG_TERM_BORROWINGS=Decimal(long))}
+
+
+def test_omitted_debt_line_is_added_as_zero_when_sources_agree():
+    from scripts.research.forinvest_bist50_valuations import fill_zero_debt_lines
+    reports, log = fill_zero_debt_lines([report(SHORT_TERM_BORROWINGS=144711, LONG_TERM_BORROWINGS=49387)],
+                                        provider(144711000, 0, 49387000), {'KOZAA'})
+    added = [i for i in reports[0].items if i.item_code == 'CURRENT_PORTION_OF_LONG_TERM_BORROWINGS']
+    assert added[0].value == 0 and added[0].item_name.startswith('FORINVEST_ZERO_LINE')
+    assert log[0]['status'] == 'FILLED'
+
+
+def test_debt_line_stays_missing_when_provider_has_amount_or_disagrees():
+    from scripts.research.forinvest_bist50_valuations import fill_zero_debt_lines
+    kap = report(SHORT_TERM_BORROWINGS=144711, LONG_TERM_BORROWINGS=49387)
+    for values in ((144711000, 5, 49387000), (999000000, 0, 49387000)):
+        reports, log = fill_zero_debt_lines([kap], provider(*values), {'KOZAA'})
+        assert reports[0] is kap and log[0]['status'] == 'KEPT_MISSING'
+
+
+def test_debt_filling_skips_other_companies_and_solo_filings():
+    from scripts.research.forinvest_bist50_valuations import fill_zero_debt_lines
+    data = provider(144711000, 0, 49387000)
+    for kap, codes in ((report(SHORT_TERM_BORROWINGS=144711, LONG_TERM_BORROWINGS=49387), {'OTHER'}),
+                       (report(consolidated=False, SHORT_TERM_BORROWINGS=144711, LONG_TERM_BORROWINGS=49387), {'KOZAA'})):
+        reports, log = fill_zero_debt_lines([kap], data, codes)
+        assert reports[0] is kap and log == []
