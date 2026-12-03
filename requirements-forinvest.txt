@@ -1,0 +1,4 @@
+# Optional: in-app ForInvest MCP client (scripts/fetch_benchmark.py).
+# The main pipeline and the tests do not need this file.
+-r requirements.txt
+mcp>=2.3,<3
