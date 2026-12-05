@@ -76,3 +76,13 @@ def test_append_keeps_existing_rows_and_skips_duplicates(tmp_path):
     assert text.startswith(original) and text.count('[[reviews]]') == 2
     assert reviews.append_reviews(rows, path) == 0
     assert path.read_text(encoding='utf-8') == text
+
+
+def test_turkish_report_fallback_picks_turkish_copy_only_when_unambiguous():
+    tr = dict(url='u1', label='DOAS 30 06 2026 Finansal Rapor.pdf')
+    en = dict(url='u2', label='DOAS 30 06 2026 Financial Report.pdf')
+    assert reviews.turkish_report_fallback([tr, en, tr, en]) == tr
+    with pytest.raises(ValueError):
+        reviews.turkish_report_fallback([tr, dict(url='u3', label='Faaliyet Raporu.pdf')])
+    with pytest.raises(ValueError):
+        reviews.turkish_report_fallback([tr, dict(url='u4', label='Konsolide Finansal Rapor.pdf')])

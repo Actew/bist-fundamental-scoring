@@ -63,6 +63,17 @@ def notice_attachments(html):
     return soup.get_text(' ', strip=True), links
 
 
+def turkish_report_fallback(links):
+    """Pick the Turkish copy when a notice holds one report as 'Finansal Rapor' + 'Financial Report'."""
+    unique = list({row['url']: row for row in links}.values())
+    turkish = [r for r in unique if 'finansal rapor' in r['label'].casefold()
+               and 'financial' not in r['label'].casefold()]
+    others = [r for r in unique if r not in turkish]
+    if len(turkish) == 1 and all('financial report' in r['label'].casefold() for r in others):
+        return turkish[0]
+    raise ValueError('No single Turkish financial report attachment')
+
+
 def _gate_open(status_path):
     for path in (SHARED_GATE, status_path):
         if path.exists():
@@ -117,8 +128,12 @@ def download(args):
                 try:
                     chosen = choose_attachment(links, scope(report), report.currency)
                 except ValueError:
-                    status = 'AMBIGUOUS_OR_MISSING_PDF'
-                else:
+                    try:
+                        chosen = turkish_report_fallback(links)
+                    except ValueError:
+                        status = 'AMBIGUOUS_OR_MISSING_PDF'
+                        chosen = None
+                if chosen is not None:
                     pdf.write_bytes(pdf_payload(get(chosen['url'])))
                     pages.write_text(json.dumps([{'page': i + 1, 'text': page.extract_text() or ''}
                                                  for i, page in enumerate(PdfReader(pdf).pages)],
