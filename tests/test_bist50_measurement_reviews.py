@@ -86,3 +86,16 @@ def test_turkish_report_fallback_picks_turkish_copy_only_when_unambiguous():
         reviews.turkish_report_fallback([tr, dict(url='u3', label='Faaliyet Raporu.pdf')])
     with pytest.raises(ValueError):
         reviews.turkish_report_fallback([tr, dict(url='u4', label='Konsolide Finansal Rapor.pdf')])
+
+
+def test_fallback_covers_statement_and_notes_labels():
+    tr = dict(url='u1', label='OYAKC 31.03.2025 Finansal Tablo ve Dipnotlar.pdf')
+    en = dict(url='u2', label='OYAKC 31.03.2025 Financial Statements and Notes.pdf')
+    assert reviews.turkish_report_fallback([tr, en]) == tr
+    notes = dict(url='u3', label='Kontrolmatik Notes to the Consolidated Financial Statements.pdf')
+    assert reviews.turkish_report_fallback([dict(url='u4', label='Kontrolmatik Finansal Tablolar ve Dipnotlar.pdf'),
+                                            notes])['url'] == 'u4'
+    with pytest.raises(ValueError):
+        reviews.turkish_report_fallback([tr])
+    with pytest.raises(ValueError):
+        reviews.turkish_report_fallback([tr, dict(url='u5', label='Finansal Tablolar Financial Statements.pdf')])

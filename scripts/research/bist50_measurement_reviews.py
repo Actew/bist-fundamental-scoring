@@ -63,13 +63,22 @@ def notice_attachments(html):
     return soup.get_text(' ', strip=True), links
 
 
+FALLBACK_RULE = 'bilingual_turkish_fallback'
+TURKISH_WORDS = ('finansal', 'dipnot')
+ENGLISH_WORDS = ('financial', 'statements', 'notes')
+
+
 def turkish_report_fallback(links):
-    """Pick the Turkish copy when a notice holds one report as 'Finansal Rapor' + 'Financial Report'."""
+    """Pick the Turkish copy when a notice holds one report in Turkish and its English translation(s).
+
+    Used only after the shared chooser refuses; picks are marked with FALLBACK_RULE in
+    evidence.json, download_log.csv and review_results.csv.
+    """
     unique = list({row['url']: row for row in links}.values())
-    turkish = [r for r in unique if 'finansal rapor' in r['label'].casefold()
-               and 'financial' not in r['label'].casefold()]
+    has = lambda row, words: any(w in row['label'].casefold() for w in words)
+    turkish = [r for r in unique if has(r, TURKISH_WORDS) and not has(r, ENGLISH_WORDS)]
     others = [r for r in unique if r not in turkish]
-    if len(turkish) == 1 and all('financial report' in r['label'].casefold() for r in others):
+    if len(turkish) == 1 and others and all(has(r, ENGLISH_WORDS) and not has(r, TURKISH_WORDS) for r in others):
         return turkish[0]
     raise ValueError('No single Turkish financial report attachment')
 
@@ -125,11 +134,12 @@ def download(args):
             if expected not in text:
                 status = 'PUBLICATION_TIME_MISMATCH'
             else:
+                rule = 'shared_chooser'
                 try:
                     chosen = choose_attachment(links, scope(report), report.currency)
                 except ValueError:
                     try:
-                        chosen = turkish_report_fallback(links)
+                        chosen, rule = turkish_report_fallback(links), FALLBACK_RULE
                     except ValueError:
                         status = 'AMBIGUOUS_OR_MISSING_PDF'
                         chosen = None
@@ -141,9 +151,11 @@ def download(args):
                     evidence.write_text(json.dumps(dict(
                         company_code=report.company_ticker, report_id=report.source_report_id, scope=scope(report),
                         period_end=report.period_end.isoformat(), published_at=report.published_at.isoformat(),
-                        label=chosen['label'], source_url=chosen['url'], parent_url=report.source_url,
+                        label=chosen['label'], attachment_rule=rule, source_url=chosen['url'],
+                        parent_url=report.source_url,
                         sha256=sha256(pdf), parent_sha256=sha256(parent),
                         fetched_at=datetime.now(ISTANBUL).isoformat()), ensure_ascii=False, indent=2), encoding='utf-8')
+                    status = 'ARCHIVED_FALLBACK' if rule == FALLBACK_RULE else status
         log.append(dict(company_code=report.company_ticker, report_id=report.source_report_id,
                         period_end=report.period_end.isoformat(), scope=scope(report), status=status))
         print(f'{number}/{len(reports)} {report.company_ticker} {report.source_report_id} {status}', flush=True)
@@ -229,10 +241,13 @@ def review(args):
     notes = Path(args.notes)
     results, rows = [], []
     for report in target_reports(args.since):
-        status, row = review_report(report, folder_for(report, notes))
+        folder = folder_for(report, notes)
+        status, row = review_report(report, folder)
+        evidence = folder / 'evidence.json'
+        rule = json.loads(evidence.read_text(encoding='utf-8')).get('attachment_rule', '') if evidence.exists() else ''
         results.append(dict(company_code=report.company_ticker, report_id=report.source_report_id,
                             period_end=report.period_end.isoformat(), scope=scope(report), status=status,
-                            basis_page=row['basis_page'] if row else ''))
+                            basis_page=row['basis_page'] if row else '', attachment_rule=rule))
         if row:
             rows.append(row)
     write_csv(notes / 'review_results.csv', results)
