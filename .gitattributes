@@ -1,0 +1,2 @@
+# Dataset manifests pin the sha256 of these files; never convert their line endings.
+config/datastore_ticker_history*.toml -text
