@@ -310,11 +310,25 @@ def fill_zero_debt_lines(reports, debt, company_codes):
     return tuple(result), log
 
 
+def ticker_history_patch(path, dataset):
+    """Re-parse DataStore sources with the ticker history the dataset was imported with."""
+    import src.services.import_datastore as importer
+    from src.providers.datastore_identity import load_datastore_ticker_history
+    policy = json.loads((Path(dataset) / 'manifest.json').read_text(encoding='utf-8'))['ticker_identity_policy']
+    if load_datastore_ticker_history(path).policy_sha256 != policy['sha256']:
+        raise ValueError(f'{path} is not the ticker history used for {dataset}')
+    original = importer.import_datastore_sources
+    return patch.object(importer, 'import_datastore_sources',
+                        lambda **kwargs: original(**{'ticker_history_path': path, **kwargs}))
+
+
 def scores(args, rest):
     import scripts.build_research_scores as research_scores
+    from contextlib import nullcontext
+    from src.run_settings import load_run_settings
     if '--input-source' in rest and rest[rest.index('--input-source') + 1] != 'local':
         raise ValueError('ForInvest-derived rows are added to local inputs only')
-    models, receipt = load_models(args.valuations)
+    models, receipt = load_models(args.valuations) if args.valuations else ((), None)
     original = research_scores.load_local_ratio_inputs
 
     debt, debt_files = load_forinvest_debt() if args.fill_zero_debt_lines else ({}, {})
@@ -322,19 +336,28 @@ def scores(args, rest):
     new_codes = {m.company_code for m in models}
 
     def load_with_derived(**kwargs):
-        data = with_extra_valuations(original(**kwargs), models, kwargs['company_codes'])
+        data = original(**kwargs)
+        if models:
+            data = with_extra_valuations(data, models, kwargs['company_codes'])
         if args.fill_zero_debt_lines:
-            reports, log = fill_zero_debt_lines(data.reports, debt, new_codes)
+            from src.sectors import load_sector_catalog
+            codes = new_codes or set(kwargs['company_codes']) - set(load_sector_catalog().company_codes)
+            reports, log = fill_zero_debt_lines(data.reports, debt, codes)
             debt_log.extend(log)
             data = replace(data, reports=reports)
         return data
 
+    history = nullcontext()
+    if args.ticker_history:
+        settings_path = rest[rest.index('--run-settings') + 1] if '--run-settings' in rest else None
+        settings = load_run_settings(Path(settings_path)) if settings_path else load_run_settings()
+        history = ticker_history_patch(args.ticker_history, settings.path('dataset'))
     with patch.object(research_scores, 'load_local_ratio_inputs', load_with_derived), \
-            patch.object(sys, 'argv', ['build_research_scores', *rest]):
+            patch.object(sys, 'argv', ['build_research_scores', *rest]), history:
         research_scores.main()
     output = Path(rest[rest.index('--output') + 1])
     (output / 'forinvest_valuations_receipt.json').write_text(json.dumps(dict(
-        valuations=Path(args.valuations).as_posix(), receipt=receipt,
+        valuations=Path(args.valuations).as_posix() if args.valuations else None, receipt=receipt,
         zero_debt_lines=dict(enabled=args.fill_zero_debt_lines, input_sha256=debt_files,
                              filled=sum(r['status'] == 'FILLED' for r in debt_log),
                              kept_missing=sum(r['status'] != 'FILLED' for r in debt_log))),
@@ -354,7 +377,10 @@ def main(argv=None):
     b.add_argument('--output', type=Path, required=True)
     b.add_argument('--run-settings', type=Path, default=Path('config/run_settings_bist50.toml'))
     s = sub.add_parser('scores', help='run build_research_scores with the derived rows; other options pass through')
-    s.add_argument('--valuations', type=Path, required=True, help='folder written by build')
+    s.add_argument('--valuations', type=Path,
+                   help='folder written by build; omit when the dataset already has the valuations')
+    s.add_argument('--ticker-history', type=Path,
+                   help='ticker history the dataset was imported with (default: the shared file)')
     s.add_argument('--fill-zero-debt-lines', action='store_true',
                    help='add omitted KAP borrowing lines as 0 where ForInvest agrees (new companies only)')
     args, rest = parser.parse_known_args(argv)

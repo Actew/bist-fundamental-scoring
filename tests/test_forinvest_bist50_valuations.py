@@ -137,3 +137,21 @@ def test_debt_filling_skips_other_companies_and_solo_filings():
                        (report(consolidated=False, SHORT_TERM_BORROWINGS=144711, LONG_TERM_BORROWINGS=49387), {'KOZAA'})):
         reports, log = fill_zero_debt_lines([kap], data, codes)
         assert reports[0] is kap and log == []
+
+
+def test_ticker_history_patch_requires_the_dataset_policy(tmp_path, monkeypatch):
+    import json
+    import src.services.import_datastore as importer
+    from pathlib import Path
+    from scripts.research.forinvest_bist50_valuations import ticker_history_patch
+    from src.providers.datastore_identity import load_datastore_ticker_history
+    path = Path('config/datastore_ticker_history_bist50.toml')
+    (tmp_path / 'manifest.json').write_text(json.dumps(dict(ticker_identity_policy=dict(
+        sha256=load_datastore_ticker_history(path).policy_sha256))), encoding='utf-8')
+    calls = []
+    monkeypatch.setattr(importer, 'import_datastore_sources', lambda **kwargs: calls.append(kwargs))
+    with ticker_history_patch(path, tmp_path):
+        importer.import_datastore_sources(company_codes=['KOZAA'])
+    assert calls == [dict(ticker_history_path=path, company_codes=['KOZAA'])]
+    with pytest.raises(ValueError, match='not the ticker history'):
+        ticker_history_patch(Path('config/datastore_ticker_history.toml'), tmp_path)
