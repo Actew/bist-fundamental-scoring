@@ -260,3 +260,47 @@ ettiği nominal birimden ayrıdır: miktar hesabında yanlış birimin kullanıl
 onay en erken gerekli son belgenin yayım zamanında başlar ve incelenen tarihte
 biter. Bu çıktılar aktif pay adedi girdilerine veya stratejiye otomatik aktarılmaz;
 pay miktarının doğrulanması fiyat/finansal veri eksiklerini tek başına kapatmaz.
+
+### BIST 50 tam veri seti koşusu
+
+`config/run_settings_bist50_full.toml`, 50 şirketin tamamını içeren DataStore
+veri setini (`data/datastore_bist50_20261212`) ve BIST 50'ye özel inceleme
+dosyalarını seçer. Bu veri seti KOZAA → TRMET kod değişikliği için ayrı
+`config/datastore_ticker_history_bist50.toml` dosyasıyla içe aktarıldı; ortak
+kod geçmişi dosyası ve BIST 30 sonuçları değişmez. Rasyo motoru değiştirilmez;
+ek davranışlar yalnız araştırma sarmalayıcısında çalışır:
+
+```powershell
+python -m scripts.research.forinvest_bist50_valuations scores --ticker-history config/datastore_ticker_history_bist50.toml --fill-zero-debt-lines --run-settings config/run_settings_bist50_full.toml --audit-additional-companies --output outputs/yeni_bist50_skorlar
+python -m scripts.run_portfolio --run-settings config/run_settings_bist50_full.toml --output outputs/yeni_bist50_portfoy
+```
+
+#### TSKB notu
+
+TSKB, 12 ayın 12'sinde ilk beşe seçilir. Girdiler doğrudur: motorun F/K ve
+PD/DD değerleri DataStore'un kendi değerleriyle her ay aynıdır. Sonuç yöntemden
+gelir:
+
+- TSKB bir kalkınma bankasıdır (`development_bank`), ancak ticari bankalarla
+  aynı `bank` grubunda karşılaştırılır. Mevduat yerine uzun vadeli dış
+  fonlamayla çalıştığı için ROA'sının yüksek olması doğaldır.
+- Banka grubunda 7 şirket vardır; ROE/ROA karşılaştırmasında bazı aylarda
+  yalnız 4 şirket bulunur. Küçük grupta birinci olmak yüzdelik skoru 100'e taşır.
+- Bankalarda kullanılan 6 rasyonun ağırlığının yaklaşık %80'i ROE, ROA, F/K ve
+  PD/DD'dedir; TSKB'nin en güçlü olduğu rasyolar bunlardır.
+
+Duyarlılık denemesinde TSKB ayrı gruba alındı. Grupta tek kaldığı için skor
+almadı; strateji ve diğer girdiler değişmedi:
+
+| Koşu | Net getiri | Brüt getiri | En büyük düşüş |
+|---|---|---|---|
+| Mevcut strateji (TSKB dahil) | +0,9% | +1,3% | -23,6% |
+| Duyarlılık (TSKB seçilmez) | +13,2% | +13,6% | -19,7% |
+| XU100 fiyat endeksi | +4,8% | – | – |
+
+TSKB dönem boyunca %27,7 değer kaybetti ve portföye yaklaşık -70 bin TL
+etki etti. Farkın kalanı, yerine seçilen şirketlerin zamanlamasından gelir.
+Strateji bu sonuca göre değiştirilmedi: sonucu gördükten sonra şirket çıkarmak
+geriye dönük uydurma olur. Bu tablo, sonuçların tek bir şirkete ne kadar
+duyarlı olduğunu göstermek içindir. Tüm sonuçlar araştırma amaçlıdır ve
+yatırım tavsiyesi değildir.
