@@ -32,6 +32,20 @@ ForInvest MCP historicalData ──► data/benchmark_xu100/responses/*.json ─
    .\.venv\Scripts\python.exe -m scripts.compare_benchmark --portfolio outputs/<portfolio_run> --benchmark data/benchmark_xu100/responses --output outputs/<new_folder>
    ```
 
+3. **In the combined report** (optional): pass the same archive to
+   `compare_strategies`. Each strategy gets a `benchmark/` folder, and
+   `report.html` shows the index as a dashed line scaled to the same start
+   value, plus index return, excess return, months above the index, beta and
+   monthly index returns:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m scripts.compare_strategies --benchmark data/benchmark_xu100/responses --output outputs/<new_folder>
+   ```
+
+   The report uses a benchmark folder only if it was made from the exact
+   `daily_nav.csv` files of that strategy; otherwise no report is written.
+   Without `--benchmark` the report is unchanged and makes no index claim.
+
 ## Outputs
 
 | File | Content |
