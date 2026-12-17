@@ -155,3 +155,15 @@ def test_ticker_history_patch_requires_the_dataset_policy(tmp_path, monkeypatch)
     assert calls == [dict(ticker_history_path=path, company_codes=['KOZAA'])]
     with pytest.raises(ValueError, match='not the ticker history'):
         ticker_history_patch(Path('config/datastore_ticker_history.toml'), tmp_path)
+
+
+def test_dividend_window_handles_leap_day_cutoff():
+    from datetime import date
+    from decimal import Decimal
+    from scripts.research.forinvest_bist50_valuations import dividends_ttm, year_before
+    assert year_before(date(2028, 2, 29)) == date(2027, 2, 28)
+    assert year_before(date(2026, 9, 30)) == date(2025, 9, 30)
+    events = [dict(ex_date=date(2027, 2, 28), net_amount=Decimal(1), source_url='a'),
+              dict(ex_date=date(2027, 3, 1), net_amount=Decimal(2), source_url='b')]
+    total, used = dividends_ttm(events, date(2028, 2, 29), {date(2027, 1, 1): Decimal(10)}, {})
+    assert (total, used) == (Decimal(20), ['b'])

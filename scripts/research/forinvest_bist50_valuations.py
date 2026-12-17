@@ -10,13 +10,20 @@ build:  for each selection cutoff, derive the four fields the engine reads from 
           equity       = owner equity from the latest published KAP filing
         ForInvest statement values are not used: they show later inflation
         restatements, which were not known at past cutoffs. Writes a new folder only.
-scores: run scripts.build_research_scores unchanged, adding these rows to the
-        loaded inputs in memory. The ratio engine and its rules are untouched.
+scores: run scripts.build_research_scores unchanged, with in-memory additions only.
+        The ratio engine and its rules are untouched.
+        --valuations: add the rows written by build. Omit it when the dataset
+        already has valuations for every company (the full BIST 50 run uses
+        DataStore valuations from data/datastore_bist50_20261212).
+        --ticker-history: re-check the archived DataStore sources with the ticker
+        history the dataset was imported with (for BIST 50:
+        config/datastore_ticker_history_bist50.toml); its hash must match the
+        dataset manifest.
         --fill-zero-debt-lines: when a consolidated KAP filing of a new company
         omits a borrowing line, ForInvest shows 0 for it and the filing's other
         borrowing lines equal ForInvest's, add that line as 0 (in memory only).
 
-Rows are assumptions, not DataStore values: source_name=FORINVEST_DERIVED and
+Build rows are assumptions, not DataStore values: source_name=FORINVEST_DERIVED and
 verification_status=PROVIDER_DERIVED_ASSUMED. Missing evidence leaves a field empty.
 """
 import argparse
@@ -64,6 +71,19 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def read_rows(path):
+    with open(path, encoding='utf-8-sig', newline='') as stream:
+        return list(csv.DictReader(stream))
+
+
+def year_before(day):
+    """Same day one year earlier; 29 February maps to 28 February."""
+    try:
+        return day.replace(year=day.year - 1)
+    except ValueError:
+        return day.replace(year=day.year - 1, day=28)
+
+
 def known_filings(filings, known_at):
     """Latest published version per (fiscal year, period); consolidated preferred."""
     chosen = {}
@@ -103,7 +123,7 @@ def shares_at(day, candidates, anchors):
 
 
 def dividends_ttm(events, cutoff, candidates, anchors):
-    start = date(cutoff.year - 1, cutoff.month, cutoff.day)
+    start = year_before(cutoff)
     total, used = Decimal(0), []
     for event in events:
         if start < event['ex_date'] <= cutoff:
@@ -137,7 +157,7 @@ def load_evidence(review=REVIEW, kap_dataset=KAP_DATASET):
     files = [Path(review) / name for name in ('capital_followup.csv', 'daily_price_verification.csv',
                                               'dividend_verification.csv', 'capital_followup_report.json')]
     files.append(Path(kap_dataset) / 'manifest.csv')
-    read = lambda name: list(csv.DictReader(open(Path(review) / name, encoding='utf-8-sig')))
+    read = lambda name: read_rows(Path(review) / name)
     candidates, anchors = defaultdict(dict), defaultdict(dict)
     for row in read('capital_followup.csv'):
         if row['record_type'] == 'MONTHLY_MARKET_CAPITAL_CANDIDATE':
@@ -237,7 +257,7 @@ def load_models(folder):
     if sha256(folder / 'monthly_valuations.csv') != receipt['output_sha256']:
         raise ValueError('ForInvest-derived valuations changed after build')
     models = []
-    for row in csv.DictReader(open(folder / 'monthly_valuations.csv', encoding='utf-8-sig')):
+    for row in read_rows(folder / 'monthly_valuations.csv'):
         if row['source_name'] != SOURCE_NAME or row['verification_status'] != STATUS:
             raise ValueError('Not a ForInvest-derived valuation row')
         amount = lambda key: Decimal(row[key]) if row[key] else None
