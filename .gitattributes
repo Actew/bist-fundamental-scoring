@@ -1,2 +1,6 @@
 # Dataset manifests pin the sha256 of these files; never convert their line endings.
 config/datastore_ticker_history*.toml -text
+# Evidence records written by scripts/research review tools (one entry per filing).
+config/report_measurement_reviews.toml linguist-generated
+config/fx_measurement_reviews.json linguist-generated
+config/price_index_reviews.toml linguist-generated
