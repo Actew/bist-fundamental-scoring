@@ -8402,3 +8402,323 @@ pages_path = "data/financial_notes_bist50/OYAKC/1510796/pages.json"
 sha256 = "d2f99cc836111eae60ccc702d54889485d880d9699a4c0fbef8eed850ee512ed"
 parent_sha256 = "63b910f60467e202d394f2a011618b54eff1579b39b4313b1e00457e77520d5c"
 pages_sha256 = "3b79ded599e75d455315536a024bc75b62e93e2e24c0ead3888e2f7fd891c454"
+
+[[reviews]]
+company_code = "KONTR"
+report_id = "1436994"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1
+published_at = "2025-05-09T22:04:14+03:00"
+regime = "restated"
+measurement_date = "2025-03-31"
+basis_page = 3
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c969f295c0196b66c11714cb9"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1436994"
+pdf_path = "data/financial_notes_bist50_turkish/KONTR/1436994/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/KONTR/1436994/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/KONTR/1436994/pages.json"
+sha256 = "f9b91c21e6f45945bab277aa6f513f6f39bb5342a32ec2518954462fb6deac92"
+parent_sha256 = "59445671959f71ef1b0d5febc9c7248217378469f2bc9e37a2b9537c3a77b9a3"
+pages_sha256 = "4361d959da9dfa58bfc7efb6b34c72c1787b9d9af51044f7c7a8d88e6d28cdb9"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1284326"
+period_end = "2024-03-31"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-05-09T18:40:12+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 21
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d8f3f7793018f5dfc90bf7da2"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1284326"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1284326/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1284326/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1284326/pages.json"
+sha256 = "98dc9e022d38bb04d9025311a16c9ef6b19500a6b2e55a5eb71d5745e80ab1ea"
+parent_sha256 = "3762b3012cea102e7d76c863052b188f0d365599674056ae2c6076a934f4c980"
+pages_sha256 = "81881fe46dae8eea6b7e44d23ab43633964114f376ef4090712329989ca6d19e"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1284655"
+period_end = "2024-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-05-10T00:19:12+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 22
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d8f3f7793018f5f1d3f551fbb"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1284655"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1284655/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1284655/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1284655/pages.json"
+sha256 = "799b7c365da28068dcdf39e55d2dbf6cdb1b5cf595b76f7ac7c52ee56ec054eb"
+parent_sha256 = "95f12ab9d1b2d0593deea7bf345043cfa59f73a359eab0efc3b72ca330b0c38b"
+pages_sha256 = "a086faceb8b83b20d57bd2fca9ab7a9595567084fb6468c87ee67b920d45911c"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1323000"
+period_end = "2024-06-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-08-08T18:15:15+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 21
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c90effe4c0191326920c67e19"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1323000"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1323000/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1323000/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1323000/pages.json"
+sha256 = "393afc06eebc47a86dee6f078c658b772a2dbccd9a86736a69fbc7abbd31e80f"
+parent_sha256 = "45ec207f84279c7ac87a44b40c4f48dbe4cfd246339f9f2a544c87c788261ade"
+pages_sha256 = "4109072d44daed07437933388fd7cd75b44666e20f9c7a274c195ab07f4aaa29"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1323007"
+period_end = "2024-06-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-08-08T18:16:53+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 22
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c90effe4c01913289adea01ee"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1323007"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1323007/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1323007/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1323007/pages.json"
+sha256 = "39b20b3bad16d22738a8dd16d771fab98e027212c5d0c2ee01be3e0707e251b2"
+parent_sha256 = "4b0ce8e64e74a15e030b90dde51756197f21bc7f0844f0e75479882063ee2498"
+pages_sha256 = "d149056f53f3b6ef59c0126dc332b734d5cdda8df4a3279ed51cf43f27534759"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1354463"
+period_end = "2024-09-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-06T18:18:25+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 21
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c919f164a01930208a634087d"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1354463"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1354463/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1354463/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1354463/pages.json"
+sha256 = "d1e553b968f388f24e56ab689c7d3af62057d0315405db0d800c5a5144f78b02"
+parent_sha256 = "8f2167acb39379ebd48d1df12bca7a5ec73a01941021589a08222a81ee023256"
+pages_sha256 = "23b38df6d33ac0965e11bfc3d48c5aaddc9af339a3937e94e852d3ff65b01be6"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1354600"
+period_end = "2024-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2024-11-06T20:05:19+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 22
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d919f184901930258cba20ba0"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1354600"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1354600/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1354600/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1354600/pages.json"
+sha256 = "c7bbc63b1a3841bfc402397481f2a257a07f907942e3e47ba79b36a76e47007f"
+parent_sha256 = "ec37ac0a2b7772c24fb895d52574322b83527f4198cb7af5c14eb3de9a99dfea"
+pages_sha256 = "c9052fd828b22db8f686bca4aee4df0c2d1b30b412be97e2719308a55f423779"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1390345"
+period_end = "2024-12-31"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-02-06T20:26:42+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 25
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c949953a20194dc41f0f2448d"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1390345"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1390345/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1390345/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1390345/pages.json"
+sha256 = "0dcd31862fd7237c4bb3e47b41dda0bce0d441c14be00d3e78006e853096b9d4"
+parent_sha256 = "c31efe3386a153219645c2c9cc72bd0fa6d09df5f43f421d61aaf5fbcbe8f30b"
+pages_sha256 = "a25a31347be0bad8f144e1d73e8d74994f3ddb73a9abf99b0d9ba3f16b8f57f1"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1435704"
+period_end = "2025-03-31"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-08T18:10:10+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 21
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c969f295c0196b05a38776c37"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1435704"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1435704/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1435704/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1435704/pages.json"
+sha256 = "bb8d634b0b12de99a8c26dcf321eeaf35e34de579d3dc3a3f2c15fbfbba800cd"
+parent_sha256 = "4d45b198cd6d3b5e0bbdb62bbad56f81caa2e651225105503b10edf0a97de555"
+pages_sha256 = "d12609bfe3819ac96a12bcfe27a01775d64cd9f7759dfae9dd30adbdce667c5a"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1435711"
+period_end = "2025-03-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-05-08T18:11:20+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 22
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c969f295c0196b05d10096cfd"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1435711"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1435711/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1435711/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1435711/pages.json"
+sha256 = "5f28c7a5995e3441cf17c376c14edc90bca8addcb798813e150f8ede4f0288f0"
+parent_sha256 = "d8d43d18e2acbdaa4ce105b09272fda88966c680a5e2a4924565a18306205c47"
+pages_sha256 = "720214aae7daf4764ae9d446890d5edc74ce102be9158e461b5df97c77a97c0c"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1474005"
+period_end = "2025-06-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-08-07T18:10:22+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 21
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d98455cf7019884b74e5e1d87"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1474005"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1474005/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1474005/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1474005/pages.json"
+sha256 = "345ff1e436337b5275239f6a8f526965c3bea6299b92242215410a6b11de48d8"
+parent_sha256 = "42aae17f008e20c640ef7f230da69ddd79ab045698b44512b2d1f5c4608de502"
+pages_sha256 = "eda52e270c6610804d5dec5dab063999bfe4840e253b06ddd41466dc2435a287"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1474013"
+period_end = "2025-06-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-08-07T18:12:01+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 22
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c98455aea019884ff70193c62"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1474013"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1474013/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1474013/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1474013/pages.json"
+sha256 = "3b9494af44d503ccc28e250ffe0c5ef39c46179ce485691971168f37634ebb81"
+parent_sha256 = "56dbc7fa2e0f0f8ebe4e3943227131683edf87a43e1b866325c5b2cf3624b482"
+pages_sha256 = "7a7ab5a9d002efebd95f5cba34ccc4db7a04e654f9be2c9b214f985d248caf43"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1512339"
+period_end = "2025-09-30"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-11-06T18:10:11+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 21
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c998ee9d7019a599302fc30df"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1512339"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1512339/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1512339/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1512339/pages.json"
+sha256 = "cc640f3d63f4e810813a14c5d93aaae50ad0ef617abc115d1c4d87503f04d588"
+parent_sha256 = "c22a4b2500f9d6d079a1756c766caa32c83378c118db59c7d44fb132db1c8d19"
+pages_sha256 = "fd98e2fcac17caca86478f0dce975f3201acd946e457d82c4124a4e0c8af3a3c"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1512413"
+period_end = "2025-09-30"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2025-11-06T18:24:02+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 22
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c998ee9d7019a59bdbee7392f"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1512413"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1512413/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1512413/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1512413/pages.json"
+sha256 = "9835718b4adfa78d76a943b5c164de0f4d02bc10c6ba693002bc3f2a9867332b"
+parent_sha256 = "4c012a14605aceda5c9559e4887a7ce5242d8edd278540ef399e2451cb07b17f"
+pages_sha256 = "700e330927c792cfb96559c01cdb9cf05f4a20e0281aebd0cd3a448802c90ce8"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1554978"
+period_end = "2025-12-31"
+scope = "solo"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-02-09T18:26:23+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 25
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328c9b82727a019c42f95c474724"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1554978"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1554978/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1554978/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1554978/pages.json"
+sha256 = "f27fde8f718f0bc1fcf30623f16e11f4f08991356bc479ea00614db1fcc752fb"
+parent_sha256 = "404cd1f48a2fc6051c6b05b36e9ce71d9147c53c92d455225eaac4f6db178837"
+pages_sha256 = "018de257ce88a945a20d1f6021be0e3eda44358a2824c5a94810dc2071c34eb7"
+
+[[reviews]]
+company_code = "VAKBN"
+report_id = "1557008"
+period_end = "2025-12-31"
+scope = "consolidated"
+currency = "TRY"
+unit_multiplier = 1000
+published_at = "2026-02-16T18:10:15+03:00"
+regime = "nominal"
+measurement_date = ""
+basis_page = 26
+source_url = "https://www.kap.org.tr/tr/api/file/download/4028328d9c4c12c8019c66e63461293f"
+parent_url = "https://www.kap.org.tr/tr/Bildirim/1557008"
+pdf_path = "data/financial_notes_bist50_turkish/VAKBN/1557008/financial_report.pdf"
+parent_path = "data/financial_notes_bist50_turkish/VAKBN/1557008/notice.html"
+pages_path = "data/financial_notes_bist50_turkish/VAKBN/1557008/pages.json"
+sha256 = "ae0980ed56d5bb8e4c5429202b9a1cae612f0d2467c85c99bc6375dfb07dab3c"
+parent_sha256 = "4bba2b2949ca7ce9e2edf4affe6a5fb22ed70eb17014963bc8b24ceee4521ba1"
+pages_sha256 = "7f3e85cd0c877338d856cb60b8e2c98300f013cc3a0e371c3126d89a3f5b3316"
