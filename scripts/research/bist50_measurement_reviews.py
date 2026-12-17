@@ -5,6 +5,11 @@ download: archive the KAP notice and its financial-report PDF for every
           the base BIST 30 catalog, into data/financial_notes_bist50/<code>/<id>/.
           Waits 6 s after each request; stops on HTTP 403/429 without retrying.
           Already archived files are kept, so the command can be resumed.
+turkish-copies: for archived filings whose chosen PDF is an English translation
+          (first page in English) while the notice holds exactly one other PDF,
+          archive that other PDF into a NEW notes folder (default
+          data/financial_notes_bist50_turkish). Kept only if its first page is
+          Turkish; marked with TRANSLATION_RULE. The original archive is untouched.
 review:   look for the same dated purchasing-power evidence the BIST 30 review
           uses (header, dated policy, or nominal policy) and write
           review_results.csv. With --append-config, append only new matched rows
@@ -81,6 +86,93 @@ def turkish_report_fallback(links):
     if len(turkish) == 1 and others and all(has(r, ENGLISH_WORDS) and not has(r, TURKISH_WORDS) for r in others):
         return turkish[0]
     raise ValueError('No single Turkish financial report attachment')
+
+
+TRANSLATION_RULE = 'turkish_copy_of_english_translation'
+TURKISH_NOTES = Path('data/financial_notes_bist50_turkish')
+
+
+def first_page_language(text):
+    """'en' for an English statement cover, 'tr' for a Turkish one, else ''."""
+    plain = ' '.join(text[:1500].casefold().split())
+    english = 'convenience translation' in plain or 'financial statements' in plain
+    turkish = any(w in plain for w in ('finansal', 'tablolar', 'bilanço', 'dipnot'))
+    return 'en' if english and not turkish else 'tr' if turkish and not english else ''
+
+
+def other_attachment(links, chosen_url):
+    """The single other PDF of a two-attachment notice, or None."""
+    unique = list({row['url']: row for row in links}.values())
+    others = [row for row in unique if row['url'] != chosen_url]
+    return others[0] if len(unique) == 2 and len(others) == 1 else None
+
+
+def turkish_copies(args):
+    import requests
+    from pypdf import PdfReader
+    from scripts.build_bist30_kap_dataset import pdf_payload, retry_not_before
+    from src.providers.kap_capital import ISTANBUL
+    source, target = Path(args.notes), Path(args.output_notes)
+    status_path = target / 'access_status.json'
+    _gate_open(status_path)
+    session = requests.Session()
+    session.headers.update({'User-Agent': 'BIST-Scoring-research/1.2', 'Referer': 'https://www.kap.org.tr/tr'})
+
+    def get(url):
+        response = session.get(url, timeout=(10, 60))
+        if response.status_code in {403, 429}:
+            now = datetime.now(ISTANBUL)
+            target.mkdir(parents=True, exist_ok=True)
+            status_path.write_text(json.dumps(dict(status_code=response.status_code, observed_at=now.isoformat(),
+                retry_not_before=retry_not_before(response.headers.get('Retry-After', ''), now).isoformat()),
+                indent=2), encoding='utf-8')
+            raise RuntimeError(f'HTTP {response.status_code}; stopped without retry')
+        response.raise_for_status()
+        time.sleep(PAUSE_SECONDS)
+        return response.content
+
+    log = []
+    for report in target_reports(args.since):
+        old = folder_for(report, source)
+        if not (old / 'pages.json').exists():
+            continue
+        pages = json.loads((old / 'pages.json').read_text(encoding='utf-8'))
+        evidence = json.loads((old / 'evidence.json').read_text(encoding='utf-8'))
+        if not pages or first_page_language(pages[0]['text']) != 'en':
+            continue
+        _, links = notice_attachments((old / 'notice.html').read_bytes())
+        other = other_attachment(links, evidence['source_url'])
+        row = dict(company_code=report.company_ticker, report_id=report.source_report_id,
+                   period_end=report.period_end.isoformat(), scope=scope(report),
+                   english_label=evidence['label'], turkish_label=other['label'] if other else '')
+        new = folder_for(report, target)
+        if other is None:
+            row['status'] = 'NO_SINGLE_OTHER_ATTACHMENT'
+        elif (new / 'evidence.json').exists():
+            row['status'] = 'ALREADY_ARCHIVED'
+        else:
+            new.mkdir(parents=True, exist_ok=True)
+            pdf = new / 'financial_report.pdf'
+            pdf.write_bytes(pdf_payload(get(other['url'])))
+            extracted = [{'page': i + 1, 'text': page.extract_text() or ''} for i, page in enumerate(PdfReader(pdf).pages)]
+            if not extracted or first_page_language(extracted[0]['text']) != 'tr':
+                pdf.unlink()
+                row['status'] = 'OTHER_ATTACHMENT_NOT_TURKISH'
+            else:
+                (new / 'notice.html').write_bytes((old / 'notice.html').read_bytes())
+                (new / 'pages.json').write_text(json.dumps(extracted, ensure_ascii=False), encoding='utf-8')
+                (new / 'evidence.json').write_text(json.dumps(dict(
+                    company_code=report.company_ticker, report_id=report.source_report_id, scope=scope(report),
+                    period_end=report.period_end.isoformat(), published_at=report.published_at.isoformat(),
+                    label=other['label'], attachment_rule=TRANSLATION_RULE, replaced_label=evidence['label'],
+                    source_url=other['url'], parent_url=report.source_url, sha256=sha256(pdf),
+                    parent_sha256=sha256(new / 'notice.html'), fetched_at=datetime.now(ISTANBUL).isoformat()),
+                    ensure_ascii=False, indent=2), encoding='utf-8')
+                row['status'] = 'ARCHIVED_TURKISH_COPY'
+        log.append(row)
+        print(f"{len(log)} {row['company_code']} {row['report_id']} {row['status']}", flush=True)
+    target.mkdir(parents=True, exist_ok=True)
+    write_csv(target / 'translation_log.csv', log)
 
 
 def _gate_open(status_path):
@@ -261,17 +353,20 @@ def review(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
-    for name in ('download', 'review'):
+    for name in ('download', 'turkish-copies', 'review'):
         p = sub.add_parser(name)
         p.add_argument('--since', default='2024-03-31', help='first period end to cover (YYYY-MM-DD)')
         p.add_argument('--notes', type=Path, default=NOTES)
         if name == 'download':
             p.add_argument('--limit', type=int, default=0, help='archive only the first N filings')
+        elif name == 'turkish-copies':
+            p.add_argument('--output-notes', type=Path, default=TURKISH_NOTES,
+                           help='new folder for the Turkish copies')
         else:
             p.add_argument('--append-config', action='store_true',
                            help=f'append new matched rows to {REVIEWS.as_posix()}')
     args = parser.parse_args(argv)
-    download(args) if args.command == 'download' else review(args)
+    {'download': download, 'turkish-copies': turkish_copies, 'review': review}[args.command](args)
 
 
 if __name__ == '__main__':

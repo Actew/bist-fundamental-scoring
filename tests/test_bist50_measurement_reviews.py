@@ -99,3 +99,15 @@ def test_fallback_covers_statement_and_notes_labels():
         reviews.turkish_report_fallback([tr])
     with pytest.raises(ValueError):
         reviews.turkish_report_fallback([tr, dict(url='u5', label='Finansal Tablolar Financial Statements.pdf')])
+
+
+def test_turkish_copy_rule_detects_english_cover_and_single_other_pdf():
+    from scripts.research.bist50_measurement_reviews import first_page_language, other_attachment
+    assert first_page_language('CONVENIENCE TRANSLATION OF PUBLICLY ANNOUNCED CONSOLIDATED FINANCIAL STATEMENTS') == 'en'
+    assert first_page_language('KONTROLMATİK CONSOLIDATED FINANCIAL STATEMENTS FOR THE INTERIM PERIOD') == 'en'
+    assert first_page_language('TÜRKİYE VAKIFLAR BANKASI KONSOLİDE FİNANSAL TABLOLAR VE DİPNOTLAR') == 'tr'
+    assert first_page_language('2025 FAALİYET RAPORU') == ''
+    links = [dict(url='tr', label='VAKBN KONS-0925.pdf'), dict(url='en', label='Consolidated Financial Statements'),
+             dict(url='en', label='Consolidated Financial Statements')]
+    assert other_attachment(links, 'en')['url'] == 'tr'
+    assert other_attachment(links + [dict(url='x', label='Annex')], 'en') is None
