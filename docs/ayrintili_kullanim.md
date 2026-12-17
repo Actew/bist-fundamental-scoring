@@ -1,13 +1,13 @@
-# BIST Scoring
+# Ayrıntılı kullanım (Türkçe)
 
 KAP finansal tabloları ve DataStore verileriyle rasyo, sektör karşılaştırması ve
 aylık hisse seçimi, ayrı net/brüt portföy simülasyonu ve strateji karşılaştırması
 üreten yerel Python projesi. Finansal kalite stratejisi ile araştırma stratejisi
 ayrı tutulur. Sonuçların araştırma/doğrulama statüsü korunur.
-[Güncel durum](docs/mvp_delivery_plan.md) ·
-[Günlük komut rehberi](scripts/README.md).
+[Güncel durum](mvp_delivery_plan.md) ·
+[Günlük komut rehberi](../scripts/README.md).
 
-[Kurulum](docs/installation.md): yerel veri arşivi koddan ayrı bir çalışma
+[Kurulum](installation.md): yerel veri arşivi koddan ayrı bir çalışma
 profiliyle kullanılabilir.
 
 ## Dosyaları nerede bulurum?
@@ -24,12 +24,12 @@ profiliyle kullanılabilir.
 | `data/` | Kaynak veriler, belgeler ve doğrulama kayıtları; Git'e dahil değil |
 | `outputs/` | Hesaplama sonuçları ve çalışma raporları; Git'e dahil değil |
 
-[Komut rehberi](scripts/README.md) · [Belge rehberi](docs/README.md)
+[Komut rehberi](../scripts/README.md) · [Belge rehberi](README.md)
 
 Şirket havuzu `config/company_registry.toml` içinde tutulur; varsayılan BIST 30
 üyeliği ayrı ve açıktır. Yeni şirketlerin tarihli sınıflandırmaları tek ortak
 `config/company_sector_extensions.csv` dosyasına eklenir. Şirket eklemek mevcut
-backtest evrenini büyütmez. [Kayıt ve profil kontrolü rehberi](docs/company_registry.md).
+backtest evrenini büyütmez. [Kayıt ve profil kontrolü rehberi](company_registry.md).
 
 ## Temel kullanım
 
@@ -43,7 +43,7 @@ Komutları proje kökünden, `.venv` içindeki Python ile çalıştırın:
 
 Bu iki dosya tabanlı komut mevcut yerel veri/kanıt arşivini gerektirir;
 GitHub kodunu indirmek arşivi de indirmez. Veri yolları, dönem ve varsayılan
-maliyetler [config/run_settings.toml](config/run_settings.toml) içindedir.
+maliyetler [config/run_settings.toml](../config/run_settings.toml) içindedir.
 Başka profil `--run-settings dosya.toml` ile seçilir; açık komut seçenekleri
 profil değerlerinin önüne geçer. Çıktı için yeni bir klasör seçin.
 
@@ -104,14 +104,14 @@ bilgi kesiti ve şirket seçebilir; rasyo ayrıntıları, portföy grafiği, ayl
 getiri ve veri uyarılarına tek yerden ulaşabilirsiniz. `report.json` birleşik
 veriyi, `workflow.json` aşamaları ve dosya özetlerini saklar. İnternet veya
 veritabanı gerekmez; gerekli yerel kaynak arşivi bulunmalıdır.
-[Güncel durum ve kullanım](docs/mvp_delivery_plan.md).
+[Güncel durum ve kullanım](mvp_delivery_plan.md).
 
 Veritabanı aktarım/hesaplama komutlarının bağlantısı `.env.example` üzerinden
 hazırlanır; parolaları paylaşmayın. `main.py` mevcut veritabanı bağlantı kontrolü
 olarak yerinde kaldı. Günlük çalıştırma için yukarıdaki komutları kullanın.
 
 Araştırma işlemleri için `fx_tools`, `source_plans` ve `borrowing_audits`
-alt komutları kullanılır. Ayrıntılar [komut rehberinde](scripts/README.md).
+alt komutları kullanılır. Ayrıntılar [komut rehberinde](../scripts/README.md).
 Diğer taşınmış araçların eski `python -m scripts.<ad>` modül adları desteklenir.
 Python dosyalarını doğrudan dosya yoluyla başlatmak yerine `-m` biçimini kullanın.
 
@@ -122,17 +122,17 @@ Araştırma komutları günlük rapor için gerekli değildir ve otomatik başla
 KAP belge toplamanın dokuz işlemi de üç uygulamada toplandı:
 `build_bist30_kap_dataset` (`universe`, `peers`), `collect_financial_notes`
 (`notes`, `ttm`, `fx-cash`, `peer-reviews`) ve `collect_kap_capital_evidence`
-(`notices`, `scope`, `support`). [Ortak komutlar](scripts/README.md#kap-toplama-üç-ortak-araç)
+(`notices`, `scope`, `support`). [Ortak komutlar](../scripts/README.md#kap-toplama-üç-ortak-araç)
 rehberdedir.
 
 Sermaye/pay incelemeleri de `scripts.research.build_capital_timeline` altında
 `reconcile`, `discrepancies`, `audit-scope` ve `timeline` alt komutlarında
-birleşti. [Sermaye inceleme komutları](scripts/README.md#sermaye-inceleme-tek-ortak-araç)
+birleşti. [Sermaye inceleme komutları](../scripts/README.md#sermaye-inceleme-tek-ortak-araç)
 rehberdedir.
 
 Veri kapsamı ve rasyo girdisi denetimleri `scripts.audit_dataset_coverage`
 altında `coverage` ve `inputs` işlemlerinde birleşti. `inputs --with-market-data`
-mevcut piyasa adaylarını isteğe bağlı ekler. [Denetim komutları](scripts/README.md#veri-kapsamı-ve-rasyo-girdileri-tek-araç)
+mevcut piyasa adaylarını isteğe bağlı ekler. [Denetim komutları](../scripts/README.md#veri-kapsamı-ve-rasyo-girdileri-tek-araç)
 rehberdedir.
 
 ### Ayrı BIST 50 evreni

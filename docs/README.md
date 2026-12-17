@@ -2,6 +2,7 @@
 
 ## Günlük kullanım
 
+- [Ayrıntılı kullanım (eski ana README)](ayrintili_kullanim.md)
 - [Kurulum ve yerel veri arşivi](installation.md)
 - [Şirket ekleme ve profil seçimi](company_registry.md)
 - [Çalıştırma komutları](../scripts/README.md)
