@@ -8,6 +8,7 @@ from src.run_settings import DEFAULT_RUN_SETTINGS, RunSettings, load_run_setting
 from src.services.portfolio_runs import run as run_portfolio_command
 from src.services.strategy_experiments import StrategyComparisonRequest, compare_strategy_runs
 from src.services.research_report import write_combined_report
+from src.services.benchmark import BenchmarkRequest, run_benchmark_comparison
 
 
 def compare(args):
@@ -35,8 +36,15 @@ def main():
     parser.add_argument('--commission-bps',type=Decimal)
     parser.add_argument('--slippage-bps',type=Decimal)
     parser.add_argument('--lot-size',type=Decimal)
+    parser.add_argument('--benchmark',type=Path,help='Arşivlenmiş endeks yanıtları (ör. data/benchmark_xu100/responses); rapora eklenir')
+    parser.add_argument('--benchmark-code',default='XU100')
     args=parser.parse_args()
     result=compare(args)
+    if args.benchmark:
+        for strategy in result['strategies']:
+            folder=args.output/'strategies'/strategy['id']
+            run_benchmark_comparison(BenchmarkRequest(portfolio=folder/'portfolio',benchmark=args.benchmark,
+                                                      output=folder/'benchmark',code=args.benchmark_code))
     report=write_combined_report(args.output)
     print(result['status'],result['complete_scenarios'],'complete',result['blocked_scenarios'],'blocked')
     print(report['status'],str((args.output/'report.html').resolve()))

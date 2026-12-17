@@ -20,6 +20,9 @@ LIMITATIONS = {
         'Son sinyalin işlem günü gözlenen fiyat aralığı dışında; bu sinyal beklemede.',
     'NO_FEES_OR_SLIPPAGE_UNLESS_EXPLICITLY_CONFIGURED':
         'Komisyon ve fiyat kayması sıfır; maliyetli sonuç olarak yorumlanmamalı.',
+    'PRICE_INDEX_DIVIDENDS_EXCLUDED':
+        'Endeks fiyat endeksidir ve temettü içermez; portföy ise temettü alır. '
+        'Endeks ilk seanstan itibaren tutulur, portföy ilk dengelemeye kadar nakittedir.',
 }
 
 
@@ -126,6 +129,10 @@ def write_combined_report(folder):
             limitations=[dict(code=k, message=LIMITATIONS.get(k, k)) for k in limitations],
             reviewed_dividend_schedules=portfolio['reviewed_dividend_schedules'],
             flagged_actions=portfolio['flagged_actions']))
+        if (base / 'benchmark/benchmark_summary.json').exists():
+            strategies[-1]['benchmark'] = benchmark = read_benchmark(base, scenarios, document, table, numeric_equal)
+            if benchmark['basis'] in LIMITATIONS:
+                strategies[-1]['limitations'].append(dict(code=benchmark['basis'], message=LIMITATIONS[benchmark['basis']]))
         if 'momentum' in scores:
             if scores['momentum']!=portfolio.get('momentum'):
                 raise ValueError('Mixed momentum policy in report sources')
@@ -183,6 +190,31 @@ def write_combined_report(folder):
     return receipt
 
 
+def read_benchmark(base, scenarios, document, table, numeric_equal):
+    """Attach an existing benchmark comparison only if it was made from these exact NAV files."""
+    summary = document(base / 'benchmark/benchmark_summary.json')
+    if summary.get('status') != 'COMPLETE' or summary.get('research_only') is not True:
+        raise ValueError('Benchmark comparison is not a complete research output')
+    expected = {f'{b.lower()}/daily_nav.csv': digest(data_path(base / 'portfolio' / b.lower() / 'daily_nav.csv'))
+                for b in scenarios}
+    if summary['portfolio_inputs_sha256'] != expected or set(summary['scenarios']) != set(scenarios):
+        raise ValueError('Benchmark comparison was made from other portfolio files')
+    daily, monthly = {}, {}
+    for basis, scenario in scenarios.items():
+        daily[basis] = table(base / f'benchmark/benchmark_daily_{basis.lower()}.csv')
+        monthly[basis] = table(base / f'benchmark/benchmark_monthly_{basis.lower()}.csv')
+        navs = scenario['daily_nav']
+        if (len(daily[basis]) != len(navs) or any(
+                b['session_date'] != n['session_date'] or not numeric_equal(b['portfolio_nav'], n['nav'])
+                for b, n in zip(daily[basis], navs))):
+            raise ValueError('Benchmark sessions or NAV differ from the portfolio')
+    return dict(code=summary['benchmark_code'], basis=summary['benchmark_basis'],
+                sources_sha256=summary['benchmark_sources_sha256'], scenarios=summary['scenarios'],
+                daily={b: [{k: r[k] for k in ('session_date', 'index_close', 'benchmark_nav')} for r in rows]
+                       for b, rows in daily.items()},
+                monthly=monthly)
+
+
 HTML = r'''<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BIST Scoring · Birleşik araştırma raporu</title>
@@ -196,7 +228,7 @@ p{margin:8px 0}.muted,small{color:var(--muted)}.eyebrow{color:var(--blue);font-w
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{background:#f1f7f8;padding:15px;border-radius:8px}.metric strong{display:block;font-size:22px}
 .toolbar{display:flex;gap:18px;flex-wrap:wrap;align-items:end}.toolbar label{display:grid;gap:6px;min-width:190px;flex:1}select{font:inherit;background:white;border:1px solid #a7bdc7;border-radius:6px;padding:9px;width:100%;color:var(--ink)}
 .scroll{overflow:auto;max-height:520px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eff5f6;position:sticky;top:0;white-space:nowrap}td{overflow-wrap:anywhere}a{color:#086981}button{font:inherit;color:#086981;border:0;background:none;cursor:pointer;text-align:left;text-decoration:underline;padding:0}
-code{font-size:12px;overflow-wrap:anywhere}.picked{background:#eaf6f0}.pill{display:inline-block;padding:3px 9px;border-radius:5px;background:#e7f3f0;color:#246050;font-size:12px}.bad{background:#fff0db;color:#874008}.cards{display:flex;gap:10px;flex-wrap:wrap}.choice{padding:12px;border:1px solid var(--line);border-radius:8px;min-width:145px}.choice strong{display:block}summary{cursor:pointer;color:#086981}details{margin:8px 0}li{margin:5px 0}svg{width:100%;height:auto;display:block}.legend{display:flex;gap:20px}.legend span:before{content:'━';font-weight:900;margin-right:6px;color:var(--blue)}.legend span+span:before{color:var(--orange)}.filelinks{display:flex;flex-wrap:wrap;gap:12px}footer{font-size:13px;color:var(--muted);margin:25px 0}#error{display:none}
+code{font-size:12px;overflow-wrap:anywhere}.picked{background:#eaf6f0}.pill{display:inline-block;padding:3px 9px;border-radius:5px;background:#e7f3f0;color:#246050;font-size:12px}.bad{background:#fff0db;color:#874008}.cards{display:flex;gap:10px;flex-wrap:wrap}.choice{padding:12px;border:1px solid var(--line);border-radius:8px;min-width:145px}.choice strong{display:block}summary{cursor:pointer;color:#086981}details{margin:8px 0}li{margin:5px 0}svg{width:100%;height:auto;display:block}.legend{display:flex;gap:20px}.legend span:before{content:'━';font-weight:900;margin-right:6px;color:var(--blue)}.legend span+span:before{color:var(--orange)}.legend span.index:before{content:'┅';color:#6b7c85}.filelinks{display:flex;flex-wrap:wrap;gap:12px}footer{font-size:13px;color:var(--muted);margin:25px 0}#error{display:none}
 @media(max-width:650px){main{padding:16px}.panel{padding:14px}h1{font-size:26px}th,td{padding:8px}select{font-size:14px}}
 @media print{body{background:white}main{padding:0}.scroll{max-height:none}select{border:0}.panel{break-inside:avoid}button{color:inherit}}
 </style></head><body><main>
@@ -219,7 +251,7 @@ Ham rasyolar yeniden hesaplanmadı; veritabanına veya internete bağlanılmadı
 <details><summary>Ağırlıklar, filtreler ve parametreler</summary><div class="scroll"><table id="parameters"></table></div></details>
 <h3>Şirket kararları</h3><div class="scroll"><table id="decisions"></table></div>
 <h3 id="component_title">Rasyo bileşenleri</h3><div class="scroll"><table id="components"></table></div></section>
-<section class="panel"><h2>Portföy değeri</h2><div class="legend"><span>Net temettü</span><span>Brüt temettü</span></div>
+<section class="panel"><h2>Portföy değeri</h2><div class="legend"><span>Net temettü</span><span>Brüt temettü</span><span class="index" id="legend_index" style="display:none"></span></div>
 <p id="chart_note" class="muted"></p><div id="chart"></div><div class="grid" id="scenario_metrics"></div>
 <h3>Takvim ayı getirileri</h3><p class="muted">Aylık seçim getirisi değildir. İlk ve son takvim ayı, yalnız çalışma aralığındaki seansları kapsar.
 Engellenen hesaplarda son gözlenen parça tam ay gibi sunulmaz.</p><div class="scroll"><table id="monthly"></table></div></section>
@@ -227,7 +259,7 @@ Engellenen hesaplarda son gözlenen parça tam ay gibi sunulmaz.</p><div class="
 <div id="limitations"></div><h3>Hesabı engelleyen kayıtlar</h3><div class="scroll"><table id="issues"></table></div></section>
 <section class="panel"><h2>Dosyalara erişim</h2><p class="muted">CSV ve JSON dosyaları kaynak hassasiyetini korur. Görünümdeki yuvarlama dosyalardaki değerleri değiştirmez.</p>
 <div class="filelinks" id="downloads"></div><details><summary>Kaynak ve sürüm izi</summary><pre id="provenance" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details></section>
-<footer>Rapor yerel ve çevrimdışı çalışır. Eksik veri sıfır kabul edilmez. Endeks karşılaştırması için uygun seri bu çalışmaya bağlanmadığından endeks üstü başarı iddiası üretilmez.</footer>
+<footer id="footer">Rapor yerel ve çevrimdışı çalışır. Eksik veri sıfır kabul edilmez. Endeks karşılaştırması için uygun seri bu çalışmaya bağlanmadığından endeks üstü başarı iddiası üretilmez.</footer>
 </main><script id="payload" type="application/json">/*REPORT_PAYLOAD*/</script>
 <script>
 'use strict';
@@ -256,7 +288,7 @@ table('comparison',['Strateji','Temettü','Durum','Son değer (TL)','Getiri','Az
 options($('strategy'),data.strategies.map(s=>[s.id,name(s.id)]));
 let current;
 function chart(s){const svgNS='http://www.w3.org/2000/svg',svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1000 300');svg.setAttribute('role','img');svg.setAttribute('aria-label','Seçilen stratejinin gözlenen net ve brüt portföy değerleri');
-const series=['NET','GROSS'].map(b=>s.scenarios[b].daily_nav), values=series.flat().map(r=>Number(r.nav));
+const series=['NET','GROSS'].map(b=>s.scenarios[b].daily_nav), index_rows=s.benchmark?s.benchmark.daily.NET.map(r=>({session_date:r.session_date,nav:r.benchmark_nav})):[], values=[...series.flat(),...index_rows].map(r=>Number(r.nav));
 if(!values.length){$('chart').replaceChildren(el('p','Gözlenen portföy değeri yok.'));return}
 const lo=Math.min(...values),hi=Math.max(...values),range=hi-lo||1,left=100,top=20,w=870,h=230;
 const dates=[...new Set(series.flat().map(r=>r.session_date))].sort(),index=new Map(dates.map((d,i)=>[d,i]));
@@ -264,14 +296,18 @@ const x=d=>left+(index.get(d)/(dates.length-1||1))*w,y=n=>top+h-(n-lo)/range*h;
 function node(tag,attrs,text){const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);return n}
 for(let i=0;i<=4;i++){const v=lo+range*i/4,yy=y(v);node('line',{x1:left,y1:yy,x2:left+w,y2:yy,stroke:'#dae5e8'});node('text',{x:left-10,y:yy+4,'text-anchor':'end',fill:'#536976','font-size':12},number(v))}
 series.forEach((rows,i)=>{if(rows.length)node('polyline',{points:rows.map(r=>x(r.session_date)+','+y(Number(r.nav))).join(' '),fill:'none',stroke:i?'#ac5310':'#096c86','stroke-width':2.5})});
+if(index_rows.length)node('polyline',{points:index_rows.map(r=>x(r.session_date)+','+y(Number(r.nav))).join(' '),fill:'none',stroke:'#6b7c85','stroke-width':2,'stroke-dasharray':'6 4'});
 node('text',{x:left,y:282,fill:'#536976','font-size':12},dates[0]);node('text',{x:left+w,y:282,'text-anchor':'end',fill:'#536976','font-size':12},dates.at(-1));$('chart').replaceChildren(svg)}
 function renderStrategy(){current=data.strategies.find(s=>s.id===$('strategy').value);const s=current;
 options($('month'),s.months.map(m=>[m.as_of,m.as_of.slice(0,10)]));
 table('parameters',['Bölüm','Parametre','Değer'],data.parameters.filter(r=>r.strategy_id===s.id).map(r=>[r.section,r.parameter,r.value]));
 $('scenario_metrics').replaceChildren();['NET','GROSS'].forEach(b=>{const r=s.scenarios[b].summary;metric($('scenario_metrics'),basis(b)+' · '+status(r.status),percent(r.total_return));metric($('scenario_metrics'),basis(b)+' · toplam temettü (TL)',number(r.dividends_paid))});
+const bm=s.benchmark;$('legend_index').style.display=bm?'':'none';$('legend_index').textContent=bm?bm.code+' (aynı başlangıç değerine ölçeklendi)':'';
+if(bm){metric($('scenario_metrics'),bm.code+' getirisi',percent(bm.scenarios.NET.benchmark_total_return));metric($('scenario_metrics'),bm.code+' azami düşüş',percent(bm.scenarios.NET.benchmark_max_drawdown));['NET','GROSS'].forEach(b=>metric($('scenario_metrics'),basis(b)+' · '+bm.code+' farkı',percent(bm.scenarios[b].excess_return)));metric($('scenario_metrics'),'Net · '+bm.code+' üstü ay',bm.scenarios.NET.months_beating_benchmark+' / '+bm.scenarios.NET.months);metric($('scenario_metrics'),'Net · beta / korelasyon',number(bm.scenarios.NET.beta)+' / '+number(bm.scenarios.NET.correlation))}
+$('footer').textContent=bm?'Rapor yerel ve çevrimdışı çalışır. Eksik veri sıfır kabul edilmez. '+bm.code+' arşivlenmiş günlük kapanışlardan, portföyle aynı seanslarda karşılaştırıldı'+(bm.basis==='PRICE_INDEX_DIVIDENDS_EXCLUDED'?'; fiyat endeksi temettü içermez, portföy temettü alır':'')+'. Karşılaştırma araştırma amaçlıdır.':'Rapor yerel ve çevrimdışı çalışır. Eksik veri sıfır kabul edilmez. Endeks karşılaştırması için uygun seri bu çalışmaya bağlanmadığından endeks üstü başarı iddiası üretilmez.';
 $('chart_note').textContent=['NET','GROSS'].map(b=>{const r=s.scenarios[b];return basis(b)+': '+status(r.summary.status)+', '+r.summary.simulated_sessions+'/'+r.summary.expected_sessions+' seans'+(r.summary.status==='BLOCKED'?' (kısmi grafik; tam dönem getirisi yok)':'')}).join(' · ');chart(s);
 const months=[...new Set(['NET','GROSS'].flatMap(b=>s.scenarios[b].monthly_returns.map(r=>r.month)))].sort();
-table('monthly',['Ay','Net getiri','Brüt getiri','Net kapanış (TL)','Brüt kapanış (TL)','Kapsam'],months.map(m=>{const n=s.scenarios.NET.monthly_returns.find(r=>r.month===m),g=s.scenarios.GROSS.monthly_returns.find(r=>r.month===m);return[m,percent(n?.monthly_return),percent(g?.monthly_return),number(n?.closing_nav),number(g?.closing_nav),[n,g].filter(Boolean).map(r=>r.period_status+' / '+r.end_date).join(' · ')]}));
+table('monthly',['Ay','Net getiri','Brüt getiri',...(bm?[bm.code+' getirisi']:[]),'Net kapanış (TL)','Brüt kapanış (TL)','Kapsam'],months.map(m=>{const n=s.scenarios.NET.monthly_returns.find(r=>r.month===m),g=s.scenarios.GROSS.monthly_returns.find(r=>r.month===m),i=bm?.monthly.NET.find(r=>r.month===m);return[m,percent(n?.monthly_return),percent(g?.monthly_return),...(bm?[percent(i?.benchmark_return)]:[]),number(n?.closing_nav),number(g?.closing_nav),[n,g].filter(Boolean).map(r=>r.period_status+' / '+r.end_date).join(' · ')]}));
 const counts=Object.entries(data.ratio_status_counts).map(([k,v])=>k+': '+v).join(' · ');
 $('coverage').replaceChildren(el('p','Kayıtlı rasyo durumları: '+counts),el('p','Doğrulanmış temettü takvimi: '+s.reviewed_dividend_schedules+'. İşaretli şirket işlemi kaydı: '+s.flagged_actions+'. Bu sayılar bütün olay tarihçesinin tamlığını onaylamaz.'));
 const ul=el('ul');s.limitations.forEach(r=>ul.append(el('li',r.message)));$('limitations').replaceChildren(ul);
@@ -279,6 +315,7 @@ table('issues',['Temettü','Tarih','Engelleme nedeni'],['NET','GROSS'].flatMap(b
 const downloads=$('downloads');downloads.replaceChildren(link('comparison.csv','Karşılaştırma CSV'),link('report.json','Birleşik JSON'),link('workflow.json','Çalışma ve kaynak kaydı'));
 const base='strategies/'+s.id+'/';downloads.append(link(base+'scores/company_scores.csv','Şirket kararları'),link(base+'scores/ratio_score_components.csv','Rasyo ayrıntıları'),link(base+'scores/selected_candidates.csv','İlk beş seçimleri'));
 if(s.momentum)downloads.append(link(base+'scores/momentum_checks.csv','Momentum kontrolleri'));
+if(bm)['benchmark_summary.json','benchmark_daily_net.csv','benchmark_daily_gross.csv','benchmark_monthly_net.csv','benchmark_monthly_gross.csv'].forEach(file=>downloads.append(link(base+'benchmark/'+file,bm.code+' / '+file)));
 ['net','gross'].forEach(b=>['daily_nav','monthly_returns','trades','positions','cash_movements','dividend_rights','rebalances','issues'].forEach(file=>downloads.append(link(base+'portfolio/'+b+'/'+file+'.csv',b+' / '+file))));
 $('provenance').textContent=JSON.stringify({strategy:s.id,version:s.version,strategy_sha256:s.strategy_sha256,baseline_parity:data.baseline_parity,ratio_snapshot:data.ratio_snapshot,stages:data.stages,research_only:true,historical_validated:false,fully_validated_backtest:false},null,2);renderMonth()}
 function renderMonth(){const s=current,m=$('month').value,month=s.months.find(r=>r.as_of===m),rows=s.decisions.filter(r=>r.as_of===m);options($('company'),[...rows].sort((a,b)=>a.company_code.localeCompare(b.company_code)).map(r=>[r.company_code,r.company_code]));
