@@ -89,8 +89,9 @@ too short to judge a strategy.
 - **Single-company sensitivity:** TSKB, a development bank compared with
   commercial banks, is picked every month in BIST 50. Without it the BIST 50
   return would be +13.2%; the strategy was not changed after seeing this.
-- **Data gaps:** VAKBN, BRSAN, KUYAS and MAVI are often unscored because their
-  inflation-accounting basis could not be proven from the filings.
+- **Data gaps:** VAKBN, BRSAN and KUYAS are often unscored because their
+  inflation-accounting basis could not be proven from the filings. MAVI has a
+  February–January fiscal year, which the TTM calculation does not support yet.
 - **Reading returns:** fills at the next open are an assumption; costs are zero
   unless set; XU100 excludes dividends while the portfolio receives them. Small
   capital with large lots leaves cash idle (100k TRY, lot 100: ~43% average
@@ -98,8 +99,8 @@ too short to judge a strategy.
 
 ## More documentation
 
-- [Documentation index (Turkish)](docs/README.md)
 - [Methodology: ratios and the balanced strategy](docs/en/methodology.md)
+- [Documentation index (Turkish)](docs/README.md)
 - [Detailed usage (Turkish)](docs/ayrintili_kullanim.md)
 - [Command guide (Turkish)](scripts/README.md)
 - [XU100 benchmark](docs/benchmark.md)

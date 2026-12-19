@@ -34,8 +34,10 @@ Ayrıntılar: [BIST 50 tam veri seti koşusu](ayrintili_kullanim.md#bist-50-tam-
   ettiği için çoğu ayda skor dışı kalıyor. VAKBN'ın kalan beş raporu için
   eşleştirme kuralının değişmesi gerekiyor; bu bilerek yapılmadı. BRSAN
   ABD doları fonksiyonel para birimi kullanıyor (EREGL ve ENKAI gibi).
-- **MAVI:** Son on iki ay toplamı farklı tarihlerde yeniden düzenlenmiş
-  raporları karıştırıyor; 12 ayın 9'unda skor dışı.
+- **MAVI:** Mali yılı Şubat–Ocak. Motor son on iki ayı Ocak–Aralık mali
+  yılına göre kuruyor; bu yüzden ara dönemlerde net kâr toplamı
+  kurulamıyor ve 12 ayın 9'unda skor dışı kalıyor. Fiyat endeksi kanıtı
+  eklemek bunu çözmüyor (denendi); motor değişikliği gerekir.
 - **ASTOR:** Ekim 2025–Ocak 2026 aylarında aynı kapsamlı eski finansal
   girdiler eksik; kapsam yetersiz kalıyor. Eksikler varsayımla doldurulmuyor.
 - **DataStore değerlemeleri:** Yayım zamanı taşımıyor; bazı aylarda henüz
@@ -43,7 +45,8 @@ Ayrıntılar: [BIST 50 tam veri seti koşusu](ayrintili_kullanim.md#bist-50-tam-
 
 ## Kalan işler
 
-- İsteğe bağlı: MAVI için fiyat endeksi kanıtı bulmak.
+- İsteğe bağlı: Ocak–Aralık dışındaki mali yıllar için son on iki ay
+  hesabını desteklemek (MAVI). Bu, rasyo motorunda değişiklik gerektirir.
 - Sonuç ekranını geliştirmek. `report.html` stratejileri ve XU100'ü
   karşılaştırıyor; daha geniş bir ekran için başlangıç örneği
   `examples/frontend_demo.html`.
