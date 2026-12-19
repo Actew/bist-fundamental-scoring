@@ -56,9 +56,15 @@ connections blocked: zero connection attempts and identical results.
 | Spoofed source | B1 | HTTPS, fixed host lists | MCP server identity depends on the client setup |
 | Secret disclosure | `.env`, MCP session | `.env` git-ignored, password never in code | Dev-side MCP token storage not reviewed yet |
 | Information disclosure | B4 | `report.html` shows project-relative paths | JSON receipts (`summary.json`, `manifest.json`, `workflow.json`) keep absolute local paths for provenance; do not share them |
-| Injection | B3, B4 | ORM only, no raw SQL with input | `report.html` escaping and CSV formula injection not reviewed yet |
-| Denial of service (self) | B1 | Rate-limit stop, pause between KAP requests | – |
-| Supply chain | dependencies | Version ranges, pip-audit clean for fresh install | No lock file; unofficial `borsapy` |
+| Injection | B3, B4 | ORM only, no raw SQL with input; `report.html` writes text with `textContent` and escapes the embedded JSON (tested) | CSV cells are written as received (see below) |
+| Denial of service (self) | B1, B2 | Rate-limit stop, pause between KAP requests; size limits on DataStore ZIP/XLSX sources, no ZIP extraction to disk | PDFs are parsed with `pypdf` without a page limit |
+| Supply chain | dependencies | Version ranges, pip-audit in CI, GitHub Actions pinned to commit SHAs, weekly Dependabot proposals | No lock file; unofficial `borsapy` |
+
+**CSV files and spreadsheets.** CSV outputs keep source text unchanged, so the
+code can read them back exactly. No output cell starts with `=`, `+` or `@`,
+but many KAP item names start with `-`, which a spreadsheet may treat as a
+formula. Open CSV files through a text import (all columns as text) rather
+than by double-clicking, and do not enable external content or DDE.
 
 ## MCP usage
 
