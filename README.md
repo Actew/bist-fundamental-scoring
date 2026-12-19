@@ -105,6 +105,14 @@ too short to judge a strategy.
 - [Command guide (Turkish)](scripts/README.md)
 - [XU100 benchmark](docs/benchmark.md)
 
+## Data sources and affiliation
+
+This project is not affiliated with, endorsed by or sponsored by ForInvest or
+Borsa Istanbul. Market data and valuations were obtained under the author's own
+personal subscriptions for private research and are not included in this
+repository. KAP disclosures are public. BIST, BIST 30, BIST 50 and XU100 are
+Borsa Istanbul names, used here only to describe the data.
+
 ## Acknowledgements
 
 Prototype price downloads use [borsapy](https://github.com/saidsurucu/borsapy),
