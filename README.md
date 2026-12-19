@@ -61,6 +61,11 @@ and `workflow.json` (inputs and output hashes).
 | BIST 50, balanced | +0.9% | −23.6% |
 | XU100 price index | +4.8% | −26.5% |
 
+![BIST 30 balanced strategy vs XU100 in report.html (labels in Turkish)](docs/images/report_bist30.png)
+
+*`report.html` for BIST 30, balanced strategy: net and gross dividend
+portfolios against XU100 scaled to the same starting value.*
+
 The value of the project is the data discipline, not these returns: one year is
 too short to judge a strategy.
 
