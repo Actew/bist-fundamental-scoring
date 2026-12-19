@@ -6,5 +6,5 @@ python-dotenv>=1.2,<2
 SQLAlchemy>=2.1,<2.2
 pytest>=9.1,<10
 requests>=2.34.2,<3
-beautifulsoup4>=4.12,<5
+beautifulsoup4>=4.15.0,<5
 pypdf>=6,<7
