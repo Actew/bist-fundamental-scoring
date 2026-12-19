@@ -99,6 +99,7 @@ too short to judge a strategy.
 ## More documentation
 
 - [Documentation index (Turkish)](docs/README.md)
+- [Methodology: ratios and the balanced strategy](docs/en/methodology.md)
 - [Detailed usage (Turkish)](docs/ayrintili_kullanim.md)
 - [Command guide (Turkish)](scripts/README.md)
 - [XU100 benchmark](docs/benchmark.md)
