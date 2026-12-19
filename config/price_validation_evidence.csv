@@ -1,5 +1,1 @@
 company_code,session_date,open,high,low,close,source,source_timestamp,adjustment_policy
-ASELS,2026-10-23,339.25,340.75,322.5,338,ForInvest historicalData,2026-10-23T00:00:00+03:00,UNSPECIFIED
-AEFES,2026-10-23,16.37,16.4,15.35,16.22,ForInvest historicalData,2026-10-23T00:00:00+03:00,UNSPECIFIED
-ISCTR,2026-10-23,12.46,12.52,11.64,12.17,ForInvest historicalData,2026-10-23T00:00:00+03:00,UNSPECIFIED
-KRDMD,2026-10-23,40.16,40.18,37.56,38.6,ForInvest historicalData,2026-10-23T00:00:00+03:00,UNSPECIFIED
