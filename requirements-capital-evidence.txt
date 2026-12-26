@@ -1,2 +1,2 @@
 -r requirements.txt
-pypdf>=6.21,<7
+pypdf>=7.4.2,<8
